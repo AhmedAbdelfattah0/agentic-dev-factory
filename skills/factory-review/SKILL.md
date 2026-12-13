@@ -22,7 +22,7 @@ Used on its own: take these from the user, the ticket and the repository. If no 
 
 ## Who reviews
 
-Simple work: one reviewer in a fresh context, never the implementer. In-between work: as the risk needs. Complex or sensitive work: two blind reviewers, preferably one Claude and one Codex, with the same brief, neither seeing the other's findings or the implementer's opinion. If the work turns out more sensitive during the run, add what is now required. A single reviewer comes from the other provider where possible. When a provider is unavailable, use a separate fresh agent of the other one in its place and record it as a same-provider review. Dispatch as in `../factory-run/references/host-claude.md` or `../factory-run/references/host-codex.md`, section "Independent reviewer".
+Simple work: one reviewer in a fresh context, never the implementer. In-between work: as the risk needs. Complex or sensitive work: two blind reviewers, preferably one Claude and one Codex, with the same brief, neither seeing the other's findings or the implementer's opinion. If the work turns out more sensitive during the run, add what is now required. A single reviewer comes from the other provider where possible. When a provider is unavailable, use separate fresh contexts of the available one, one for each reviewer needed, and record each as a same-provider review. Dispatch as in `../factory-run/references/host-claude.md` or `../factory-run/references/host-codex.md`, section "Independent reviewer".
 
 No usable reviewer result means **not reviewed**. Say so; do not stand in for the reviewer yourself.
 

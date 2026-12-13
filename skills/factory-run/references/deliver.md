@@ -18,7 +18,7 @@ Never merge, enable auto-merge or deploy. Set the ticket status the project uses
 
 ## Full Ship
 
-Merge only when all of this is true for the head being merged: local checks passed, the required reviews are complete, required CI passed, and every acceptance criterion is Met or can only be proven after the merge.
+Merge only when all of this is true for the head being merged: local checks passed, the required reviews are complete, the security checks that apply ran (`execute.md`, "Security"), required CI passed, and every acceptance criterion is Met or can only be proven after the merge. A change with security impact whose attack testing did not run, or with something left unchecked, is not merged: that is a parked decision.
 
 Before any merge or deployment, look at the pull request, the base and the project's deployment record. What already happened is verified, not repeated.
 

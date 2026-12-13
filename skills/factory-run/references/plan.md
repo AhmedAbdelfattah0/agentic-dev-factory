@@ -20,7 +20,7 @@ A second model, preferably from the other provider and read-only, gets the task,
 
 ## Approval
 
-Ask **once**, for the final plan, in the conversation, and wait. In a wave or sprint, one approval covers all the plans that need it. Use native plan mode only if it does not add a second prompt. A tool permission prompt is not this approval.
+Ask **once**, for the final plan, in the conversation, and wait. In a wave or sprint, one approval covers all the plans that need it, and tasks that need no plan do not wait for it. Use native plan mode only if it does not add a second prompt. A tool permission prompt is not this approval.
 
 If the owner delegated plan approval for this run, do not ask: write `pre-authorised by owner delegation` in the plan file, never `approved by the owner`. The delegation covers only a plan inside the approved requirements, the ticket scope and the architecture. Anything outside them is a decision for the owner.
 

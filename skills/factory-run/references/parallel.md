@@ -8,7 +8,7 @@ Read the wave or sprint from the tracker and take only what remains. Skip what i
 
 Find the dependencies yourself: tracker links, shared code, data changes. A dependent task starts when what it needs is available. In Manual Merge that may be only an unmerged branch: build on it and say so in the pull request, or park the task if that is not safe.
 
-The owner's concurrency is the cap; machine load alone never holds a ready task. Start the next ready task as soon as a slot frees, without waiting for a group to finish. When one task fails or is parked, the others continue. In Full Ship, merge one at a time and update the next branch onto the new base.
+The owner's concurrency is the cap; if the request gives none, ask once, together with the delivery mode, and start one ready task meanwhile. Machine load alone never holds a ready task. Start the next ready task as soon as a slot frees, without waiting for a group to finish. When one task fails or is parked, the others continue. In Full Ship, merge through the project's queue, or without one, one at a time, updating the next branch onto the new base.
 
 ## One owner per task
 
