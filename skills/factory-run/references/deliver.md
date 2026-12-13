@@ -1,4 +1,6 @@
-# Deliver (Manual Merge)
+# Deliver
+
+The delivery mode is chosen in `intake.md`.
 
 ## Pull request
 
@@ -10,33 +12,46 @@ Watch the required checks until they finish, in the background. On failure: read
 
 If a required check cannot run or cannot be fixed here, the pull request is **not ready**: keep the worktree and report the blocker. If the project has no CI, say "no CI", not "CI passed".
 
-Never merge, enable auto-merge or deploy.
+## Manual Merge
 
-## Ticket
+Never merge, enable auto-merge or deploy. Set the ticket status the project uses for work awaiting review or merge, and link the pull request; with no such status, comment. Never mark it done. Set ready status only once the pull request is actually ready.
 
-Set the status the project uses for work awaiting review or merge, and link the pull request. If there is no such status, comment. Never mark it done. Set ready status only once the pull request is actually ready.
+## Full Ship
+
+Merge only when all of this is true for the head being merged: local checks passed, the required reviews are complete, required CI passed, and every acceptance criterion is Met or can only be proven after the merge.
+
+Before any merge or deployment, look at the pull request, the base and the project's deployment record. What already happened is verified, not repeated.
+
+1. **Merge** the project's way: its method, queue and protections, never around them. A conflict or a moved base: resolve it, then verify, review what it affects and pass CI again.
+2. **Deploy** only as the project's release policy already authorises agents to. Where the merge deploys by itself, follow that run and start no second one. Never deploy to production unless the policy says agents may. With nothing to deploy, say so.
+3. **Verify** the deployment the project's way, and every criterion that could only be proven after the merge.
+4. **Close the ticket** only when the merge, any required deployment and those criteria are verified. Otherwise it stays open, with a comment on what remains.
+
+A failed merge or deployment step is fixed when it can be, within what is authorised; a code fix goes through a new pull request with the same checks. Roll back only as the policy allows.
 
 ## Cleanup
 
-When CI has passed (or the project has none) and every commit is on the remote:
+Manual Merge: when CI has passed (or the project has none) and every commit is on the remote. Full Ship: after verification, when nothing still needs the worktree.
 
 - look at `git status --porcelain --ignored` in this run's worktree first, because `git worktree remove` deletes ignored files. Delete only what this run produced (dependencies, build output, its own config copies). If anything else is there or ownership is unclear, keep the worktree and report it;
 - remove this run's worktree with `git worktree remove` (no `--force`);
-- delete this run's local branch with `git branch -d`;
-- remove temporary files and containers this run created and nobody else uses.
+- delete this run's local branch with `git branch -d`. After a squash or rebase merge it may refuse: use `-D` only when the host shows the pull request merged and its head is this branch's tip;
+- remove temporary files this run created, and Docker resources as in `parallel.md`, "Shared resources".
 
-The remote branch and pull request stay. If something refuses or is in doubt, leave it and report it.
+In Manual Merge the remote branch and pull request stay. After a merge the remote branch follows the project's convention. If something refuses or is in doubt, leave it and report it.
 
 ## Report
 
-Plain language, only what is true:
+Plain language, only what is true. For each ticket or task:
 
-- what was done, and classification;
+- what was done, and how: classification, plan and debate, how the plan was authorised, delivery mode;
 - each requirement and acceptance criterion with its evidence;
-- checks, security and review (reviewer, provider, findings and outcomes), including what was not run;
-- deviations, fixes, new tickets;
-- pull request link and CI result; not merged, not deployed;
-- what remains and what was cleaned up or left;
-- time, tokens and models, if easy to get.
+- checks, security, and review (reviewers, findings and outcomes), including what was not run;
+- which provider and model did what;
+- failures and recovery, deviations, fixes, new tickets;
+- pull request and CI; merged, deployed and ticket status as they really are;
+- parked decisions and what remains;
+- what was cleaned up or left;
+- time and tokens where available; do not estimate what was not measured.
 
-Keep these states apart: implemented, verified, pull request ready, merged, delivered, incomplete.
+Keep these states apart: implemented, verified, pull request ready, merged, deployed, delivered, incomplete.

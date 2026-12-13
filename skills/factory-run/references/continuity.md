@@ -7,11 +7,15 @@ Before writing it, keep it out of Git: add the line `.factory/` to the file name
 Keep one file, `<main-checkout>/.factory/sessions/<id>.md` (`<id>`: date, time and a short task name). Update it when something matters for continuing:
 
 - objective, references, acceptance criteria;
-- classification, delivery mode, plan and approval;
+- classification, delivery mode, plan file and how it was authorised;
+- with several tasks, each task's status;
+- who did what (`routing.md`, "Record");
 - base, branch, worktree, commits;
 - checks and review results with the commit they cover;
 - open findings, their cause and how many repair rounds;
-- resources created, external actions started (push, pull request, ticket);
+- resources created and used, external actions started (push, pull request, merge, deploy, ticket);
+- parked decisions: the question and the work waiting on it;
+- failures met and how they were recovered;
 - current lead, and state (active, waiting for owner, stopped, complete).
 
 It is a note, not a log. Git, the pull request and the tracker are the truth about what happened.

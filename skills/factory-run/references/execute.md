@@ -12,14 +12,25 @@ The new worktree has no untracked files: install dependencies the project's way,
 
 Work yourself, or give independent parts to workers (`routing.md`). Each writer owns its files; two writers never share a file at once. A worker gets the goal, criteria, relevant context, project rules, commands and boundaries, and does not push. Read its diff and re-run its checks: its report is not evidence.
 
-Change what the task needs and nothing else. Commit in the project's style.
+Change what the task needs and nothing else. Commit in the project's style. Label Docker resources you create (`parallel.md`, "Shared resources").
 
 ## Verify
 
 Run the project's own checks, the same ones CI runs where they can run locally. Fix failures at the cause. Tie each result to the commit it ran on; after a change, re-run what it affects. A check that cannot run here is recorded as not run, with the reason.
 
+Commit before the security checks and the review.
+
 Stop only the processes you started, and remove only what you created.
 
 Write only inside this run's worktree or a temporary directory you created. Before installing or downloading a tool, make that directory explicit (for example `npm install --prefix <dir>`); a `cd` can fail or not persist. Never install into the home folder or globally. If something outside was changed, say so in the report.
 
-Then commit and run `factory-review`.
+## Security
+
+When the change has security impact (access, authentication, data, money, outside input, secrets, dependencies, exposed endpoints or security settings), do both on the committed head, before delivery:
+
+1. Invoke `factory-security-audit`, the Cloudflare skill installed in the host's skills folder (read its `SKILL.md` there if the host does not list that name), with the prompt `security review of this branch against <base>`, using the real base. That is its diff review of this one change: no full audit, no extra agents and no approval. If it reports the review as incomplete or not run, say so, then check what it did not cover yourself and report what you could not check.
+2. Run `factory-vapt` to show the behaviour on a running local target.
+
+Their findings are handled like review findings (`factory-review`). After a fix, run again what it affects.
+
+Then run `factory-review`.

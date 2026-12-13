@@ -2,10 +2,26 @@
 
 Start analysis and planning at once; they need no approval.
 
+## How much
+
+- Very simple and low risk: no plan and no approval.
+- Needs a plan, with no real design question: write it and ask for approval. No debate.
+- Complex or sensitive: write it and debate it first.
+
+## The plan
+
 The plan is for a human. Cover what applies: current and wanted behavior, scenarios, business rules, affected areas, approach, security, tests, dependencies, risks and acceptance criteria. File-level detail must not bury the point.
 
-When the task is worth it, have a second model criticize the plan (prefer the other provider, read-only) and settle the points yourself on evidence. Plan and critique add no requirement, limit or scope.
+Save it as `<main-checkout>/.factory/plans/<id>.md`.
 
-Then ask **once** for approval of the final plan, in the conversation, and wait. Use native plan mode only if it does not add a second prompt. A tool permission prompt is not this approval.
+## Debate
 
-After approval, carry on to delivery. Change the technical approach when you need to without asking again; ask only if the goal or functional scope would change. Very simple low-risk work has no plan and no approval.
+A second model, preferably from the other provider and read-only, gets the task, the criteria and the draft. It criticizes the plan and proposes alternatives. Settle the points yourself on evidence. No approval is needed to debate. Plan and debate add no requirement, limit or scope.
+
+## Approval
+
+Ask **once**, for the final plan, in the conversation, and wait. In a wave or sprint, one approval covers all the plans that need it. Use native plan mode only if it does not add a second prompt. A tool permission prompt is not this approval.
+
+If the owner delegated plan approval for this run, do not ask: write `pre-authorised by owner delegation` in the plan file, never `approved by the owner`. The delegation covers only a plan inside the approved requirements, the ticket scope and the architecture. Anything outside them is a decision for the owner.
+
+After approval, carry on to delivery. Change the technical approach when you need to without asking again; ask only if the goal or functional scope would change.

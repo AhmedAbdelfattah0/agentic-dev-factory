@@ -13,4 +13,4 @@ Think about it while planning, building, testing and reviewing. The project's se
 
 Claim a protection only with evidence, such as a test that sends the hostile request. Run such tests only against local or explicitly authorized environments.
 
-Targeted Cloudflare security review and runtime attack testing are not part of this version. For sensitive changes, say what was checked and what was not.
+For sensitive changes, say what was checked and what was not. A Factory run also reviews and attacks them (`../../factory-run/references/execute.md`, "Security").

@@ -1,0 +1,29 @@
+# Waves, sprints and other sessions
+
+## What to take
+
+Read the wave or sprint from the tracker and take only what remains. Skip what is done, cancelled or already in progress elsewhere (status, assignee, branch, pull request, claim). Say what you took and what you skipped, and why. The set then stays fixed.
+
+## Order
+
+Find the dependencies yourself: tracker links, shared code, data changes. A dependent task starts when what it needs is available. In Manual Merge that may be only an unmerged branch: build on it and say so in the pull request, or park the task if that is not safe.
+
+The owner's concurrency is the cap; machine load alone never holds a ready task. Start the next ready task as soon as a slot frees, without waiting for a group to finish. When one task fails or is parked, the others continue. In Full Ship, merge one at a time and update the next branch onto the new base.
+
+## One owner per task
+
+Before starting a task, claim it: `mkdir -p <main-checkout>/.factory/claims`, then `mkdir <main-checkout>/.factory/claims/<task-id>` without `-p`, so it fails if taken. Write your session record path inside. Never take another session's claim; report one that looks abandoned. Remove your own when you finish or give up the task.
+
+Each task has its own worktree. A subagent that implements is told which task, worktree and files are its own (`execute.md`).
+
+## Other sessions
+
+Append to `<main-checkout>/.factory/notes.md` what others need to know: heavy tests or builds, shared resources in use or about to be removed, merges and conflicts. Read it before any of those. Between Claude sessions also use `SendMessage`. No answer is not a reason to stop: do the work that is safe.
+
+## Shared resources
+
+These rules apply to single-task runs too.
+
+- Share compatible services; isolate only when tasks would disturb each other.
+- Label what you create in Docker (`factory.run`, `factory.task`, or a compose project name for the run) and list what you create or use in the session record.
+- Remove only what you can show the Factory created, and never while it is in use, or listed or claimed by another session. If in doubt, leave it and report it.

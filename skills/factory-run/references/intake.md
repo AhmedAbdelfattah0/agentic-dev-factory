@@ -11,7 +11,7 @@ Look for work already done on the task: branches, worktrees, pull requests, plan
 
 Search the code, history, docs and tracker before asking the owner. Write down the objective, the acceptance criteria (add the plainly implied cases, invent no new ones) and what is out of scope. This set stays fixed for the session; new work goes to a new session.
 
-For several tasks: parallel scheduling is not built, so say that and deliver them one at a time.
+For several tasks, a wave or a sprint: `parallel.md`.
 
 ## The project
 
@@ -28,4 +28,4 @@ Record both with one line of reason. Very simple and low risk: implement directl
 
 ## Delivery mode
 
-If the request does not give it, ask once, and say only Manual Merge is available. The answer changes nothing before the pull request, so keep working. If the owner asks for Full Ship, say it is not built and deliver as Manual Merge; do not merge.
+Manual Merge or Full Ship (`deliver.md`). If the request does not say, ask once for the whole session and keep working: nothing differs before the pull request is ready. Choosing Full Ship authorises the merge and the ticket update; a deployment still follows the project's release policy. Without an answer, never merge.

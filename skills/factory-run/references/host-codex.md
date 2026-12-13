@@ -21,7 +21,8 @@ Use Codex's native subagents when available. Claude workers, if Claude is instal
 
 1. Claude, through the `claude-delegate` relay in its read-only mode. That mode has no shell, so save the diff (`git diff <base>...<head>`) and your check results to files the reviewer can read, and name them in the brief.
 2. If unavailable, a fresh Codex session: the `codex-delegate` relay with `--read-only`, or a new native subagent without this conversation. Record it as `same-provider review (Codex)` and why.
-3. If neither works, the task is not reviewed: keep the work, open no pull request, report it.
+3. When `factory-review` needs two reviewers, run both 1 and 2.
+4. If neither works, the task is not reviewed: keep the work, open no pull request, report it.
 
 ## Stop check
 

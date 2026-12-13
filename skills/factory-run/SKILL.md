@@ -1,6 +1,6 @@
 ---
 name: factory-run
-description: Run a piece of software work end to end with the Factory - understand it, implement it in its own worktree, check, get an independent review, open a pull request, get CI green and report. Use when the user invokes /factory-run or $factory-run, asks to run a task or ticket with the Factory, or resumes such a run.
+description: Run a piece of software work end to end with the Factory - understand it, implement it in its own worktree, check, get an independent review, open a pull request, get CI green, deliver it in the chosen mode and report. Use when the user invokes /factory-run or $factory-run, asks to run a task or ticket with the Factory, or resumes such a run.
 argument-hint: "<prompt | ticket | task file>"
 hooks:
   Stop:
@@ -31,17 +31,17 @@ hooks:
 
 # factory-run
 
-Take the request after the skill name to a reviewed pull request with green CI. Decide the how yourself. Ask the owner only for what you cannot find or settle: a product decision, a permission, a real blocker. Do not ask about routine engineering choices.
+Take the request after the skill name to delivery in the chosen mode: a reviewed pull request with green CI that the owner merges, or, in Full Ship, merged, delivered and the ticket closed. Decide the how yourself. Ask the owner only for what you cannot find or settle: a product decision, a permission, a real blocker. Do not ask about routine engineering choices.
 
 The user chose this workflow, so it drives the run even if project notes or memory name another shipping workflow. The project's rules for code, tests, security, CI, Git and delivery still apply in full.
 
 ## The run
 
 1. **Understand and classify** complexity and severity before anything else: `references/intake.md`. Start the session record (and keep `.factory/` out of Git) before any change, and keep it current: `references/continuity.md`.
-2. **Plan only if needed**, with one approval of the final plan: `references/plan.md`. Simple low-risk work goes straight to implementation.
+2. **Plan only if needed**, with one approval of the final plan: `references/plan.md`. For several tasks, a wave or a sprint, also `references/parallel.md`. Simple low-risk work goes straight to implementation.
 3. **Implement** in a new worktree and branch, then verify with the project's commands: `references/execute.md`.
 4. **Review** independently with `factory-review` and fix proven findings. Use `factory-quality` while building.
-5. **Deliver**: push, pull request, CI, ticket status, cleanup, report: `references/deliver.md`. No pull request before local checks and review are done.
+5. **Deliver**: push, pull request, CI, merge and deploy where the mode allows, ticket status, cleanup, report: `references/deliver.md`. No pull request before local checks and review are done.
 
 These are outcomes, not fixed stages. Go back when the facts require it.
 
@@ -51,7 +51,8 @@ Also: `references/continuity.md` (record, stop, resume), `references/health.md` 
 
 - Never disturb the user's checkout or discard work you did not create.
 - Never claim a check, review or delivery step that did not happen.
-- Before repeating a push, pull request or ticket change, look at what already exists.
+- Before repeating a push, pull request, merge, deploy or ticket change, look at what already exists.
+- When only the owner can settle something, record the question, park only the work that depends on it, continue the rest and list it in the report. The run waits for the owner only when nothing else can proceed.
 - Keep updates short and readable, and answer status questions without stopping the work.
 - Before ending any turn while the run is active, follow `references/health.md`, "Keeping a run alive".
 
@@ -65,4 +66,4 @@ While a run is open, end every message that ends your turn with exactly one of:
 
 ## This version
 
-One task at a time, Manual Merge only, one reviewer. Not built yet: Full Ship, a second blind review, parallel wave or sprint scheduling, automatic provider hand-over. Say so when a request needs one of them.
+Not built yet: automatic hand-over of the lead to the other provider, and automatic restart of a crashed lead. Codex as lead is not proven. Say so when a request needs one of them.

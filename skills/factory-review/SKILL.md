@@ -22,7 +22,7 @@ Used on its own: take these from the user, the ticket and the repository. If no 
 
 ## Who reviews
 
-Simple work: one reviewer in a fresh context, never the implementer. In-between work: as the risk needs. Complex or sensitive work: two reviewers, neither seeing the other's findings; settle their disagreements on evidence. If the work turns out more sensitive during the run, add what is now required. Prefer the other provider. If it is unavailable, use a fresh agent of your own provider and record it as a same-provider review. Dispatch as in `../factory-run/references/host-claude.md` or `../factory-run/references/host-codex.md`, section "Independent reviewer".
+Simple work: one reviewer in a fresh context, never the implementer. In-between work: as the risk needs. Complex or sensitive work: two blind reviewers, preferably one Claude and one Codex, with the same brief, neither seeing the other's findings or the implementer's opinion. If the work turns out more sensitive during the run, add what is now required. A single reviewer comes from the other provider where possible. When a provider is unavailable, use a separate fresh agent of the other one in its place and record it as a same-provider review. Dispatch as in `../factory-run/references/host-claude.md` or `../factory-run/references/host-codex.md`, section "Independent reviewer".
 
 No usable reviewer result means **not reviewed**. Say so; do not stand in for the reviewer yourself.
 
@@ -52,11 +52,13 @@ Check the report itself and read the code behind each finding. Reject anything b
 | Out of scope | See below |
 | Unverified | Get the evidence; do not change code on a guess |
 
-If you disagree with the reviewer, send it your evidence and settle the point on evidence. Ask nothing further about points you agree on, and add no extra reviewers.
+Debate only real disagreements: two reviewers contradict each other, or you reject or narrow a finding. Send the reviewer the evidence on both sides and settle the point on evidence. Ask nothing further about points all agree on, and add no extra reviewers.
+
+Findings from a security review or attack testing are classified the same way.
 
 ### 2. Fix and re-review
 
-Re-run the affected checks, commit, and have the fix and whatever it affects re-reviewed. Keep evidence that the fix did not touch; widen the review only if the effect is wider.
+Re-run the affected checks, commit, and have the fix and whatever it affects re-reviewed by the reviewer whose finding it was, given the finding and the fix. Keep evidence that the fix did not touch; widen the review only if the effect is wider.
 
 If the same problem, from the same cause, survives two rounds of fix and re-review, do a root cause analysis and change the approach before the next attempt. Then carry on. This is not a limit on reviews and not a reason to stop.
 
@@ -86,4 +88,4 @@ Every requirement and criterion is Met with evidence, the required reviewers hav
 
 ## Result
 
-Reviewer (provider, model, same-provider or not), base and head, the verdict table, findings with their classification and outcome, and what was not verified.
+Each reviewer (provider, model, same-provider or not), base and head, the verdict table, findings with their classification and outcome, and what was not verified.
