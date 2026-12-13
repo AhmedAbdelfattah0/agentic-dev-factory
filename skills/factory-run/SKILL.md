@@ -53,6 +53,7 @@ Also: `references/continuity.md` (record, stop, resume), `references/health.md` 
 - Never claim a check, review or delivery step that did not happen.
 - Before repeating a push, pull request or ticket change, look at what already exists.
 - Keep updates short and readable, and answer status questions without stopping the work.
+- Before ending any turn while the run is active, follow `references/health.md`, "Keeping a run alive".
 
 ## Run state line
 

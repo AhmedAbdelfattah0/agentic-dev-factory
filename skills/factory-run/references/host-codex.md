@@ -4,9 +4,14 @@ This path has not been proven end to end. Report what failed rather than working
 
 ## Sandbox
 
-Observed with Codex CLI 0.177.3, `codex sandbox -P :workspace` on macOS: writing `.factory/` worked; committing and writing `.git/info/exclude` were refused. Creating branches and worktrees writes to `.git` too.
+Codex protects `.git` in its workspace sandbox, so branches, worktrees, commits and `.git/info/exclude` need approval. Network access is off by default. Start the session so both work, keeping the sandbox:
 
-So request the owner's approval (escalation) for the Git and network commands that need it, through the normal approval mechanism. Never use `danger-full-access` or turn approvals off. If approval cannot be given (for example a non-interactive run), save the work, say which step is blocked and set the run to waiting for owner.
+```bash
+codex --approve-for-me -c sandbox_workspace_write.network_access=true            # interactive
+codex exec --approve-for-me -c sandbox_workspace_write.network_access=true '$factory-run <task>'
+```
+
+`--approve-for-me` sends each escalation to Codex's automatic reviewer. It cannot be combined with `-s`. In a session started another way, request the escalation normally. Never use `danger-full-access` or turn approvals off. If an approval is refused or unavailable, save the work, say which step is blocked and set the run to waiting for owner.
 
 ## Workers
 
