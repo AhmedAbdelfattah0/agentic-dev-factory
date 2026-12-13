@@ -1,0 +1,67 @@
+---
+name: factory-run
+description: Run a piece of software work end to end with the Factory - understand it, implement it in its own worktree, check, get an independent review, open a pull request, get CI green and report. Use when the user invokes /factory-run or $factory-run, asks to run a task or ticket with the Factory, or resumes such a run.
+argument-hint: "<prompt | ticket | task file>"
+hooks:
+  Stop:
+    - hooks:
+        - type: prompt
+          model: haiku
+          prompt: |
+            You check whether a coding agent may end its turn. The hook input
+            JSON follows this prompt.
+
+            Judge only from this input, mainly last_assistant_message.
+            A Factory run reports its state on a line starting "Factory run:".
+
+            Return {"ok": true} when any of these holds:
+            - there is no "Factory run:" line, so this is not about an active run;
+            - the state is "waiting for owner", "stopped" or "complete";
+            - background_tasks or session_crons hold the work the message is waiting for;
+            - stop_hook_active is true and the message explains why it cannot go on;
+            - you are unsure.
+
+            Return {"ok": false, "reason": "..."} only when the run is active and the message shows one of:
+            - work announced as starting or running, with nothing started for it;
+            - a finished result that has not been used;
+            - authorised work still left to do, with no real obstacle.
+            In the reason, name the next action. If it truly cannot be done, the agent
+            should say why and set the state to "waiting for owner".
+---
+
+# factory-run
+
+Take the request after the skill name to a reviewed pull request with green CI. Decide the how yourself. Ask the owner only for what you cannot find or settle: a product decision, a permission, a real blocker. Do not ask about routine engineering choices.
+
+The user chose this workflow, so it drives the run even if project notes or memory name another shipping workflow. The project's rules for code, tests, security, CI, Git and delivery still apply in full.
+
+## The run
+
+1. **Understand and classify** complexity and severity before anything else: `references/intake.md`. Start the session record (and keep `.factory/` out of Git) before any change, and keep it current: `references/continuity.md`.
+2. **Plan only if needed**, with one approval of the final plan: `references/plan.md`. Simple low-risk work goes straight to implementation.
+3. **Implement** in a new worktree and branch, then verify with the project's commands: `references/execute.md`.
+4. **Review** independently with `factory-review` and fix proven findings. Use `factory-quality` while building.
+5. **Deliver**: push, pull request, CI, ticket status, cleanup, report: `references/deliver.md`. No pull request before local checks and review are done.
+
+These are outcomes, not fixed stages. Go back when the facts require it.
+
+Also: `references/continuity.md` (record, stop, resume), `references/health.md` (when something hangs or repeats), `references/routing.md` (which model does what), and your host: `references/host-claude.md` or `references/host-codex.md`.
+
+## Always
+
+- Never disturb the user's checkout or discard work you did not create.
+- Never claim a check, review or delivery step that did not happen.
+- Before repeating a push, pull request or ticket change, look at what already exists.
+- Keep updates short and readable, and answer status questions without stopping the work.
+
+## Run state line
+
+While a run is open, end every message that ends your turn with exactly one of:
+
+`Factory run: active` · `Factory run: waiting for owner` · `Factory run: stopped` · `Factory run: complete`
+
+"active" includes waiting for your own background work. Omit the line in turns unrelated to the run.
+
+## This version
+
+One task at a time, Manual Merge only, one reviewer. Not built yet: Full Ship, a second blind review, parallel wave or sprint scheduling, automatic provider hand-over. Say so when a request needs one of them.
