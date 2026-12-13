@@ -6,6 +6,8 @@ The main checkout is the first entry of `git worktree list`. Leave its files, br
 
 Fetch, then create a new worktree and branch from the up-to-date remote base (`origin/<base>`), following the project's naming and location rules. With none, put the worktree beside the main checkout in `<repo>-factory-worktrees/<branch-slug>`. If the branch already exists, find out whose it is before touching it. Bring existing work for the task (see `intake.md`) into the new branch by copying or cherry-picking; leave the original worktree and branch untouched.
 
+Create it with `git worktree add` and work in it by path (`cd`, `git -C`). Do not move the session into it with a worktree tool such as `EnterWorktree`: that asks the owner for permission and stops an unattended run. Keep it beside the checkout, not in a temporary folder that a restart may empty.
+
 The new worktree has no untracked files: install dependencies the project's way, and bring over only the local configuration the checks need. Never commit it.
 
 ## Build
