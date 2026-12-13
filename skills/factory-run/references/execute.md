@@ -29,7 +29,7 @@ Write only inside this run's worktree or a temporary directory you created. Befo
 When the change has security impact (access, authentication, data, money, outside input, secrets, dependencies, exposed endpoints or security settings), do both on the committed head, before delivery:
 
 1. Invoke `factory-security-audit`, the Cloudflare skill installed in the host's skills folder (read its `SKILL.md` there if the host does not list that name), with the prompt `security review of this branch against <base>`, using the real base. That is its diff review of this one change: no full audit, no extra agents and no approval. If it reports the review as incomplete or not run, say so, then check what it did not cover yourself and report what you could not check.
-2. Run `factory-vapt` to show the behaviour on a running local target.
+2. Where the change has runtime behaviour to attack, run `factory-vapt` on a disposable local target. Where it has none, say why.
 
 Their findings are handled like review findings (`factory-review`). After a fix, run again what it affects.
 

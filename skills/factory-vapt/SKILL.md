@@ -9,7 +9,7 @@ Reading code shows a protection exists. Sending the hostile request shows whethe
 
 ## Target
 
-Attack only a local or disposable instance that you are authorised to use, with disposable data and made-up credentials. Never production, shared staging or a third party's service. Do no more than is needed to show the defect, and nothing that floods or damages.
+Attack only an instance that is both authorised and disposable, including the database, storage and services behind it, with made-up data and credentials. Local is not enough: a developer's own persistent database or a stack another session uses is not disposable. Create one for the run when the project allows it. Never production, shared staging or a third party's service. Do no more than is needed to show the defect, and nothing that floods or damages.
 
 With no such target, do not attack anything: report attack testing as not run and why, and say what is missing. In a Factory run that is a parked decision (`../factory-run/SKILL.md`, "Always").
 

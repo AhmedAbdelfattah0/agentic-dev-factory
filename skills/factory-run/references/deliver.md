@@ -4,7 +4,7 @@ The delivery mode is chosen in `intake.md`.
 
 ## Pull request
 
-Only after local checks and review are finished on the head you are pushing. Check for an existing branch and pull request first. Push with `git push -u` so the branch tracks its own remote branch, then open the pull request against the base branch using the project's template and conventions, with what changed, how it was verified and what was not.
+Only after local checks and review are finished on the head you are pushing. Check for an existing branch and pull request first. Push with `git push -u` so the branch tracks its own remote branch, then open the pull request against the base branch using the project's template and conventions, with what changed, how it was verified and what was not. Check whether a closing keyword or tracker automation would mark the ticket done on merge; if so, refer to it without closing it.
 
 ## CI
 
@@ -18,14 +18,16 @@ Never merge, enable auto-merge or deploy. Set the ticket status the project uses
 
 ## Full Ship
 
-Merge only when all of this is true for the head being merged: local checks passed, the required reviews are complete, the security checks that apply ran (`execute.md`, "Security"), required CI passed, and every acceptance criterion is Met or can only be proven after the merge. A change with security impact whose attack testing did not run, or with something left unchecked, is not merged: that is a parked decision.
+Merge only when all of this is true for the head being merged: local checks passed, the required reviews are complete, the security checks that apply ran (`execute.md`, "Security"), required CI passed, and every acceptance criterion is Met or can only be proven after the merge. A security risk that applies to the change and was not verified blocks the merge: park it. A check that does not apply (nothing running to attack, for instance) is recorded as not applicable with the evidence why, and does not block.
 
 Before any merge or deployment, look at the pull request, the base and the project's deployment record. What already happened is verified, not repeated.
 
-1. **Merge** the project's way: its method, queue and protections, never around them. A conflict or a moved base: resolve it, then verify, review what it affects and pass CI again.
-2. **Deploy** only as the project's release policy already authorises agents to. Where the merge deploys by itself, follow that run and start no second one. Never deploy to production unless the policy says agents may. With nothing to deploy, say so.
-3. **Verify** the deployment the project's way, and every criterion that could only be proven after the merge.
-4. **Close the ticket** only when the merge, any required deployment and those criteria are verified. Otherwise it stays open, with a comment on what remains.
+Before merging, establish everything the merge would trigger (deployments, releases, ticket transitions). If it would release somewhere this run is not authorised to, do not merge: park it. Authorisation is what both the project's policy and the owner's words for this run allow; the narrower one wins.
+
+1. **Merge** the project's way: its method, queue and protections, never around them, pinned to the reviewed head (for example `gh pr merge --match-head-commit <sha>`). If the head changed, the evidence for what changed no longer counts. A conflict or a moved base: resolve it, then verify, review what it affects and pass CI again.
+2. **Deploy** only as the project's release policy already authorises agents to. Where the merge deploys by itself, follow that run and start no second one. Never deploy to production unless both the policy and the owner allow it for this run. With nothing to deploy, say so.
+3. **Verify** the deployment the project's way, and every criterion that could only be proven after the merge. The evidence must name the intended environment and the merged commit, or a later one that contains it; another task's earlier deployment proves nothing.
+4. **Close the ticket** only when the merge, any required deployment and those criteria are verified. Otherwise it stays open, with a comment on what remains. Read the ticket's actual status after the merge and the deployment; if something closed it early, reopen it.
 
 A failed merge or deployment step is fixed when it can be, within what is authorised; a code fix goes through a new pull request with the same checks. Roll back only as the policy allows.
 

@@ -52,8 +52,14 @@ sources+=("$vendor/security-audit-skill/skills/security-audit")
 if [ "$uninstall" -eq 1 ]; then
   for dir in "${targets[@]}"; do
     # Only the links this script makes: same name, exact target.
+    mine=0
+    for i in "${!names[@]}"; do
+      [ "${names[$i]}" != factory-security-audit ] && [ -L "$dir/${names[$i]}" ] && [ "$(readlink "$dir/${names[$i]}")" = "${sources[$i]}" ] && mine=1
+    done
     for i in "${!names[@]}"; do
       link="$dir/${names[$i]}"
+      # The audit link points outside this checkout: remove it only where this checkout is installed.
+      [ "${names[$i]}" != factory-security-audit ] || [ "$mine" -eq 1 ] || continue
       if [ -L "$link" ] && [ "$(readlink "$link")" = "${sources[$i]}" ]; then rm "$link"; echo "removed $link"; fi
     done
   done

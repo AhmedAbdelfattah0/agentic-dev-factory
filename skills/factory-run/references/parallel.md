@@ -12,7 +12,7 @@ The owner's concurrency is the cap; if the request gives none, ask once, togethe
 
 ## One owner per task
 
-Before starting a task, claim it: `mkdir -p <main-checkout>/.factory/claims`, then `mkdir <main-checkout>/.factory/claims/<task-id>` without `-p`, so it fails if taken. Write your session record path inside. Never take another session's claim; report one that looks abandoned. Remove your own when you finish or give up the task.
+This applies to every run, including a single task. Before starting a task, claim it: `mkdir -p <main-checkout>/.factory/claims`, then `mkdir <main-checkout>/.factory/claims/<task-id>` without `-p`, so it fails if taken. Write your session record path inside. Never take another session's claim; report one that looks abandoned. Remove your own when you finish or give up the task.
 
 Each task has its own worktree. A subagent that implements is told which task, worktree and files are its own (`execute.md`).
 
@@ -26,4 +26,5 @@ These rules apply to single-task runs too.
 
 - Share compatible services; isolate only when tasks would disturb each other.
 - Label what you create in Docker (`factory.run`, `factory.task`, or a compose project name for the run) and list what you create or use in the session record.
-- Remove only what you can show the Factory created, and never while it is in use, or listed or claimed by another session. If in doubt, leave it and report it.
+- When you stop using a shared resource, mark it released in your record and in `notes.md`. The last session to release a Factory-created resource checks that nothing else lists, claims or uses it, then removes it.
+- Remove only what you can show the Factory created, and never while it is in use, or listed (not released) or claimed by another session. If in doubt, leave it and report it.
