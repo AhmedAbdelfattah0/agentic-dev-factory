@@ -20,4 +20,6 @@ Run the project's own checks, the same ones CI runs where they can run locally. 
 
 Stop only the processes you started, and remove only what you created.
 
+Write only inside this run's worktree or a temporary directory you created. Before installing or downloading a tool, make that directory explicit (for example `npm install --prefix <dir>`); a `cd` can fail or not persist. Never install into the home folder or globally. If something outside was changed, say so in the report.
+
 Then commit and run `factory-review`.
