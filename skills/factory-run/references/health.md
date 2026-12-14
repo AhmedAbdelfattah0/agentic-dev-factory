@@ -11,6 +11,8 @@
 
 The Stop check in this skill runs only in the turn that invoked the skill. It does not run in turns started by a background notification or a later message. So, before you end a turn while the run is active, make sure exactly one recurring scheduled check exists (`CronCreate`, every few minutes) with this prompt, filled in:
 
-> Factory health check, record `<path>`: if the run is active and work is announced but not running, a finished result is unused, or authorised work is idle, do it now. If something looks stuck, check process state and output first; time or silence alone proves nothing. Never start a second copy of running work. Then end with the state line.
+> Factory health check, record `<path>`: if the run is active and work is announced but not running, a finished result is unused, or authorised work is idle, do it now. For anything awaited outside this session, look at its actual state now (PR checks, deploy record, lock, the other session's note) and act if it has changed. If something looks stuck, check process state and output first; time or silence alone proves nothing. Never start a second copy of running work. Then end with the state line.
+
+The scheduled check is the lasting wake-up; a background watcher is only a faster notice, so use at most one per thing awaited and do not start your own polling loop beside it. Waiting on CI, a deploy, another session, a lock, or memory is **not** waiting for the owner: the run stays active and the check stays scheduled, also when the host kills a watcher.
 
 Delete it (`CronDelete`) when the run is complete, stopped or waiting for the owner. It fires only while the session is idle, so it does not interrupt work.

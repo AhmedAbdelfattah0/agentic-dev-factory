@@ -38,7 +38,7 @@ Manual Merge: when CI has passed (or the project has none) and every commit is o
 - look at `git status --porcelain --ignored` in this run's worktree first, because `git worktree remove` deletes ignored files. Delete only what this run produced (dependencies, build output, its own config copies). If anything else is there or ownership is unclear, keep the worktree and report it;
 - remove this run's worktree with `git worktree remove` (no `--force`);
 - delete this run's local branch with `git branch -d`. After a squash or rebase merge it may refuse: use `-D` only when the host shows the pull request merged and its head is this branch's tip;
-- remove temporary files this run created, and Docker resources as in `parallel.md`, "Shared resources".
+- remove temporary files this run created, and Docker resources as in `parallel.md`, "Shared resources". Delete by literal full paths: a recursive delete built from variables is held by the host's safety check and stalls an unattended run.
 
 In Manual Merge the remote branch and pull request stay. After a merge the remote branch follows the project's convention. If something refuses or is in doubt, leave it and report it.
 

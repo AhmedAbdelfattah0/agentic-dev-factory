@@ -62,7 +62,7 @@ While a run is open, end every message that ends your turn with exactly one of:
 
 `Factory run: active` · `Factory run: waiting for owner` · `Factory run: stopped` · `Factory run: complete`
 
-"active" includes waiting for your own background work. Omit the line in turns unrelated to the run.
+"active" includes waiting for your own background work, CI, a deploy, another session or a resource. "waiting for owner" is only for something that only the owner can give. Omit the line in turns unrelated to the run.
 
 ## This version
 
