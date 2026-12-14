@@ -28,6 +28,10 @@ Stop only the processes you started, and remove only what you created.
 
 Write only inside this run's worktree or a temporary directory you created. Before installing or downloading a tool, make that directory explicit (for example `npm install --prefix <dir>`); a `cd` can fail or not persist. Never install into the home folder or globally. If something outside was changed, say so in the report.
 
+## Visible changes
+
+When users can see the change, follow `factory-quality`, `references/visual.md`, on the committed head before review.
+
 ## Security
 
 When the change has security impact (access, authentication, data, money, outside input, secrets, dependencies, exposed endpoints or security settings), do both on the committed head, before delivery:

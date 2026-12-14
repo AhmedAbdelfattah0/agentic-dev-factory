@@ -14,7 +14,8 @@ A committed candidate: base and head commit. Give the reviewer:
 - the original request or ticket, with acceptance criteria and owner decisions;
 - the approved plan, if there is one;
 - the base, the head and the project's instruction files;
-- the checks already run, their results, and what was not run.
+- the checks already run, their results, and what was not run;
+- for a visible change with a design reference: the reference and the screenshots of the running result. The reviewer compares the images itself and does not rely on the implementer's verdict.
 
 Do not give it your opinion, your summary of the diff, or another reviewer's findings.
 

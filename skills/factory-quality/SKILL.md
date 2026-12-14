@@ -33,3 +33,5 @@ Never remove validation at a trust boundary, authorization, protection against d
 ## Evidence
 
 Verify with the project's own build, lint, test and security commands; add only what is missing. Report a check as passed only if it ran on the current code. Otherwise say not run, or not verified, and why.
+
+For a change users can see: `references/visual.md`.
