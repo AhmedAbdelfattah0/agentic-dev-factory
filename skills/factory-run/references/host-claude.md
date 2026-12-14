@@ -23,7 +23,7 @@ The reviewer may be unable to run tests; give it your check results.
 
 ## Background runs
 
-Optional, for an unattended run: start it as a background session with the hand-over hook passed in settings, which covers every turn (shown 14 Dec 2026 on a later turn of a headless session with a forced provider error) and the native supervisor restarts the session if it dies. Nothing in personal settings changes.
+Optional, for an unattended run: start it as a background session with the hand-over hook passed in settings, which is meant to cover every turn (shown on a later user turn of a headless session with an injected provider error; not shown for `--bg` or after a supervisor restart) and the native supervisor restarts the session if it dies. Nothing in personal settings changes.
 
 ```bash
 claude --bg --settings <factory repository>/settings/factory-hooks.json '/factory-run <task>'

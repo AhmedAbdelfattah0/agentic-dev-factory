@@ -34,7 +34,7 @@ After resuming a session, invoke `factory-run` again. The skill registers its ow
 
 The skill also registers the failure hook that can hand the run, with its conversation, to Codex (see the warning in the README).
 
-Unattended background run, with the experimental hand-over to Codex also registered in settings. It fired on a later turn in a test with a forced provider error; a real quota failure has not been shown:
+Unattended background run, with the experimental hand-over to Codex also registered in settings. It fired on a later turn of a headless session in a test with an injected provider error; `--bg` and a real quota failure have not been shown:
 
 ```bash
 claude --bg --settings /path/to/agentic-dev-factory/settings/factory-hooks.json '/factory-run <request>'
