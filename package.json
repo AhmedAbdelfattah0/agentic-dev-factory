@@ -1,0 +1,12 @@
+{
+  "name": "agentic-dev-factory",
+  "version": "0.1.0-beta.1",
+  "description": "Skills that take software work from request to delivery with Claude Code and/or Codex.",
+  "license": "MIT",
+  "author": "AhmedAbdelfattah0",
+  "repository": { "type": "git", "url": "git+https://github.com/AhmedAbdelfattah0/agentic-dev-factory.git" },
+  "type": "module",
+  "bin": { "agentic-dev-factory": "scripts/cli.mjs" },
+  "engines": { "node": ">=18" },
+  "files": ["skills", "scripts", "settings", "install.sh", "THIRD_PARTY.md"]
+}

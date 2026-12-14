@@ -2,16 +2,24 @@
 
 ## Install, update, uninstall
 
-```bash
-scripts/install.sh              # link the skills and fetch the two pinned projects
-git pull && scripts/install.sh  # update
-scripts/install.sh --uninstall  # remove the links
-scripts/install.sh --home DIR   # only to test the installer: at run time the skills look in your real home
-```
+The three install methods are in the [README](../README.md#install). `cli` below means `node ~/.agentic-dev-factory/app/scripts/cli.mjs` for a one-line or npx install, and `node scripts/cli.mjs` in your own clone.
 
-Skills are symlinks into `~/.claude/skills` and `~/.agents/skills`, so keep this clone where it is. The installer changes nothing if a name is already taken. Pinned clones stay in `~/.factory/vendor` after uninstall; delete them yourself.
+| Command | Does |
+|---|---|
+| `cli install [--agent claude\|codex\|both]` | link the skills; safe to run again |
+| `cli status` | version, source, links, dependencies, available update |
+| `cli list` | skills and where they are installed |
+| `cli check` | one line when a newer release exists, at most one lookup a day |
+| `cli update` | move to the newest release and relink |
+| `cli update --version v0.1.0-beta.1` | go to, or back to, a given release |
+| `cli uninstall [--agent ...]` | remove only the links the installer made |
 
-If an update changes a pinned commit, the installer stops and names the old clone. Delete that folder under `~/.factory/vendor` (after checking you have no changes in it) and run the installer again.
+- **Notifications:** `factory-run` runs `cli check` when a run starts and mentions a newer release in its report. Nothing is ever updated automatically.
+- **When to update:** while no run is active. Skills are linked, so an update changes what running sessions read next.
+- **Your own clone:** `update` does a fast-forward pull and refuses if you have local changes; choose versions with git.
+- **Rerunning** the one-line or npx installer moves a managed install to the newest release.
+- **Dependencies:** pinned clones in `~/.factory/vendor`, kept on uninstall. The installer moves a clean clone to a new pin and stops if you changed it.
+- **Files:** `~/.agentic-dev-factory/install.json` records the links. `--home DIR` is for testing the installer only: at run time the skills look in your real home.
 
 ## Claude Code
 
@@ -26,7 +34,7 @@ The skill also registers the failure hook that can hand the run, with its conver
 Unattended background run, with the experimental hand-over to Codex also registered in settings. That it triggers on any turn has not been demonstrated:
 
 ```bash
-claude --bg --settings /path/to/skills-first-factory/settings/factory-hooks.json '/factory-run <request>'
+claude --bg --settings /path/to/agentic-dev-factory/settings/factory-hooks.json '/factory-run <request>'
 ```
 
 Hand-over needs the Codex CLI and the Codex plugin for Claude Code. See the limits in the README.

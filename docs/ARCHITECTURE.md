@@ -1,5 +1,7 @@
 # Architecture
 
+Agentic Dev Factory is built skills-first.
+
 The agent is the engine. The Factory is instructions it loads, plus the smallest amount of code for what instructions cannot do.
 
 ```
@@ -13,7 +15,7 @@ you ──> factory-run ──> intake ─> plan (if needed) ─> implement ─>
 | Part | Where | Role |
 |---|---|---|
 | Skills | `skills/` | behaviour; `references/` files load only when a step needs them |
-| Installer | `scripts/install.sh` | symlinks and pinned third-party clones |
+| Installer | `scripts/cli.mjs` (`install.sh` bootstraps it) | symlinks, releases and pinned third-party clones |
 | Hand-over | `scripts/handover.sh` | experimental: on a provider error, transfers the Claude lead to a Codex thread, once, with directory-based ownership |
 | Hooks | `SKILL.md` frontmatter, `settings/factory-hooks.json` | native host hooks |
 | Run state | `<your project>/.factory/` | plain Markdown records and `mkdir` claims |

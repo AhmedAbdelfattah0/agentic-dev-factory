@@ -19,7 +19,8 @@ As of 14 December 2026. "Passed" means observed; runs on small throwaway project
 | Visual design verification of UI changes | Not verified |
 | Intake from Azure Boards, GitHub Issues, attachments | Not verified |
 | A full real sprint | Not verified |
+| Install (three methods), update, rollback, uninstall, collisions | Automated tests pass on macOS and Linux, against a local remote |
 | Normal interactive plan approval | Not verified inside a Factory run |
-| Use by another developer, without the author's personal rules, memory and plugins | Installer and hand-over test pass from a fresh clone; no full run verified this way |
+| Use by another developer, without the author's personal rules, memory and plugins | Installer and hand-over tests pass from a fresh copy; no full run verified this way |
 
 v1.0.0 is tagged only after final acceptance.

@@ -1,5 +1,7 @@
 # Intake
 
+Once at the start of a run, run `node ../../scripts/cli.mjs check` (the `scripts` folder beside the skills folder of the Factory repository this skill links to). If it prints that a newer release exists, put that line in the final report. Never update during a run.
+
 ## The task
 
 - Prompt: the request itself. Task file: the file and what it references.

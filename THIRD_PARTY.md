@@ -1,6 +1,6 @@
 # Third-party components
 
-This repository contains no third-party source. `scripts/install.sh` clones the two projects below from their own repositories, at pinned commits, into `~/.factory/vendor/`. They keep their own licenses and copyright notices there.
+This repository contains no third-party source. `scripts/cli.mjs` clones the two projects below from their own repositories, at pinned commits, into `~/.factory/vendor/`. They keep their own licenses and copyright notices there.
 
 | Project | Used for | Pinned commit | License |
 |---|---|---|---|

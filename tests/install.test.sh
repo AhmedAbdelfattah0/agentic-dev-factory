@@ -1,0 +1,112 @@
+#!/usr/bin/env bash
+# Installer tests. Uses a local bare copy of this repository as the remote and
+# throwaway home directories; nothing outside a temporary folder is written.
+# Needs git, node and network access for the two pinned dependencies.
+set -uo pipefail
+
+repo=$(cd "$(dirname "$0")/.." && pwd -P)
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/adf-test.XXXXXX") || exit 1
+tmp=$(cd "$tmp" && pwd -P)
+trap 'rm -rf "$tmp"' EXIT
+fails=0
+check() { if eval "$2" >/dev/null 2>&1; then echo "ok   $1"; else echo "FAIL $1"; fails=$((fails + 1)); fi; }
+
+export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@example.invalid GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@example.invalid
+export GIT_CONFIG_NOSYSTEM=1
+
+# The "remote": the working tree as it is now, tagged as two releases.
+git init -q -b main "$tmp/src"
+(cd "$repo" && git ls-files -co --exclude-standard) | while IFS= read -r f; do
+  [ -f "$repo/$f" ] || continue
+  mkdir -p "$tmp/src/$(dirname "$f")" && cp -p "$repo/$f" "$tmp/src/$f"
+done
+git -C "$tmp/src" add -A && git -C "$tmp/src" commit -qm one && git -C "$tmp/src" tag v0.1.0-beta.1
+git init -q --bare -b main "$tmp/origin.git"
+git -C "$tmp/src" push -q "$tmp/origin.git" main v0.1.0-beta.1
+export ADF_REPO_URL="$tmp/origin.git"
+
+release() { # tag: a new release that adds one skill
+  mkdir -p "$tmp/src/skills/factory-extra" && printf -- '---\nname: factory-extra\ndescription: test\n---\n' >"$tmp/src/skills/factory-extra/SKILL.md"
+  git -C "$tmp/src" add -A && git -C "$tmp/src" commit -qm "$1" && git -C "$tmp/src" tag "$1"
+  git -C "$tmp/src" push -q "$tmp/origin.git" main "$1"
+}
+
+H="$tmp/home"; mkdir -p "$H/.claude/skills/my-own" "$H/.claude/skills"
+echo mine >"$H/.claude/skills/my-own/SKILL.md"; echo keep >"$H/.claude/settings.json"
+run() { HOME="$H" node "$H/.agentic-dev-factory/app/scripts/cli.mjs" "$@"; }
+link() { readlink "$H/.$1/skills/$2"; }
+
+# --- one-line install ---------------------------------------------------------
+out=$(HOME="$H" bash "$repo/install.sh" 2>&1); code=$?
+check "curl method: exits 0" '[ "$code" = 0 ]'
+[ "$code" = 0 ] || echo "$out"
+check "curl method: claude and codex linked into the managed clone" \
+  '[ "$(link claude factory-run)" = "$H/.agentic-dev-factory/app/skills/factory-run" ] && [ "$(link agents factory-run)" = "$H/.agentic-dev-factory/app/skills/factory-run" ]'
+check "every link resolves" 'for l in "$H"/.claude/skills/factory-* "$H"/.agents/skills/factory-*; do [ -e "$l/SKILL.md" ] || exit 1; done'
+check "dependencies cloned at their pins" '[ -e "$H/.factory/vendor/delegate-skills/.git" ] && [ -e "$H/.factory/vendor/security-audit-skill/.git" ]'
+check "installed the release tag" '[ "$(git -C "$H/.agentic-dev-factory/app" describe --tags)" = v0.1.0-beta.1 ]'
+check "own skill and settings untouched" '[ "$(cat "$H/.claude/skills/my-own/SKILL.md")" = mine ] && [ "$(cat "$H/.claude/settings.json")" = keep ]'
+check "repeat install: exits 0, links nothing new" 'o=$(HOME="$H" bash "$repo/install.sh") && ! printf %s "$o" | grep -q "^linked"'
+check "status: all links ok" 'run status | grep -q "10 ok, 0 broken"'
+check "list: shows installed" 'run list | grep -q "factory-run .*claude, codex"'
+check "check: quiet when current" '[ -z "$(run check)" ]'
+
+# --- update and rollback -------------------------------------------------------
+release v0.1.0-beta.2
+rm -f "$H/.agentic-dev-factory/update-check.json"
+check "check: reports the newer release" 'run check | grep -q "v0.1.0-beta.2 is available"'
+check "check: does not update by itself" '[ ! -e "$H/.claude/skills/factory-extra" ]'
+run update >/dev/null 2>&1
+check "update: new release and its new skill linked" '[ -e "$H/.claude/skills/factory-extra/SKILL.md" ] && [ "$(git -C "$H/.agentic-dev-factory/app" describe --tags)" = v0.1.0-beta.2 ]'
+run update --version v0.1.0-beta.1 >/dev/null 2>&1
+check "rollback: earlier release, extra link removed" '[ ! -L "$H/.claude/skills/factory-extra" ] && [ ! -L "$H/.agents/skills/factory-extra" ] && [ -e "$H/.claude/skills/factory-run/SKILL.md" ]'
+check "unknown version: refused, nothing moved" '! run update --version v9.9.9 && [ "$(git -C "$H/.agentic-dev-factory/app" describe --tags)" = v0.1.0-beta.1 ]'
+
+# A release that pins another dependency commit moves the clean clone, and rollback moves it back.
+old=$(git -C "$H/.factory/vendor/delegate-skills" rev-parse HEAD)
+other=$(git -C "$H/.factory/vendor/delegate-skills" rev-parse HEAD~1)
+sed -i.bak "s/$old/$other/" "$tmp/src/scripts/cli.mjs" && rm "$tmp/src/scripts/cli.mjs.bak"
+release v0.1.0-beta.3
+run update >/dev/null 2>&1
+check "update across a dependency pin change" '[ "$(git -C "$H/.factory/vendor/delegate-skills" rev-parse HEAD)" = "$other" ]'
+run update --version v0.1.0-beta.1 >/dev/null 2>&1
+check "rollback restores the earlier pin" '[ "$(git -C "$H/.factory/vendor/delegate-skills" rev-parse HEAD)" = "$old" ]'
+
+# --- uninstall ------------------------------------------------------------------
+rm "$H/.agents/skills/factory-vapt" && mkdir "$H/.agents/skills/factory-vapt" && echo theirs >"$H/.agents/skills/factory-vapt/SKILL.md"
+run uninstall --agent codex >/dev/null 2>&1
+check "uninstall one agent: claude kept" '[ -L "$H/.claude/skills/factory-run" ] && [ ! -e "$H/.agents/skills/factory-run" ]'
+check "uninstall: a replaced entry is left alone" '[ "$(cat "$H/.agents/skills/factory-vapt/SKILL.md")" = theirs ]'
+run uninstall >/dev/null 2>&1
+check "uninstall: links gone, manifest removed" '[ ! -L "$H/.claude/skills/factory-run" ] && [ ! -e "$H/.agentic-dev-factory/install.json" ]'
+check "uninstall: own skill and settings untouched" '[ "$(cat "$H/.claude/skills/my-own/SKILL.md")" = mine ] && [ "$(cat "$H/.claude/settings.json")" = keep ]'
+
+# --- collisions and one agent ----------------------------------------------------
+H="$tmp/home2"; mkdir -p "$H/.claude/skills/factory-review"; echo theirs >"$H/.claude/skills/factory-review/SKILL.md"
+out=$(HOME="$H" bash "$repo/install.sh" 2>&1); code=$?
+check "collision: refused and named" '[ "$code" != 0 ] && printf %s "$out" | grep -q "factory-review"'
+check "collision: nothing linked, theirs intact" '[ ! -e "$H/.claude/skills/factory-run" ] && [ "$(cat "$H/.claude/skills/factory-review/SKILL.md")" = theirs ]'
+H="$tmp/home3"; mkdir -p "$H"
+HOME="$H" bash "$repo/install.sh" --agent codex >/dev/null 2>&1
+check "codex only" '[ -L "$H/.agents/skills/factory-run" ] && [ ! -e "$H/.claude" ]'
+
+# --- clone method: links follow the working copy -----------------------------------
+H="$tmp/home4"; mkdir -p "$H"
+git clone -q "$tmp/origin.git" "$tmp/myclone"
+HOME="$H" node "$tmp/myclone/scripts/cli.mjs" install --agent claude >/dev/null 2>&1
+check "clone method: linked into the clone" '[ "$(link claude factory-run)" = "$tmp/myclone/skills/factory-run" ]'
+echo "local edit" >>"$tmp/myclone/skills/factory-run/SKILL.md"
+check "clone method: an edit is visible without reinstalling" 'grep -q "local edit" "$H/.claude/skills/factory-run/SKILL.md"'
+check "clone method: update refuses a dirty clone" '! HOME="$H" node "$tmp/myclone/scripts/cli.mjs" update'
+o=$(HOME="$H" bash "$repo/install.sh" --agent claude 2>&1)
+check "installing from another source says it is switching" 'printf %s "$o" | grep -q "switching the installed skills" && [ "$(link claude factory-run)" = "$H/.agentic-dev-factory/app/skills/factory-run" ]'
+
+# --- package method: run from a copy without .git, as npx does ----------------------
+H="$tmp/home5"; mkdir -p "$H"
+git -C "$tmp/src" archive --format=tar HEAD | (mkdir -p "$tmp/pkg" && tar -x -C "$tmp/pkg")
+HOME="$H" node "$tmp/pkg/scripts/cli.mjs" install >/dev/null 2>&1
+check "package method: linked into the managed clone, not the package" '[ "$(link claude factory-run)" = "$H/.agentic-dev-factory/app/skills/factory-run" ]'
+rm -rf "$tmp/pkg"
+check "package method: links survive removing the package" '[ -e "$H/.claude/skills/factory-run/SKILL.md" ]'
+
+if [ "$fails" -eq 0 ]; then echo "all passed"; else echo "$fails failed"; exit 1; fi

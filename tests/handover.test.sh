@@ -5,6 +5,7 @@
 #
 #   tests/handover.test.sh
 set -uo pipefail
+export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@example.invalid GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@example.invalid
 
 here=$(cd "$(dirname "$0")/.." && pwd -P)
 script="$here/scripts/handover.sh"
