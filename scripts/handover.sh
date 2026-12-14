@@ -52,7 +52,7 @@ done
 # The transcript holds every run of this conversation, so a ruling against Codex
 # in any of its records keeps the whole conversation here.
 for f in "$(dirname "$record")"/*.md; do
-  if grep -qF "Lead: claude $sid" "$f" && grep -qiE '^Hand-over:[[:space:]]*off' "$f"; then
+  if grep -qF "$sid" "$f" && grep -qiE '^Hand-over:[[:space:]]*off' "$f"; then
     note "hand-over is off for this conversation ($f); nothing done"; exit 0
   fi
 done

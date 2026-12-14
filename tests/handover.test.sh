@@ -91,6 +91,12 @@ printf '# Earlier\n\nLead: claude %s\nState: complete\nHand-over: off\n' "$sid" 
 run_hook rate_limit
 no_op "an earlier run of this conversation excluded Codex"
 
+new_case excluded-then-reassigned
+write_record "claude $sid" active
+printf '# Earlier\n\nLead: claude someone-else\nState: complete\nHand-over: off\nConversation: %s\n' "$sid" >"${record%/*}/earlier.md"
+run_hook rate_limit
+no_op "an excluded run this conversation worked on, now led by another session"
+
 new_case not-lead
 write_record "codex $thread" active
 run_hook rate_limit

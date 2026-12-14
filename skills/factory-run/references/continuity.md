@@ -11,7 +11,7 @@ Lead: claude <Claude session id>
 State: active
 ```
 
-When the owner rules out Codex, or limits which providers may see the work, add the line `Hand-over: off` as soon as the record exists: the hand-over script then sends nothing, for this run or any later one in the same conversation. A new conversation is needed to hand over again.
+When the owner rules out Codex, or limits which providers may see the work, add the line `Hand-over: off` as soon as the record exists: and, under it, `Conversation: <Claude session id>` for every Claude session that works on this run (never remove these lines, also when the `Lead:` changes): the hand-over script then sends nothing from those conversations, for this run or any later one. A new conversation is needed to hand over again.
 
 `Lead:` is `claude <session id>` or `codex <thread id, if known>`; `State:` is `active`, `waiting for owner`, `stopped` or `complete`.
 
@@ -35,7 +35,7 @@ It is a note, not a log. Git, the pull request and the tracker are the truth abo
 One session leads a run: the one on the `Lead:` line. Two files beside the record (`<record>` without `.md`) override it:
 
 - `<record>.stop` exists: the run is stopped. Do nothing on it.
-- `<record>.handover/` exists: `../../scripts/handover.sh` (beside the skills folder of the Factory repository this skill links to) handed the run to the Codex thread named in its `info` file. Any other session does nothing on the run, deletes its scheduled check and reports that Codex leads.
+- `<record>.handover/` exists: `../../scripts/handover.sh` (beside the skills folder of the Factory repository this skill links to) handed the run to the Codex thread named in its `info` file. Any other session does nothing on the run, deletes its scheduled check and reports that Codex leads; the session that handed over keeps its check, only to report a Codex that ends (`health.md`).
 
 Check both, then the `Lead:` line, before acting after any pause, failure, wake-up or resume. Nothing takes the lead back automatically: only the owner returns it (stop the Codex process, delete `<record>.handover/`, resume). If Codex has ended with the run unfinished, the session that handed over only reports that and these steps; it does not take the lead. Before repeating any work, check for processes Codex started.
 
