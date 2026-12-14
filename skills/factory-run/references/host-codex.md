@@ -15,6 +15,10 @@ To continue a thread the same way, these options go before `resume`, which does 
 
 `--approve-for-me` sends each escalation to Codex's automatic reviewer. It cannot be combined with `-s`. In a session started another way, request the escalation normally. Never use `danger-full-access` or turn approvals off. If an approval is refused or unavailable, save the work, say which step is blocked and park that step, continue the work that does not need it, and set the run to waiting for owner only when nothing else remains.
 
+## Closing message
+
+Before your last message, whatever state the run ends in, read `deliver.md`, "Report", and write every item of it into that message. List each acceptance criterion on its own line with the evidence for it; "all criteria met" is not a report.
+
 ## Workers
 
 Use Codex's native subagents when available. Claude workers, if Claude is installed: `~/.factory/vendor/delegate-skills/skills/claude-delegate` (read its SKILL.md and `--help`). It needs network access and permission to write its own session files.
