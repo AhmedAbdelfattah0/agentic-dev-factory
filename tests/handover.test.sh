@@ -166,10 +166,10 @@ check "codex dies at launch: failure log kept" 'ls "${record%.md}".handover-fail
 
 new_case stopped-while-codex-starts
 write_record "claude $sid" active
-printf '#!/usr/bin/env bash\ntouch "%s"\nexec sleep 60\n' "$stopfile" >"$bin/codex"; chmod +x "$bin/codex"
+printf '#!/usr/bin/env bash\ntouch "%s"\necho $$ >"%s/stub.pid"; exec sleep 60\n' "$stopfile" "$STUB_DIR" >"$bin/codex"; chmod +x "$bin/codex"
 run_hook rate_limit
 check "stop while starting: hand-over directory removed" '[ ! -e "$hdir" ]'
-check "stop while starting: no codex left running" '! pgrep -f "sleep 60" >/dev/null'
+check "stop while starting: no codex left running" '! kill -0 "$(cat "$STUB_DIR/stub.pid")" 2>/dev/null'
 
 new_case replaced-while-codex-starts
 write_record "claude $sid" active

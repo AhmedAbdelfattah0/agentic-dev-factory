@@ -52,10 +52,11 @@ mkdir "$dir" 2>/dev/null || { note "$dir exists; nothing done"; exit 0; }
 # The owner may remove the directory and a later failure create a new one, so
 # everything written or removed below first checks it is still this process's.
 token="$sid $$ $RANDOM"
-printf '%s\n' "$token" >"$dir/owner"
+printf '%s\n' "$token" >"$dir/owner" || { rm -f "$dir/owner"; rmdir "$dir"; note "cannot write $dir/owner"; exit 0; }
 owns() { [ "$(cat "$dir/owner" 2>/dev/null)" = "$token" ]; }
 give_up() {
-  if owns; then rm -f "$dir/info" "$dir/owner" "$dir/codex.log"; rmdir "$dir"; note "$1; $dir removed"
+  if owns; then rm -f "$dir/info" "$dir/owner" "$dir/codex.log"
+    if rmdir "$dir"; then note "$1; $dir removed"; else note "$1; remove $dir by hand"; fi
   else note "$1; $dir now belongs to another hand-over and is left alone"; fi
   exit 0
 }
@@ -100,7 +101,7 @@ if ! kill -0 "$codex_pid" 2>/dev/null && ! wait "$codex_pid"; then
   owns || give_up "Codex did not start"
   # One rename releases the lead and keeps the log.
   failed="${record%.md}.handover-failed-$codex_pid"
-  mv "$dir" "$failed" || note "Codex did not start and $dir could not be moved: remove it by hand"
+  mv "$dir" "$failed" || give_up "Codex did not start and its log could not be kept"
   [ -e "$dir" ] || note "Codex did not start; see $failed/codex.log"
   exit 0
 fi
