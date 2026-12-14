@@ -82,7 +82,7 @@ cd agentic-dev-factory
 node scripts/cli.mjs install
 ```
 
-The installer only creates symlinks, never replaces something it did not create, and never touches your settings, permissions or MCP servers. Nothing updates by itself. Updating, rollback and uninstall: [docs/USAGE.md](docs/USAGE.md).
+The installer only creates links (symlinks; directory junctions on Windows), never replaces something it did not create, and never touches your settings, permissions or MCP servers. Nothing updates by itself. Updating, rollback and uninstall: [docs/USAGE.md](docs/USAGE.md).
 
 ## Supported agents and platforms
 
@@ -103,7 +103,8 @@ On Windows:
 
 - Install with `npx` or a clone. The skill folders are linked with directory junctions, so no administrator rights or Developer Mode are needed.
 - Install [Git for Windows](https://git-scm.com/download/win). Agents run many commands in Git Bash, and the delegate relays' examples assume it.
-- Automatic hand-over of the lead to Codex is **not** supported. Everything else does not depend on it.
+- Automatic hand-over of the lead to Codex is **not** supported. Everything else does not depend on it. After a provider error Claude Code may show a harmless hook error for it.
+- `v0.1.0-beta.2` is the first version that runs on Windows; you cannot roll back below it there.
 - Claude Code's shell sandbox is not available natively, as the delegate relay documents.
 - In WSL, install inside WSL: it has its own home and skill folders, separate from the Windows profile.
 

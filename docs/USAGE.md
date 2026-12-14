@@ -22,7 +22,7 @@ The three install methods are in the [README](../README.md#install). `cli` below
 - **Dependencies:** pinned clones in `~/.factory/vendor`, kept on uninstall. The installer moves a clone it made to a new pin, and stops if you changed it or it made none.
 - **Files:** `~/.agentic-dev-factory/install.json` records the links. `--home DIR` is for testing `scripts/cli.mjs` only (with `install.sh`, set `HOME`): at run time the skills look in your real home.
 
-On Windows use the `npx` command or a clone; `cli` is then `node $HOME/.agentic-dev-factory/app/scripts/cli.mjs` in PowerShell. `install.sh` is for macOS, Linux and WSL.
+On Windows use `npx` or a clone; `install.sh` is for macOS, Linux and WSL. In PowerShell, `cli` is `node "$HOME/.agentic-dev-factory/app/scripts/cli.mjs"` after an npx install, and `node scripts/cli.mjs` in your clone. The first release for Windows is `v0.1.0-beta.2`.
 
 ## Claude Code
 

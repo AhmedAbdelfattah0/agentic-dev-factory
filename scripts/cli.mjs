@@ -43,7 +43,11 @@ const lstat = (p) => { try { return fs.lstatSync(p); } catch { return null; } };
 const WINDOWS = process.platform === 'win32';
 // Windows links to folders are junctions, which need no special rights. Their
 // stored target can carry a trailing separator, so it is normalised.
-const linkTarget = (p) => (lstat(p)?.isSymbolicLink() ? (WINDOWS ? path.resolve(fs.readlinkSync(p)) : fs.readlinkSync(p)) : null);
+const linkTarget = (p) => (lstat(p)?.isSymbolicLink() ? (WINDOWS ? path.resolve(path.dirname(p), fs.readlinkSync(p)) : fs.readlinkSync(p)) : null);
+const real = (p) => (WINDOWS ? fs.realpathSync.native(p) : fs.realpathSync(p));
+const canonical = (p) => (WINDOWS && fs.existsSync(p) ? fs.realpathSync.native(p) : p);
+// unlink removes a link only, never what it points to.
+const removeLink = (p) => { if (lstat(p)?.isSymbolicLink()) fs.unlinkSync(p); };
 const onPath = (name) => (process.env.PATH ?? '').split(path.delimiter).some((dir) =>
   dir && (WINDOWS ? ['.exe', '.cmd', '.bat'] : ['']).some((ext) => fs.existsSync(path.join(dir, name + ext))));
 
@@ -65,6 +69,7 @@ function parse(argv) {
 }
 
 function context(opts) {
+  opts.home = canonical(opts.home);
   const base = path.join(opts.home, '.agentic-dev-factory');
   const ctx = {
     ...opts,
@@ -72,7 +77,7 @@ function context(opts) {
     managedDir: path.join(base, 'app'),
     manifestFile: path.join(base, 'install.json'),
     vendorDir: path.join(opts.home, '.factory', 'vendor'),
-    self: fs.realpathSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '..')),
+    self: real(path.join(path.dirname(fileURLToPath(import.meta.url)), '..')),
   };
   ctx.manifest = null;
   if (linkTarget(ctx.manifestFile) !== null && !fs.existsSync(ctx.manifestFile)) die(`${ctx.manifestFile} is a broken link; move it aside and run again`);
@@ -83,7 +88,7 @@ function context(opts) {
   return ctx;
 }
 
-const isManaged = (ctx, dir) => lstat(ctx.managedDir) !== null && fs.realpathSync(ctx.managedDir) === dir;
+const isManaged = (ctx, dir) => lstat(ctx.managedDir) !== null && linkTarget(ctx.managedDir) === null && real(ctx.managedDir) === dir;
 
 // ---- versions ---------------------------------------------------------------
 
@@ -129,6 +134,7 @@ function newerRelease(dir) {
 // ---- the managed checkout ---------------------------------------------------
 
 function ensureManagedClone(ctx) {
+  if (linkTarget(ctx.managedDir) !== null) die(`${ctx.managedDir} is a link to another folder, not a clone this installer made; nothing changed`);
   if (lstat(path.join(ctx.managedDir, '.git'))) return;
   if (lstat(ctx.managedDir)) die(`${ctx.managedDir} exists and is not a git clone; nothing changed`);
   fs.mkdirSync(ctx.base, { recursive: true });
@@ -235,16 +241,21 @@ function writeManifest(ctx, manifest) {
   fs.renameSync(tmp, ctx.manifestFile);
 }
 
-// Makes or replaces one link by rename, so the name is never missing.
+// Makes or replaces one link. On Linux and macOS a rename keeps the name present
+// throughout; Windows has to remove the old link first and puts it back on failure.
 function setLink(p, target) {
   fs.mkdirSync(path.dirname(p), { recursive: true });
   const tmp = `${p}.new-${process.pid}`;
   fs.symlinkSync(target, tmp, WINDOWS ? 'junction' : null);
+  const old = WINDOWS ? linkTarget(p) : null;
   try {
-    // Windows cannot rename onto an existing link. unlink removes the link only, never its target.
-    if (WINDOWS && lstat(p)?.isSymbolicLink()) fs.unlinkSync(p);
+    if (old !== null) fs.unlinkSync(p);
     fs.renameSync(tmp, p);
-  } catch (error) { fs.rmSync(tmp, { force: true }); throw error; }
+  } catch (error) {
+    removeLink(tmp);
+    if (old !== null && !lstat(p)) fs.symlinkSync(old, p, 'junction');
+    throw error;
+  }
 }
 
 // All or nothing: on any failure the links, dependencies and record go back to
@@ -274,12 +285,16 @@ function link(ctx, source, agents) {
     for (const [p, target] of Object.entries(wanted)) {
       const before = linkTarget(p);
       if (before === target) {
-        if (recorded[p]) links[p] = target;
-        else console.log(`left ${p}: already linked, but not by this installer`);
-        continue;
+      // Ours only if it is the very link we recorded: one somebody else repointed here is theirs.
+      if (recorded[p] === before) links[p] = target;
+      else {
+        delete links[p];
+        console.log(`left ${p}: already linked, but not by this installer`);
       }
-      setLink(p, target);
-      undo.push(() => (before === null ? fs.rmSync(p, { force: true }) : setLink(p, before)));
+      continue;
+    }
+    setLink(p, target);
+      undo.push(() => (before === null ? removeLink(p) : setLink(p, before)));
       links[p] = target;
       save();
       console.log(`linked ${p}`);
@@ -331,7 +346,7 @@ function install(ctx) {
   if (!onPath('claude') && !onPath('codex')) {
     console.log('warning: neither `claude` nor `codex` is on PATH; install one before using the skills');
   }
-  const source = fs.realpathSync(ctx.self);
+  const source = ctx.self;
   const installed = installedAgents(ctx);
   let agents = ctx.agent || !installed.length ? agentsOf(ctx.agent) : installed;
   if (ctx.manifest && ctx.manifest.source !== source) agents = [...new Set([...agents, ...installed])];
@@ -409,7 +424,7 @@ function check(ctx) {
     try { seen = { at: Date.now(), tag: newerRelease(source) }; } catch { seen = { at: Date.now(), tag: null }; }
     fs.writeFileSync(cache, JSON.stringify(seen));
   }
-  if (seen.tag) console.log(`Agentic Dev Factory ${seen.tag} is available (installed: ${describe(source)}). Update when no run is active: node ${path.join(source, 'scripts', 'cli.mjs')} update`);
+  if (seen.tag) console.log(`Agentic Dev Factory ${seen.tag} is available (installed: ${describe(source)}). Update when no run is active: node "${path.join(source, 'scripts', 'cli.mjs')}" update`);
 }
 
 function status(ctx) {

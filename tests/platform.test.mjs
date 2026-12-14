@@ -82,6 +82,37 @@ test('switching to a clone replaces the links, and edits show through', () => {
   assert.ok(exists(path.join(managed, 'skills', 'factory-run', 'SKILL.md')), 'the old target keeps its files');
 });
 
+test('a link you replaced yourself is not taken over', () => {
+  const mine = skill('claude', 'factory-quality');
+  fs.unlinkSync(mine);
+  fs.symlinkSync(path.join(managed, 'skills', 'factory-quality'), mine, 'junction');
+  ok(run(managed, 'install'));
+  ok(run(managed, 'uninstall'));
+  assert.ok(exists(mine), 'your link stays');
+  fs.unlinkSync(mine);
+  ok(run(clone, 'install'));
+});
+
+test('a managed folder that is a link to your own checkout is refused', () => {
+  const other = path.join(tmp, 'home-linked');
+  fs.mkdirSync(path.join(other, '.agentic-dev-factory'), { recursive: true });
+  fs.symlinkSync(clone, path.join(other, '.agentic-dev-factory', 'app'), 'junction');
+  const before = git(clone, 'rev-parse', 'HEAD');
+  const pkg = path.join(tmp, 'pkg2');
+  fs.cpSync(src, pkg, { recursive: true, filter: (p) => path.basename(p) !== '.git' });
+  const result = run(pkg, 'install', '--home', other);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /is a link/);
+  assert.equal(git(clone, 'rev-parse', 'HEAD'), before);
+});
+
+test('Windows: a differently written home still finds its links', { skip: process.platform !== 'win32' }, () => {
+  const lower = home[0].toLowerCase() + home.slice(1);
+  assert.match(ok(run(clone, 'status', '--home', lower)), / 0 broken/);
+  ok(run(clone, 'install', '--home', lower));
+  assert.match(ok(run(clone, 'status')), /10 ok, 0 broken/);
+});
+
 test('uninstall removes links only, never their targets or your files', () => {
   const replaced = skill('codex', 'factory-vapt');
   fs.unlinkSync(replaced);
