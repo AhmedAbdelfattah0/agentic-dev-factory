@@ -127,7 +127,7 @@ All except `factory-run` can be used on their own.
 - If a handed-over Codex dies with the run unfinished, you return the lead by hand (stop its process, delete the `.handover` directory, resume). The session that handed over reports it.
 - A Codex-led run has no automatic hand-over.
 - A crashed interactive lead is resumed by you.
-- Visual verification of UI changes has passed in toy runs only.
+- Visual verification of UI changes has passed in toy runs, and been seen once on a pilot ticket.
 - A full real sprint has not been done.
 - Azure Boards and GitHub Issues intake, recovery and Night Mode were shown on small projects only.
 - Platform support means installation and supporting scripts; no agent run has been tried on Windows, Linux or WSL. Automatic hand-over is not supported on Windows.
