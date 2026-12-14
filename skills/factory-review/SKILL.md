@@ -35,7 +35,7 @@ Ask for:
 2. A verdict for **every** requirement and acceptance criterion, including necessary implicit behavior: **Met**, **Not met** or **Not verified**, with evidence (file and line, test, command output).
 3. Look, where it applies, at scope, behavior, quality, security, tests, documentation and effects on other code. Use `factory-quality`.
 4. Findings, each with the problem, the evidence, the impact and why it is a defect. A severity or a confidence score is not evidence.
-5. Report only. Change nothing.
+5. Report only. Change nothing: read with `git show` and `git diff`, never check out or switch branches in their worktree.
 
 No limit on the number or length of findings.
 
