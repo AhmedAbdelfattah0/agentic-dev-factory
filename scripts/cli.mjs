@@ -43,7 +43,9 @@ const lstat = (p) => { try { return fs.lstatSync(p); } catch { return null; } };
 const WINDOWS = process.platform === 'win32';
 // Windows links to folders are junctions, which need no special rights. Their
 // stored target can carry a trailing separator, so it is normalised.
-const linkTarget = (p) => (lstat(p)?.isSymbolicLink() ? (WINDOWS ? path.resolve(path.dirname(p), fs.readlinkSync(p)) : fs.readlinkSync(p)) : null);
+// Only absolute targets are normalised: we never make relative links, so one is never ours.
+const normalised = (target) => (path.isAbsolute(target) ? path.resolve(target) : target);
+const linkTarget = (p) => (lstat(p)?.isSymbolicLink() ? (WINDOWS ? normalised(fs.readlinkSync(p)) : fs.readlinkSync(p)) : null);
 const real = (p) => (WINDOWS ? fs.realpathSync.native(p) : fs.realpathSync(p));
 const canonical = (p) => (WINDOWS && fs.existsSync(p) ? fs.realpathSync.native(p) : p);
 // unlink removes a link only, never what it points to.
@@ -252,7 +254,7 @@ function setLink(p, target) {
     if (old !== null) fs.unlinkSync(p);
     fs.renameSync(tmp, p);
   } catch (error) {
-    removeLink(tmp);
+    try { removeLink(tmp); } catch { console.error(`agentic-dev-factory: remove ${tmp} by hand`); }
     if (old !== null && !lstat(p)) fs.symlinkSync(old, p, 'junction');
     throw error;
   }
@@ -357,6 +359,9 @@ function install(ctx) {
 function update(ctx) {
   const source = ctx.manifest?.source ?? die('not installed; run install first');
   if (!lstat(path.join(source, '.git'))) die(`the installed source ${source} is gone; run uninstall, then install`);
+  if (linkTarget(ctx.managedDir) !== null && fs.existsSync(ctx.managedDir) && real(ctx.managedDir) === source) {
+    die(`${ctx.managedDir} is now a link to another folder, not the clone this installer made; nothing changed`);
+  }
   if (process.env.ADF_HANDED_OVER !== '1') {
     let restore;
     if (isManaged(ctx, source)) {

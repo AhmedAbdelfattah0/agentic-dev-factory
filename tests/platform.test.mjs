@@ -106,6 +106,24 @@ test('a managed folder that is a link to your own checkout is refused', () => {
   assert.equal(git(clone, 'rev-parse', 'HEAD'), before);
 });
 
+test('update never moves a folder that replaced the managed clone with a link', () => {
+  const other = path.join(tmp, 'home-replaced');
+  fs.mkdirSync(other, { recursive: true });
+  const pkg = path.join(tmp, 'pkg3');
+  fs.cpSync(src, pkg, { recursive: true, filter: (p) => path.basename(p) !== '.git' });
+  ok(run(pkg, 'install', '--home', other));
+  const app = path.join(other, '.agentic-dev-factory', 'app');
+  const mine = path.join(tmp, 'mine');
+  fs.renameSync(app, mine);
+  fs.symlinkSync(mine, app, 'junction');
+  const manifest = path.join(other, '.agentic-dev-factory', 'install.json');
+  const before = git(mine, 'rev-parse', 'HEAD');
+  const result = run(clone, 'update', '--home', other);
+  assert.notEqual(result.status, 0, fs.readFileSync(manifest, 'utf8'));
+  assert.match(result.stderr, /is now a link/);
+  assert.equal(git(mine, 'rev-parse', 'HEAD'), before);
+});
+
 test('Windows: a differently written home still finds its links', { skip: process.platform !== 'win32' }, () => {
   const lower = home[0].toLowerCase() + home.slice(1);
   assert.match(ok(run(clone, 'status', '--home', lower)), / 0 broken/);
