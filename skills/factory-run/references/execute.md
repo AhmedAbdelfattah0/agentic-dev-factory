@@ -14,6 +14,8 @@ The new worktree has no untracked files: install dependencies the project's way,
 
 Work yourself, or give independent parts to workers (`routing.md`). Each writer owns its files; two writers never share a file at once. A worker gets the goal, criteria, relevant context, project rules, commands and boundaries, and does not push. Read its diff and re-run its checks: its report is not evidence.
 
+If a project hook blocks a worker, do not disguise the prompt to get past it (for example by adding a marker it looks for that is not true). Do the work another permitted way, and report the hook as something for the owner to change.
+
 Change what the task needs and nothing else. Commit in the project's style. Label Docker resources you create (`parallel.md`, "Shared resources").
 
 ## Verify
