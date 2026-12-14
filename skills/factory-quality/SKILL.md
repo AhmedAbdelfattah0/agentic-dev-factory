@@ -5,7 +5,7 @@ description: General quality guidance for any technology covering correct code, 
 
 # factory-quality
 
-When the task is to improve something that can be compared (speed, size, quality of output), measure the starting point first, compare each change against it, keep what is demonstrably better and undo what is worse. No set number of rounds; stop when the goal is met.
+When the task is to improve something that can be compared (speed, size, quality of output), fix how it will be judged and measure the starting point first; compare each change with the best result kept so far and with the starting point, keep it only if it is demonstrably better, otherwise undo it. No set number of rounds; stop when the goal is met.
 
 Project instructions, architecture and tools come first; this fills the gaps. It is judgment, not numeric limits. Apply it to the change, not to untouched code.
 

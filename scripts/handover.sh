@@ -49,7 +49,16 @@ stop="${record%.md}.stop"
 dir="${record%.md}.handover"
 [ ! -e "$stop" ] || { note "run is stopped; nothing done"; exit 0; }
 mkdir "$dir" 2>/dev/null || { note "$dir exists; nothing done"; exit 0; }
-give_up() { rm -f "$dir/info"; rmdir "$dir"; note "$1; $dir removed"; exit 0; }
+# The owner may remove the directory and a later failure create a new one, so
+# everything written or removed below first checks it is still this process's.
+token="$sid $$ $RANDOM"
+printf '%s\n' "$token" >"$dir/owner"
+owns() { [ "$(cat "$dir/owner" 2>/dev/null)" = "$token" ]; }
+give_up() {
+  if owns; then rm -f "$dir/info" "$dir/owner" "$dir/codex.log"; rmdir "$dir"; note "$1; $dir removed"
+  else note "$1; $dir now belongs to another hand-over and is left alone"; fi
+  exit 0
+}
 # The owner may have resumed or reassigned the run since it was read.
 still_mine() { grep -qxF "Lead: claude $sid" "$record" && grep -qx "State: active" "$record"; }
 still_mine || give_up "the lead or state changed"
@@ -83,11 +92,22 @@ still_mine || give_up "the lead or state changed during the transfer"
 nohup codex exec --approve-for-me -c sandbox_workspace_write.network_access=true \
   resume "$thread" "$prompt" </dev/null >>"$log" 2>&1 &
 codex_pid=$!
+# Recorded at once, so a stop issued from now on can find the process.
+owns && printf 'pid %s\nlog %s\n' "$codex_pid" "$log" >>"$dir/info"
 # A launch that dies at once is not a hand-over: give the lead back.
 sleep 5
 if ! kill -0 "$codex_pid" 2>/dev/null && ! wait "$codex_pid"; then
-  give_up "Codex did not start (see $(dirname "$record")/handover-failed.log)$(cp "$log" "$(dirname "$record")/handover-failed.log" && rm -f "$log")"
+  owns || give_up "Codex did not start"
+  # One rename releases the lead and keeps the log.
+  failed="${record%.md}.handover-failed-$codex_pid"
+  mv "$dir" "$failed" || note "Codex did not start and $dir could not be moved: remove it by hand"
+  [ -e "$dir" ] || note "Codex did not start; see $failed/codex.log"
+  exit 0
 fi
-printf 'pid %s\nlog %s\n' "$codex_pid" "$log" >>"$dir/info"
+if [ -e "$stop" ]; then
+  kill "$codex_pid" 2>/dev/null
+  give_up "run stopped while Codex was starting; process $codex_pid ended"
+fi
+owns || { note "$dir was returned or replaced while Codex was starting"; kill "$codex_pid" 2>/dev/null; exit 0; }
 note "Codex thread $thread now leads (pid $codex_pid)"
 exit 0
