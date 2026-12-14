@@ -22,7 +22,7 @@ Change what the task needs and nothing else. Commit in the project's style. Labe
 
 ## Verify
 
-Run the project's own checks, the same ones CI runs where they can run locally. Fix failures at the cause. Tie each result to the commit it ran on; after a change, re-run what it affects. A check that cannot run here is recorded as not run, with the reason. Start each existing entry point the change touches (a documented command or a script's own main), not only its imports or tests.
+Run the project's own checks, the same ones CI runs where they can run locally. Fix failures at the cause. Tie each result to the commit it ran on; after a change, re-run what it affects. A check that cannot run here is recorded as not run, with the reason. Start each existing entry point the change touches (a documented command or a script's own main), not only its imports or tests, where that is safe locally: never a deployment, release or migration against a real environment.
 
 Commit before the security checks and the review.
 
@@ -43,6 +43,6 @@ When the change has security impact (access, authentication, data, money, outsid
 
 Their findings are handled like review findings (`factory-review`). After a fix, run again what it affects.
 
-A security result names its head and holds only for it: a later commit, a merge included, gets its own security pass, never old output re-applied to the new head.
+A security result names the head it ran on. After a later commit, a merge included, run it again on the new head for what that commit affects; never re-run a gate on old output or claim an old result for a new head.
 
 Then run `factory-review`.

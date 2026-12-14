@@ -18,7 +18,7 @@ Never merge, enable auto-merge or deploy. Set the ticket status the project uses
 
 ## Full Ship
 
-A fix made after the last review, including one for CI, is reviewed before the merge: a green run is not a review. Merge only when all of this is true for the head being merged: local checks passed, the required reviews are complete, the security checks that apply ran on it (`execute.md`, "Security"), required CI passed, and every acceptance criterion is Met or can only be proven after the merge. A security risk that applies to the change and was not verified blocks the merge: park it. A check that does not apply (nothing running to attack, for instance) is recorded as not applicable with the evidence why, and does not block.
+A fix made after the last review, including one for CI, is reviewed before the merge: a green run is not a review. Merge only when all of this is true for the head being merged: local checks passed, the required reviews are complete, the security checks that apply ran on it, or on an earlier head with evidence that nothing since affects them (`execute.md`, "Security"), required CI passed, and every acceptance criterion is Met or can only be proven after the merge. A security risk that applies to the change and was not verified blocks the merge: park it. A check that does not apply (nothing running to attack, for instance) is recorded as not applicable with the evidence why, and does not block.
 
 Before any merge or deployment, look at the pull request, the base and the project's deployment record. What already happened is verified, not repeated.
 
@@ -56,6 +56,6 @@ Plain language, only what is true. The closing message itself carries these, not
 - pull request and CI; merged, deployed and ticket status as they really are;
 - parked decisions and what remains;
 - what was cleaned up or left;
-- elapsed time and tokens where the session can measure them; do not estimate what was not measured.
+- elapsed time from the session record's start (its id holds the time), and tokens where measured; do not estimate what was not measured.
 
 Keep these states apart: implemented, verified, pull request ready, merged, deployed, delivered, incomplete.
