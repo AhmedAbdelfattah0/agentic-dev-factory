@@ -359,7 +359,8 @@ function install(ctx) {
 function update(ctx) {
   const source = ctx.manifest?.source ?? die('not installed; run install first');
   if (!lstat(path.join(source, '.git'))) die(`the installed source ${source} is gone; run uninstall, then install`);
-  if (linkTarget(ctx.managedDir) !== null && fs.existsSync(ctx.managedDir) && real(ctx.managedDir) === source) {
+  // The record names the folder the clone was in, not wherever a link there now leads.
+  if (linkTarget(ctx.managedDir) !== null && fs.existsSync(ctx.base) && path.join(real(ctx.base), 'app') === source) {
     die(`${ctx.managedDir} is now a link to another folder, not the clone this installer made; nothing changed`);
   }
   if (process.env.ADF_HANDED_OVER !== '1') {
