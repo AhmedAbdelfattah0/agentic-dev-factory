@@ -50,6 +50,9 @@ dir="${record%.md}.handover"
 [ ! -e "$stop" ] || { note "run is stopped; nothing done"; exit 0; }
 mkdir "$dir" 2>/dev/null || { note "$dir exists; nothing done"; exit 0; }
 give_up() { rm -f "$dir/info"; rmdir "$dir"; note "$1; $dir removed"; exit 0; }
+# The owner may have resumed or reassigned the run since it was read.
+still_mine() { grep -qxF "Lead: claude $sid" "$record" && grep -qx "State: active" "$record"; }
+still_mine || give_up "the lead or state changed"
 
 companion=${FACTORY_CODEX_COMPANION:-}
 if [ -z "$companion" ]; then
@@ -76,6 +79,7 @@ printf 'thread %s\nfrom claude %s after %s, %s\n' "$thread" "$sid" "$error" "$(d
 prompt="\$factory-run Continue this Factory run as its lead. You are Codex thread $thread. The Claude lead (session $sid) stopped on $error; this thread holds its conversation. The session record is $record. Follow the skill's resume rules."
 cd "$cwd" || give_up "cannot enter $cwd"
 [ ! -e "$stop" ] || give_up "run stopped before Codex started"
+still_mine || give_up "the lead or state changed during the transfer"
 nohup codex exec --approve-for-me -c sandbox_workspace_write.network_access=true \
   resume "$thread" "$prompt" </dev/null >>"$log" 2>&1 &
 printf 'pid %s\nlog %s\n' "$!" "$log" >>"$dir/info"

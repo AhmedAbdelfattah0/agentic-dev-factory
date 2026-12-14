@@ -39,7 +39,7 @@ Check both, then the `Lead:` line, before acting after any pause, failure, wake-
 
 ## Stop
 
-When the owner says stop: first create `<record>.stop`, then write `State: stopped`, stop your workers and background jobs, and delete your scheduled check. Keep all work. Do not resume until the owner asks; then delete `<record>.stop`.
+When the owner says stop, to any session: first create `<record>.stop`, then write `State: stopped`, stop your workers and background jobs, and delete your scheduled check. If `<record>.handover/` exists, also stop the Codex process named in its `info` file and whatever it started (check it is that process first). Keep all work. Do not resume until the owner asks; then delete `<record>.stop`.
 
 ## Resume
 
