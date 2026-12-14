@@ -22,6 +22,8 @@ The three install methods are in the [README](../README.md#install). `cli` below
 - **Dependencies:** pinned clones in `~/.factory/vendor`, kept on uninstall. The installer moves a clone it made to a new pin, and stops if you changed it or it made none.
 - **Files:** `~/.agentic-dev-factory/install.json` records the links. `--home DIR` is for testing `scripts/cli.mjs` only (with `install.sh`, set `HOME`): at run time the skills look in your real home.
 
+On Windows use the `npx` command or a clone; `cli` is then `node $HOME/.agentic-dev-factory/app/scripts/cli.mjs` in PowerShell. `install.sh` is for macOS, Linux and WSL.
+
 ## Claude Code
 
 ```text
@@ -38,7 +40,7 @@ Unattended background run, with the experimental hand-over to Codex also registe
 claude --bg --settings /path/to/agentic-dev-factory/settings/factory-hooks.json '/factory-run <request>'
 ```
 
-Hand-over needs the Codex CLI and the Codex plugin for Claude Code. See the limits in the README.
+Hand-over needs the Codex CLI and the Codex plugin for Claude Code, and macOS or Linux. See the limits in the README.
 
 ## Codex
 

@@ -28,6 +28,15 @@ jobs:
           node "$v/delegate-skills/skills/codex-delegate/scripts/relay.mjs" --help >/dev/null
           node "$v/delegate-skills/skills/claude-delegate/scripts/relay.mjs" --help >/dev/null
           node --test "$v"/security-audit-skill/skills/security-audit/*.test.cjs
+      - name: npx install from GitHub
+        if: github.event_name == 'push'
+        shell: bash
+        run: |
+          export HOME="$RUNNER_TEMP/n" USERPROFILE="$RUNNER_TEMP/n"
+          mkdir -p "$HOME"
+          cd "$RUNNER_TEMP"
+          npx --yes "github:$GITHUB_REPOSITORY#$GITHUB_REF_NAME" install --version "$GITHUB_SHA"
+          test -f "$HOME/.claude/skills/factory-run/SKILL.md"
       - name: Installer and hand-over scripts
         if: runner.os != 'Windows'
         run: bash tests/install.test.sh && bash tests/handover.test.sh

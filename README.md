@@ -58,9 +58,9 @@ flowchart LR
 
 ## Install
 
-Needs Git, Node.js 18 or later, Bash, at least one of Claude Code or Codex signed in with your own account (usage is billed by the provider), and your project's own tools, for example `gh`.
+Needs Git, Node.js 18 or later, at least one of Claude Code or Codex signed in with your own account (usage is billed by the provider), and your project's own tools, for example `gh`.
 
-**One line** (installs the latest release into `~/.agentic-dev-factory`):
+**One line**, macOS and Linux (installs the latest release into `~/.agentic-dev-factory`). On Windows use `npx` or a clone:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/AhmedAbdelfattah0/agentic-dev-factory/main/install.sh | bash
@@ -86,15 +86,26 @@ The installer only creates symlinks, never replaces something it did not create,
 
 ## Supported agents and platforms
 
-| | |
+| Agent | |
 |---|---|
 | Claude Code | lead, worker and reviewer |
 | Codex CLI | lead (less proven), worker and reviewer |
 | One provider only | works; review is then same-provider |
-| macOS | used for the pilot runs; installer tested |
-| Linux | installer and hand-over tests pass; no full run tried |
-| WSL | untested |
-| Windows | not supported |
+
+| Platform | Installer | A full Factory run |
+|---|---|---|
+| macOS | tested | used for the pilot runs |
+| Linux | tested in CI | not tried |
+| Windows (native) | tested in CI (Windows Server 2025) | not tried |
+| WSL | not run | not tried |
+
+On Windows:
+
+- Install with `npx` or a clone. The skill folders are linked with directory junctions, so no administrator rights or Developer Mode are needed.
+- Install [Git for Windows](https://git-scm.com/download/win). Agents run many commands in Git Bash, and the delegate relays' examples assume it.
+- Automatic hand-over of the lead to Codex is **not** supported. Everything else does not depend on it.
+- Claude Code's shell sandbox is not available natively, as the delegate relay documents.
+- In WSL, install inside WSL: it has its own home and skill folders, separate from the Windows profile.
 
 ## Skills
 
@@ -113,6 +124,7 @@ All except `factory-run` can be used on their own.
 - Hand-over of a failed Claude lead to Codex was shown once, with a simulated trigger. It is not shown to fire after the first turn of an ordinary session, and there is none from a Codex lead.
 - A crashed interactive lead is resumed by you.
 - Not yet accepted: recovery scenarios, a full real sprint, Night Mode over several waves, visual verification of UI changes, Azure Boards and GitHub Issues intake.
+- No agent run has been verified on native Windows, Linux or WSL.
 - No full run has been verified on a machine without the author's own agent rules and plugins.
 
 Status by scenario: [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md). `v1.0.0` is reserved for final acceptance.

@@ -20,6 +20,9 @@ As of 14 December 2026. "Passed" means observed; runs on small throwaway project
 | Intake from Azure Boards, GitHub Issues, attachments | Not verified |
 | A full real sprint | Not verified |
 | Install (three methods), update, rollback, uninstall, collisions | Automated tests pass on macOS and Linux; the three methods also verified from GitHub on macOS for v0.1.0-beta.1 |
+| Native Windows: install, update, rollback, uninstall, collisions, dependency scripts, hook command | Passed in CI (Windows Server 2025); no agent run |
+| Automatic hand-over on Windows | Not supported |
+| WSL | Not run |
 | Normal interactive plan approval | Not verified inside a Factory run |
 | Use by another developer, without the author's personal rules, memory and plugins | Installer and hand-over tests pass from a fresh copy; no full run verified this way |
 
