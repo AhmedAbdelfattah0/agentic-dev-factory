@@ -82,6 +82,12 @@ cd "$cwd" || give_up "cannot enter $cwd"
 still_mine || give_up "the lead or state changed during the transfer"
 nohup codex exec --approve-for-me -c sandbox_workspace_write.network_access=true \
   resume "$thread" "$prompt" </dev/null >>"$log" 2>&1 &
-printf 'pid %s\nlog %s\n' "$!" "$log" >>"$dir/info"
-note "Codex thread $thread now leads (pid $!)"
+codex_pid=$!
+# A launch that dies at once is not a hand-over: give the lead back.
+sleep 5
+if ! kill -0 "$codex_pid" 2>/dev/null && ! wait "$codex_pid"; then
+  give_up "Codex did not start (see $(dirname "$record")/handover-failed.log)$(cp "$log" "$(dirname "$record")/handover-failed.log" && rm -f "$log")"
+fi
+printf 'pid %s\nlog %s\n' "$codex_pid" "$log" >>"$dir/info"
+note "Codex thread $thread now leads (pid $codex_pid)"
 exit 0

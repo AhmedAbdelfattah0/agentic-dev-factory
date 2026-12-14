@@ -5,6 +5,8 @@ description: General quality guidance for any technology covering correct code, 
 
 # factory-quality
 
+When the task is to improve something that can be compared (speed, size, quality of output), measure the starting point first, compare each change against it, keep what is demonstrably better and undo what is worse. No set number of rounds; stop when the goal is met.
+
 Project instructions, architecture and tools come first; this fills the gaps. It is judgment, not numeric limits. Apply it to the change, not to untouched code.
 
 Read what applies: `references/testing.md`, `references/security.md`, `references/docs.md`.

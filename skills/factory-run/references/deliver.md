@@ -4,7 +4,7 @@ The delivery mode is chosen in `intake.md`.
 
 ## Pull request
 
-Only after local checks and review are finished on the head you are pushing. Check for an existing branch and pull request first. Push with `git push -u` so the branch tracks its own remote branch, then open the pull request against the base branch using the project's template and conventions, with what changed, how it was verified and what was not. Check whether a closing keyword or tracker automation would mark the ticket done on merge; if so, refer to it without closing it.
+Only after local checks and review are finished on the head you are pushing. This holds for every later push too, including a CI fix: a check that was interrupted or killed has not run, so run it again before pushing. Only a check that cannot run here at all is left to CI, and the report says which and why. Check for an existing branch and pull request first. Push with `git push -u` so the branch tracks its own remote branch, then open the pull request against the base branch using the project's template and conventions, with what changed, how it was verified and what was not. Check whether a closing keyword or tracker automation would mark the ticket done on merge; if so, refer to it without closing it.
 
 ## CI
 
@@ -44,7 +44,7 @@ In Manual Merge the remote branch and pull request stay. After a merge the remot
 
 ## Report
 
-Plain language, only what is true. For each ticket or task:
+Plain language, only what is true. The closing message itself carries these, not only the session record. For each ticket or task:
 
 - what was done, and how: classification, plan and debate, how the plan was authorised, delivery mode;
 - each requirement and acceptance criterion with its evidence;

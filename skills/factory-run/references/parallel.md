@@ -12,7 +12,7 @@ The owner's concurrency is the cap on **tasks in flight**: a task holds a slot f
 
 ## One owner per task
 
-This applies to every run, including a single task. Before starting a task, claim it: `mkdir -p <main-checkout>/.factory/claims`, then `mkdir <main-checkout>/.factory/claims/<task-id>` without `-p`, so it fails if taken. Write your session record path inside. Never take another session's claim; report one that looks abandoned. Remove your own when you finish or give up the task.
+This applies to every run, including a single task. Read `notes.md` and the claims again immediately before claiming, before a push and before starting anything heavy (database stacks, full suites, deploys), and keep to what another session has reserved. Name a claim after the ticket or backlog id, the same in every session. Before starting a task, claim it: `mkdir -p <main-checkout>/.factory/claims`, then `mkdir <main-checkout>/.factory/claims/<task-id>` without `-p`, so it fails if taken. Write your session record path inside. Never take another session's claim; report one that looks abandoned. Remove your own when you finish or give up the task.
 
 Each task has its own worktree. A subagent that implements is told which task, worktree and files are its own (`execute.md`).
 
