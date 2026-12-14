@@ -3,6 +3,11 @@ name: factory-run
 description: Run a piece of software work end to end with the Factory - understand it, implement it in its own worktree, check, get an independent review, open a pull request, get CI green, deliver it in the chosen mode and report. Use when the user invokes /factory-run or $factory-run, asks to run a task or ticket with the Factory, or resumes such a run.
 argument-hint: "<prompt | ticket | task file> | --night [scope/priorities] [until ...] [Full Ship|Manual Merge]"
 hooks:
+  PreToolUse:
+    - matcher: "EnterWorktree"
+      hooks:
+        - type: command
+          command: "echo 'factory-run: do not move the session with a worktree tool (it asks the owner for permission). Use git worktree add and work by path.' >&2; exit 2"
   Stop:
     - hooks:
         - type: prompt
@@ -57,6 +62,7 @@ Also: `references/continuity.md` (record, stop, resume), `references/health.md` 
 ## Always
 
 - Never disturb the user's checkout or discard work you did not create.
+- Create worktrees with `git worktree add` and work in them by path; never use a tool that moves the session into one (`EnterWorktree`).
 - Never claim a check, review or delivery step that did not happen.
 - Before repeating a push, pull request, merge, deploy or ticket change, look at what already exists.
 - When only the owner can settle something, record the question, park only the work that depends on it, continue the rest and list it in the report. The run waits for the owner only when nothing else can proceed.
