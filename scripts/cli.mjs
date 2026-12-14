@@ -46,8 +46,10 @@ const WINDOWS = process.platform === 'win32';
 // Only absolute targets are normalised: we never make relative links, so one is never ours.
 const normalised = (target) => (path.isAbsolute(target) ? path.resolve(target) : target);
 const linkTarget = (p) => (lstat(p)?.isSymbolicLink() ? (WINDOWS ? normalised(fs.readlinkSync(p)) : fs.readlinkSync(p)) : null);
-const real = (p) => (WINDOWS ? fs.realpathSync.native(p) : fs.realpathSync(p));
-const canonical = (p) => (WINDOWS && fs.existsSync(p) ? fs.realpathSync.native(p) : p);
+// Windows and macOS ignore case by default: only the native call returns the case on disk.
+const ANY_CASE = WINDOWS || process.platform === 'darwin';
+const real = (p) => (ANY_CASE ? fs.realpathSync.native(p) : fs.realpathSync(p));
+const canonical = (p) => (ANY_CASE && fs.existsSync(p) ? fs.realpathSync.native(p) : p);
 // unlink removes a link only, never what it points to.
 const removeLink = (p) => { if (lstat(p)?.isSymbolicLink()) fs.unlinkSync(p); };
 const onPath = (name) => (process.env.PATH ?? '').split(path.delimiter).some((dir) =>
@@ -86,11 +88,16 @@ function context(opts) {
   if (fs.existsSync(ctx.manifestFile)) {
     try { ctx.manifest = JSON.parse(fs.readFileSync(ctx.manifestFile, 'utf8')); }
     catch { die(`${ctx.manifestFile} is not readable JSON; move it aside and run install again`); }
+    // Links recorded under another spelling of the home folder are still found.
+    ctx.manifest.links = Object.fromEntries(Object.entries(ctx.manifest.links ?? {}).map(([p, target]) => {
+      const home = path.resolve(p, '..', '..', '..');
+      return [path.join(canonical(home), path.relative(home, p)), target];
+    }));
   }
   return ctx;
 }
 
-const isManaged = (ctx, dir) => lstat(ctx.managedDir) !== null && linkTarget(ctx.managedDir) === null && real(ctx.managedDir) === dir;
+const isManaged = (ctx, dir) => lstat(ctx.managedDir) !== null && linkTarget(ctx.managedDir) === null && real(ctx.managedDir) === canonical(dir);
 
 // ---- versions ---------------------------------------------------------------
 
@@ -255,7 +262,11 @@ function setLink(p, target) {
     fs.renameSync(tmp, p);
   } catch (error) {
     try { removeLink(tmp); } catch { console.error(`agentic-dev-factory: remove ${tmp} by hand`); }
-    if (old !== null && !lstat(p)) fs.symlinkSync(old, p, 'junction');
+    if (old !== null && !lstat(p)) {
+      // A failed restore is reported beside the error, never instead of it.
+      try { fs.symlinkSync(old, p, 'junction'); }
+      catch (e) { console.error(`agentic-dev-factory: could not restore ${p} -> ${old}: ${e.message}`); }
+    }
     throw error;
   }
 }
@@ -287,15 +298,15 @@ function link(ctx, source, agents) {
     for (const [p, target] of Object.entries(wanted)) {
       const before = linkTarget(p);
       if (before === target) {
-      // Ours only if it is the very link we recorded: one somebody else repointed here is theirs.
-      if (recorded[p] === before) links[p] = target;
-      else {
-        delete links[p];
-        console.log(`left ${p}: already linked, but not by this installer`);
+        // Ours only if it is the very link we recorded: one somebody else repointed here is theirs.
+        if (recorded[p] === before) links[p] = target;
+        else {
+          delete links[p];
+          console.log(`left ${p}: already linked, but not by this installer`);
+        }
+        continue;
       }
-      continue;
-    }
-    setLink(p, target);
+      setLink(p, target);
       undo.push(() => (before === null ? removeLink(p) : setLink(p, before)));
       links[p] = target;
       save();
@@ -360,7 +371,7 @@ function update(ctx) {
   const source = ctx.manifest?.source ?? die('not installed; run install first');
   if (!lstat(path.join(source, '.git'))) die(`the installed source ${source} is gone; run uninstall, then install`);
   // The record names the folder the clone was in, not wherever a link there now leads.
-  if (linkTarget(ctx.managedDir) !== null && fs.existsSync(ctx.base) && path.join(real(ctx.base), 'app') === source) {
+  if (linkTarget(ctx.managedDir) !== null && fs.existsSync(ctx.base) && path.join(real(ctx.base), 'app') === path.join(canonical(path.dirname(source)), path.basename(source))) {
     die(`${ctx.managedDir} is now a link to another folder, not the clone this installer made; nothing changed`);
   }
   if (process.env.ADF_HANDED_OVER !== '1') {

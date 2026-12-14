@@ -21,19 +21,19 @@ Write in the session record: Night Mode, the owner's words, scope, priorities, s
 
 ## While it runs
 
-A decision only the owner can make is parked (`SKILL.md`, "Always") and the rest continues. Hangs, failures and unavailable providers: `health.md` and `routing.md`, "Fallback". Check the stop time or condition before starting anything. A stop time never shortens or skips planning, review, security checks or testing.
+A decision only the owner can make is parked (`SKILL.md`, "Always") and the rest continues. Hangs, failures and unavailable providers: `health.md` and `routing.md`, "Fallback". Check the stop time or condition before starting anything. A stop time never shortens or skips planning, review, security checks or testing. Never give a plan debater, reviewer or security pass the stop time, a time or length limit, or a request to hurry; if the work cannot finish in time, the task is unfinished.
 
 ## End
 
 The run ends at the owner's time or condition, or when no useful authorised work is left (read the tracker again before concluding that), or all that is left is parked for the owner. Work waiting on CI, a deploy, a provider or another session is not the end: the run stays active (`health.md`). Owner stop works as usual (`continuity.md`, "Stop").
 
-At the end, start no new task, merge or deployment. Bring a step already started to a safe, verified point. A task that cannot complete its plan, checks and review in time is unfinished: keep it, do not push it or mark it ready, record it, and give up its claims (`parallel.md`). Then write the report, set the state to `complete` (also when questions remain parked: they are listed, not waited on) and end the scheduled check (`health.md`).
+At the end, start no new task, merge or deployment. Bring a step already started to a safe, verified point. A push after the stop time is allowed only to finish a step already started: that step is finished safely, nothing new starts, and unfinished work stays unpushed. A task that cannot complete its plan, checks and review in time is unfinished: keep it, do not push it or mark it ready, record it, and give up its claims (`parallel.md`). Then write the report, set the state to `complete` (also when questions remain parked: they are listed, not waited on) and end the scheduled check (`health.md`).
 
 The delegation ends with the run. Later work in this or any other session is a normal run: nothing is pre-authorised and the set is fixed. Only a new explicit activation starts Night Mode again.
 
 ## Report
 
-One report for the whole window, in `<main-checkout>/.factory/reports/<session-id>.md`, also given in the final message. Create it at the start, with the session record, and update it as tasks are taken and finished, so an interrupted night still has one.
+One report for the whole window, in `<main-checkout>/.factory/reports/<id>.md` (`<id>`: the session record's, `continuity.md`), also given in the final message. Create it at the start, with the session record, and update it as tasks are taken and finished, so an interrupted night still has one.
 
 - the activation: the owner's words, scope, priorities, stop rule, delivery mode, concurrency;
 - when it started and ended, and why it ended;

@@ -122,9 +122,14 @@ All except `factory-run` can be used on their own.
 
 ## Current limits
 
-- Hand-over of a failed Claude lead to Codex was shown once, with a simulated trigger. The skill's hooks stay active in later turns of the same session (measured headless; the hand-over hook fired on a later turn with an injected provider error) but not after a resume until the skill is invoked again; interactive and `--bg` sessions are untested, and there is none from a Codex lead. If a handed-over Codex ends with the run unfinished, the Claude session that handed over takes the lead back at its next scheduled check (only the script is tested, with stubs).
+- Hand-over of a failed Claude lead to Codex was shown once, with a simulated trigger. The hand-over hook also fired on a later turn of a headless session with an injected provider error.
+- The skill's hooks persist across later turns of the same session (measured headless), but not after a resume until the skill is invoked again; interactive and `--bg` sessions are untested.
+- If a handed-over Codex dies with the run unfinished, the Claude session that handed over takes the lead back at its next scheduled check (only the script is tested, with stubs).
+- A Codex-led run has no automatic hand-over.
 - A crashed interactive lead is resumed by you.
-- Not yet accepted: recovery scenarios, a full real sprint, Night Mode over several waves, visual verification of UI changes, Azure Boards and GitHub Issues intake.
+- Visual verification of UI changes has passed in toy runs only.
+- A full real sprint has not been done.
+- Not yet accepted: recovery scenarios, Night Mode over several waves, Azure Boards and GitHub Issues intake.
 - No agent run has been verified on native Windows, Linux or WSL.
 - No full run has been verified on a machine without the author's own agent rules and plugins.
 

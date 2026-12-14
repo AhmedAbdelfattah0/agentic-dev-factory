@@ -26,6 +26,8 @@ Judge two things from context, not from the size of the text or diff:
 - **Complexity:** how much is unknown, connected or easy to get wrong.
 - **Severity:** what breaks if it is wrong: permissions, money, data, security, availability, public contracts.
 
+A change to how money or permissions are computed or decided is sensitive, however small.
+
 Record both with one line of reason. Very simple and low risk: implement directly. Complex or sensitive: plan. In between: plan when a plan would change what you build. Reclassify as soon as the facts change, and adjust planning, model choice, checks and review depth to match, keeping the work already done; if goal and scope are the same, continue without a new approval.
 
 ## Delivery mode

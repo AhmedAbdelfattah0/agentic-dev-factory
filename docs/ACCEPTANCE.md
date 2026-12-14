@@ -14,12 +14,14 @@ As of 14 December 2026. "Passed" means observed; runs on small throwaway project
 | Interrupted local check is rerun before push | Passed (toy) |
 | Tool installation writes nothing outside the run | Passed (toy) |
 | Night Mode: selection, parking, expired stop time | Passed (toy); long unattended run not verified |
-| Lead hand-over Claude to Codex | Transfer passed with a simulated trigger; automatic trigger not verified |
+| Lead hand-over Claude to Codex | Transfer passed with a simulated trigger; the hook fired on a later turn of a headless session with an injected provider error; not shown with a real provider failure or `--bg` |
 | Lead returned to Claude when a handed-over Codex dies later | Only the script's `retake` is tested, with stubs (`tests/handover.test.sh`); the scheduled-check path and a real Codex failure have not been run |
+| Skill hooks after the invoking turn | Persist across later turns (measured headless); not after a resume until the skill is invoked again; interactive and `--bg` not tested |
+| Automatic hand-over of a Codex-led run | None |
 | Recovery: interrupted merge or deployment, stop and resume mid-work, reclassification, escalation | Not verified |
-| Visual design verification of UI changes | Not verified |
+| Visual design verification of UI changes | Passed (toy) |
 | Intake from Azure Boards, GitHub Issues, attachments | Not verified |
-| A full real sprint | Not verified |
+| A full real sprint | Not done |
 | Install (three methods), update, rollback, uninstall, collisions | Automated tests pass on macOS and Linux; the three methods also verified from GitHub on macOS for v0.1.0-beta.1 |
 | Native Windows: install, update, rollback, uninstall, collisions, dependency scripts, hook command | Passed in CI (Windows Server 2025), including the hook command in Git Bash and PowerShell; rollback only between releases that support Windows; no agent run |
 | Automatic hand-over on Windows | Not supported |

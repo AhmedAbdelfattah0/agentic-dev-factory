@@ -40,7 +40,7 @@ Unattended background run, with the experimental hand-over to Codex also registe
 claude --bg --settings /path/to/agentic-dev-factory/settings/factory-hooks.json '/factory-run <request>'
 ```
 
-Hand-over needs the Codex CLI and the Codex plugin for Claude Code, and macOS or Linux. See the limits in the README.
+Hand-over needs the Codex CLI and the Codex plugin for Claude Code, and macOS or Linux. If the handed-over Codex dies with the run unfinished, the Claude session that handed over takes the lead back at its next scheduled check (only the script is tested, with stubs). See the limits in the README.
 
 ## Codex
 
@@ -52,6 +52,8 @@ codex exec --approve-for-me -c sandbox_workspace_write.network_access=true '$fac
 ```
 
 Do not use `danger-full-access`.
+
+A Codex-led run has no automatic hand-over.
 
 ## Configuration
 
