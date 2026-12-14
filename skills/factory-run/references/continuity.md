@@ -4,7 +4,7 @@
 
 Before writing it, keep it out of Git: add the line `.factory/` to the file named by `git rev-parse --git-path info/exclude`, unless it is there already.
 
-Keep one file, `<main-checkout>/.factory/sessions/<id>.md` (`<id>`: date, time and a short task name). It starts with two lines, which `scripts/handover.sh` reads (it never edits the record), so put nothing else on them:
+Keep one file, `<main-checkout>/.factory/sessions/<id>.md` (`<id>`: date, time and a short task name). It starts with two lines, which `../../scripts/handover.sh` (beside the skills folder of the Factory repository this skill links to) reads (it never edits the record), so put nothing else on them:
 
 ```text
 Lead: claude <Claude session id>
@@ -33,7 +33,7 @@ It is a note, not a log. Git, the pull request and the tracker are the truth abo
 One session leads a run: the one on the `Lead:` line. Two files beside the record (`<record>` without `.md`) override it:
 
 - `<record>.stop` exists: the run is stopped. Do nothing on it.
-- `<record>.handover/` exists: `scripts/handover.sh` handed the run to the Codex thread named in its `info` file. Any other session does nothing on the run, deletes its scheduled check and reports that Codex leads.
+- `<record>.handover/` exists: `../../scripts/handover.sh` (beside the skills folder of the Factory repository this skill links to) handed the run to the Codex thread named in its `info` file. Any other session does nothing on the run, deletes its scheduled check and reports that Codex leads.
 
 Check both, then the `Lead:` line, before acting after any pause, failure, wake-up or resume. Nothing takes the lead back automatically: only the owner returns it (stop the Codex process, delete `<record>.handover/`, resume).
 
