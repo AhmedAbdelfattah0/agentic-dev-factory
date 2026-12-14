@@ -24,7 +24,7 @@ Append to `<main-checkout>/.factory/notes.md` what others need to know: heavy te
 
 These rules apply to single-task runs too.
 
-- Share compatible services; isolate only when tasks would disturb each other.
+- Before starting a service, look for a compatible one already running (the project's, another session's, or yours) and use and record it. Share compatible services; isolate only when tasks would disturb each other.
 - Label what you create in Docker (`factory.run`, `factory.task`, or a compose project name for the run) and list what you create or use in the session record.
 - When you stop using a shared resource, mark it released in your record and in `notes.md`. The last session to release a Factory-created resource checks that nothing else lists, claims or uses it, then removes it.
 - Remove only what you can show the Factory created, and never while it is in use, or listed (not released) or claimed by another session. If in doubt, leave it and report it.
