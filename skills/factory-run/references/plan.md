@@ -26,4 +26,6 @@ If the owner explicitly delegated plan approval for this run (Night Mode, or the
 
 Add nothing to the functional scope that no requirement, acceptance criterion, project rule, engineering necessity or owner decision supports; a reviewer suggestion alone is not one.
 
+A reply approves only what it names. A product or business decision put to the owner and not answered stays parked, with the work that depends on it; never apply your own proposal and never report it as accepted.
+
 After approval, carry on to delivery. Change the technical approach when you need to without asking again; ask only if the goal or functional scope would change.
