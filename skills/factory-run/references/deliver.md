@@ -4,7 +4,7 @@ The delivery mode is chosen in `intake.md`.
 
 ## Pull request
 
-Only after local checks and review are finished on the head you are pushing. This holds for every later push too, including a CI fix: a check that was interrupted or killed has not run, so run it again before pushing. Only a check that cannot run here at all is left to CI, and the report says which and why. Check for an existing branch and pull request first. Push with `git push --set-upstream <remote> HEAD` (usually `origin`) so the branch tracks its own remote branch, then open the pull request against the base branch using the project's template and conventions, with what changed, how it was verified and what was not. Check whether a closing keyword or tracker automation would mark the ticket done on merge; if so, refer to it without closing it.
+Only after local checks, the security checks that apply and review are finished on the head you are pushing. This holds for every later push too, including a CI fix: a check that was interrupted or killed has not run, so run it again before pushing. Only a check that cannot run here at all is left to CI, and the report says which and why. Check for an existing branch and pull request first. Push with `git push --set-upstream <remote> HEAD` (usually `origin`) so the branch tracks its own remote branch, then open the pull request against the base branch using the project's template and conventions, with what changed, how it was verified and what was not, claiming only what was checked on that head. Check whether a closing keyword or tracker automation would mark the ticket done on merge; if so, refer to it without closing it.
 
 ## CI
 
@@ -18,7 +18,7 @@ Never merge, enable auto-merge or deploy. Set the ticket status the project uses
 
 ## Full Ship
 
-A fix made after the last review, including one for CI, is reviewed before the merge: a green run is not a review. Merge only when all of this is true for the head being merged: local checks passed, the required reviews are complete, the security checks that apply ran (`execute.md`, "Security"), required CI passed, and every acceptance criterion is Met or can only be proven after the merge. A security risk that applies to the change and was not verified blocks the merge: park it. A check that does not apply (nothing running to attack, for instance) is recorded as not applicable with the evidence why, and does not block.
+A fix made after the last review, including one for CI, is reviewed before the merge: a green run is not a review. Merge only when all of this is true for the head being merged: local checks passed, the required reviews are complete, the security checks that apply ran on it (`execute.md`, "Security"), required CI passed, and every acceptance criterion is Met or can only be proven after the merge. A security risk that applies to the change and was not verified blocks the merge: park it. A check that does not apply (nothing running to attack, for instance) is recorded as not applicable with the evidence why, and does not block.
 
 Before any merge or deployment, look at the pull request, the base and the project's deployment record. What already happened is verified, not repeated.
 
@@ -34,6 +34,8 @@ A failed merge or deployment step is fixed when it can be, within what is author
 ## Cleanup
 
 Manual Merge: when CI has passed (or the project has none) and every commit is on the remote. Full Ship: after verification, when nothing still needs the worktree.
+
+Never chain cleanup to a push. Push on its own, confirm the remote head matches the local head (the merged pull request's head, if the merge removed the branch), and only then remove anything.
 
 - look at `git status --porcelain --ignored` in this run's worktree first, because `git worktree remove` deletes ignored files. Delete only what this run produced (dependencies, build output, its own config copies). If anything else is there or ownership is unclear, keep the worktree and report it;
 - remove this run's worktree with `git worktree remove` (no `--force`);
@@ -54,6 +56,6 @@ Plain language, only what is true. The closing message itself carries these, not
 - pull request and CI; merged, deployed and ticket status as they really are;
 - parked decisions and what remains;
 - what was cleaned up or left;
-- time and tokens where available; do not estimate what was not measured.
+- elapsed time and tokens where the session can measure them; do not estimate what was not measured.
 
 Keep these states apart: implemented, verified, pull request ready, merged, deployed, delivered, incomplete.

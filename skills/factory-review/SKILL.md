@@ -19,7 +19,7 @@ A committed candidate: base and head commit. Give the reviewer:
 
 Do not give it your opinion, your summary of the diff, or another reviewer's findings.
 
-Used on its own: take these from the user, the ticket and the repository. If no requirement exists anywhere, say so and review against the stated intent.
+Used on its own: take these from the user, the ticket and the repository. If no requirement exists anywhere, say so and review against the stated intent. Report the classified findings and change nothing unless the user asked for fixes.
 
 ## Who reviews
 

@@ -16,11 +16,13 @@ Work yourself, or give independent parts to workers (`routing.md`). Start every 
 
 If a project hook blocks a worker, do not disguise the prompt to get past it (for example by adding a marker it looks for that is not true). Do the work another permitted way, and report the hook as something for the owner to change.
 
+To improve something comparable (speed, size, output quality), measure the starting point first, then make one change at a time and undo any that does not measurably help, before the next (`factory-quality`).
+
 Change what the task needs and nothing else. Commit in the project's style. Label Docker resources you create (`parallel.md`, "Shared resources").
 
 ## Verify
 
-Run the project's own checks, the same ones CI runs where they can run locally. Fix failures at the cause. Tie each result to the commit it ran on; after a change, re-run what it affects. A check that cannot run here is recorded as not run, with the reason.
+Run the project's own checks, the same ones CI runs where they can run locally. Fix failures at the cause. Tie each result to the commit it ran on; after a change, re-run what it affects. A check that cannot run here is recorded as not run, with the reason. Start each existing entry point the change touches (a documented command or a script's own main), not only its imports or tests.
 
 Commit before the security checks and the review.
 
@@ -40,5 +42,7 @@ When the change has security impact (access, authentication, data, money, outsid
 2. Where the change has runtime behaviour to attack, run `factory-vapt` on a disposable local target. Where it has none, say why.
 
 Their findings are handled like review findings (`factory-review`). After a fix, run again what it affects.
+
+A security result names its head and holds only for it: a later commit, a merge included, gets its own security pass, never old output re-applied to the new head.
 
 Then run `factory-review`.

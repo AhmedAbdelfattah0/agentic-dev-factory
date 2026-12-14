@@ -16,24 +16,24 @@ Write in the session record: Night Mode, the owner's words, scope, priorities, s
 
 ## What it delegates
 
-- **Plan approval:** the owner delegates approval of engineering plans inside the authorised scope, with the wording and limits in `plan.md`, "Approval". It is pre-authorisation, never recorded as the owner's approval of a plan.
+- **Plan approval:** the owner delegates approval of engineering plans inside the authorised scope, with the wording and limits in `plan.md`, "Approval". It is pre-authorisation, never recorded as the owner's approval of a plan. It replaces only the approval: a task that needs a plan still gets its plan file and any debate before code.
 - **Next work:** this is the one exception to the fixed set (`intake.md`, `parallel.md`). When tasks finish, read the tracker afresh and take the next tickets or wave from the authorised scope, by the owner's priorities, then the project's. Each goes through the normal run, and its own acceptance criteria stay fixed once taken. Tickets this run creates, and anything outside the scope, are not authorised work.
 
 ## While it runs
 
-A decision only the owner can make is parked (`SKILL.md`, "Always") and the rest continues. Hangs, failures and unavailable providers: `health.md` and `routing.md`, "Fallback". Check the stop time or condition before starting anything.
+A decision only the owner can make is parked (`SKILL.md`, "Always") and the rest continues. Hangs, failures and unavailable providers: `health.md` and `routing.md`, "Fallback". Check the stop time or condition before starting anything. A stop time never shortens or skips planning, review, security checks or testing.
 
 ## End
 
-The run ends at the owner's time or condition, or when no useful authorised work is left, or all that is left is parked for the owner. Work waiting on CI, a deploy, a provider or another session is not the end: the run stays active (`health.md`). Owner stop works as usual (`continuity.md`, "Stop").
+The run ends at the owner's time or condition, or when no useful authorised work is left (read the tracker again before concluding that), or all that is left is parked for the owner. Work waiting on CI, a deploy, a provider or another session is not the end: the run stays active (`health.md`). Owner stop works as usual (`continuity.md`, "Stop").
 
-At the end, start no new task, merge or deployment. Bring a step already started to a safe, verified point, keep and record unfinished work, and give up its claims (`parallel.md`). Then write the report, set the state to `complete` (also when questions remain parked: they are listed, not waited on) and end the scheduled check (`health.md`).
+At the end, start no new task, merge or deployment. Bring a step already started to a safe, verified point. A task that cannot complete its plan, checks and review in time is unfinished: keep it, do not push it or mark it ready, record it, and give up its claims (`parallel.md`). Then write the report, set the state to `complete` (also when questions remain parked: they are listed, not waited on) and end the scheduled check (`health.md`).
 
 The delegation ends with the run. Later work in this or any other session is a normal run: nothing is pre-authorised and the set is fixed. Only a new explicit activation starts Night Mode again.
 
 ## Report
 
-One report for the whole window, in `<main-checkout>/.factory/reports/<session-id>.md`, also given in the final message. Keep it current as tasks finish, so an interrupted night still has one.
+One report for the whole window, in `<main-checkout>/.factory/reports/<session-id>.md`, also given in the final message. Create it at the start, with the session record, and update it as tasks are taken and finished, so an interrupted night still has one.
 
 - the activation: the owner's words, scope, priorities, stop rule, delivery mode, concurrency;
 - when it started and ended, and why it ended;
