@@ -15,7 +15,7 @@ As of 14 December 2026. "Passed" means observed; runs on small throwaway project
 | Tool installation writes nothing outside the run | Passed (toy) |
 | Night Mode: selection, parking, expired stop time | Passed (toy); long unattended run not verified |
 | Lead hand-over Claude to Codex | Transfer passed with a simulated trigger; automatic trigger not verified |
-| Lead returned to Claude when a handed-over Codex dies later | Script `retake` passes stub tests (`tests/handover.test.sh`); not run with a real Codex failure |
+| Lead returned to Claude when a handed-over Codex dies later | Only the script's `retake` is tested, with stubs (`tests/handover.test.sh`); the scheduled-check path and a real Codex failure have not been run |
 | Recovery: interrupted merge or deployment, stop and resume mid-work, reclassification, escalation | Not verified |
 | Visual design verification of UI changes | Not verified |
 | Intake from Azure Boards, GitHub Issues, attachments | Not verified |

@@ -19,6 +19,8 @@
 set -uo pipefail
 
 note() { printf 'handover: %s\n' "$*" >&2; }
+# The PID namespace (Linux), so a process list from another one is never trusted.
+pid_ns() { if [ -e /proc/self/ns/pid ]; then readlink /proc/self/ns/pid 2>/dev/null || echo unreadable; else echo -; fi; }
 
 case "$(uname -s)" in
   MINGW* | MSYS* | CYGWIN*) note "automatic hand-over is not supported on Windows; nothing done"; exit 0 ;;
@@ -35,12 +37,18 @@ esac
 # - <record>.stop does not exist;
 # - the session id is the one in <record>.handover/owner (the Claude session
 #   that handed over), or --owner-asked is given;
-# - the record says "Lead: claude <that owner id>" and, without --owner-asked,
-#   "State: active" (a Codex lead that finished or needs the owner sets another
-#   state before it exits, and then nothing is taken back);
-# - the Codex process is certainly gone: neither the hand-over script, nor the
-#   recorded pid, nor any process whose command line contains the thread id is
-#   running. A launch still in progress or any doubt means "not yet".
+# - the record says "Lead: claude <that owner id>" or "Lead: claude <this
+#   session id>" (a session the owner resumed writes its own id first, while
+#   the directory still keeps everyone else off the run) and, without
+#   --owner-asked, "State: active" (a Codex lead that finished or needs the
+#   owner sets another state before it exits, and then nothing is taken back);
+# - this runs in the same PID namespace as the hand-over did (Linux);
+# - the Codex process is certainly gone: no live (non-zombie) process is the
+#   hand-over script or Codex at the recorded pids, and none has the thread id
+#   on its command line. A launch still in progress or any doubt means "not
+#   yet". A pid reused by an unrelated process does not count.
+# The checks are repeated after the process check. If a stop appears just after
+# the rename, it says so and exits 1 with the directory already renamed.
 # It never edits the record, and never kills, waits or restarts anything.
 if [ "${1:-}" = retake ]; then
   record=${2:-} me=${3:-} asked=${4:-}
@@ -48,17 +56,23 @@ if [ "${1:-}" = retake ]; then
   dir="${record%.md}.handover" stop="${record%.md}.stop"
   refuse() { note "$1; nothing done"; exit 1; }
   [ -d "$dir" ] || refuse "no hand-over to take back"
-  [ ! -e "$stop" ] || refuse "run is stopped"
-  read -r from hpid _ <"$dir/owner" 2>/dev/null || refuse "$dir/owner is missing; the hand-over is starting or ending"
+  read -r from hpid _ ns <"$dir/owner" 2>/dev/null || refuse "$dir/owner is missing; the hand-over is starting or ending"
   [ "$from" = "$me" ] || [ "$asked" = --owner-asked ] || refuse "this session did not hand the run over"
-  grep -qxF "Lead: claude $from" "$record" || refuse "the record's lead changed"
-  [ "$asked" = --owner-asked ] || grep -qx "State: active" "$record" || refuse "the run is not active"
+  unchanged() {
+    [ ! -e "$stop" ] || refuse "run is stopped"
+    grep -qxF "Lead: claude $from" "$record" || grep -qxF "Lead: claude $me" "$record" || refuse "the record's lead changed"
+    [ "$asked" = --owner-asked ] || grep -qx "State: active" "$record" || refuse "the run is not active"
+  }
+  unchanged
+  [ -n "${ns:-}" ] && [ "$ns" != unreadable ] && [ "$ns" = "$(pid_ns)" ] || refuse "not in the PID namespace of the hand-over, or it cannot be read"
   thread=$(sed -n 's/^thread //p' "$dir/info" 2>/dev/null | head -1)
   pid=$(sed -n 's/^pid //p' "$dir/info" 2>/dev/null | head -1)
   # Fail closed: a process list that cannot be read proves nothing is gone.
-  procs=$(ps -A -o pid= -o args= 2>/dev/null) && [ -n "$procs" ] || refuse "cannot list processes"
-  running() { [ -n "$1" ] && { kill -0 "$1" 2>/dev/null ||
-    printf '%s\n' "$procs" | awk -v p="$1" '$1 == p { f = 1 } END { exit !f }'; }; }
+  # COLUMNS is cleared so procps does not cut the command lines.
+  procs=$(COLUMNS= ps -A -o pid= -o stat= -o args= 2>/dev/null) && [ -n "$procs" ] || refuse "cannot list processes"
+  procs=$(printf '%s\n' "$procs" | awk '$2 !~ /^Z/')
+  running() { [ -n "$1" ] && printf '%s\n' "$procs" |
+    awk -v p="$1" '$1 == p && /handover\.sh|codex/ { f = 1 } END { exit !f }'; }
   # The hand-over script writes the thread before it starts Codex and the pid
   # right after, and while it runs (transfer, launch check) nothing is decided.
   ! running "$hpid" || refuse "the hand-over is still starting"
@@ -67,12 +81,11 @@ if [ "${1:-}" = retake ]; then
     refuse "a process for thread $thread is still running"
   fi
   # Re-read after the process check: an ended Codex can no longer change these.
-  [ ! -e "$stop" ] || refuse "run is stopped"
-  [ "$asked" = --owner-asked ] || grep -qx "State: active" "$record" || refuse "the run is not active"
+  unchanged
   returned="${record%.md}.handover-returned-$(date +%Y%m%d%H%M%S)-$$"
   [ ! -e "$returned" ] || refuse "$returned exists"
   mv "$dir" "$returned" 2>/dev/null || refuse "another session took the hand-over first"
-  [ ! -e "$stop" ] || refuse "run stopped as the lead was returned; $returned kept"
+  [ ! -e "$stop" ] || { note "run stopped as the lead was returned; $returned kept; do nothing on the run"; exit 1; }
   note "Codex is gone; lead returned. Its log: $returned/codex.log"
   echo retaken
   exit 0
@@ -110,7 +123,7 @@ dir="${record%.md}.handover"
 mkdir "$dir" 2>/dev/null || { note "$dir exists; nothing done"; exit 0; }
 # The owner may remove the directory and a later failure create a new one, so
 # everything written or removed below first checks it is still this process's.
-token="$sid $$ $RANDOM"
+token="$sid $$ $RANDOM $(pid_ns)"
 printf '%s\n' "$token" >"$dir/owner" || { rm -f "$dir/owner"; rmdir "$dir"; note "cannot write $dir/owner"; exit 0; }
 owns() { [ "$(cat "$dir/owner" 2>/dev/null)" = "$token" ]; }
 give_up() {
@@ -144,7 +157,8 @@ esac
 [ ! -e "$stop" ] || give_up "run stopped during the transfer"
 
 log="$dir/codex.log"
-printf 'thread %s\nfrom claude %s after %s, %s\n' "$thread" "$sid" "$error" "$(date)" >"$dir/info"
+printf 'thread %s\nfrom claude %s after %s, %s\n' "$thread" "$sid" "$error" "$(date)" >"$dir/info" ||
+  give_up "cannot write $dir/info"
 prompt="\$factory-run Continue this Factory run as its lead. You are Codex thread $thread. The Claude lead (session $sid) stopped on $error; this thread holds its conversation. The session record is $record. Follow the skill's resume rules."
 cd "$cwd" || give_up "cannot enter $cwd"
 [ ! -e "$stop" ] || give_up "run stopped before Codex started"
@@ -153,7 +167,10 @@ nohup codex exec --approve-for-me -c sandbox_workspace_write.network_access=true
   resume "$thread" "$prompt" </dev/null >>"$log" 2>&1 &
 codex_pid=$!
 # Recorded at once, so a stop issued from now on can find the process.
-owns && printf 'pid %s\nlog %s\n' "$codex_pid" "$log" >>"$dir/info"
+if owns && ! printf 'pid %s\nlog %s\n' "$codex_pid" "$log" >>"$dir/info"; then
+  kill "$codex_pid" 2>/dev/null
+  give_up "cannot record the Codex pid in $dir/info; process $codex_pid ended"
+fi
 # A launch that dies at once is not a hand-over: give the lead back.
 sleep 5
 if ! kill -0 "$codex_pid" 2>/dev/null && ! wait "$codex_pid"; then

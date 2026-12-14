@@ -186,9 +186,10 @@ retake() { # session id, extra args...
 retaken() { [ "$(cat "$case_dir/retake.exit")" = 0 ] && [ "$(cat "$case_dir/retake.out")" = retaken ]; }
 refused() { [ "$(cat "$case_dir/retake.exit")" = 1 ] && [ ! -s "$case_dir/retake.out" ]; }
 dead_pid() { sh -c 'echo $$' ; }
+ns() { if [ -e /proc/self/ns/pid ]; then readlink /proc/self/ns/pid; else echo -; fi; }
 fake_handover() { # owner session, script pid, codex pid
   mkdir "$hdir"
-  printf '%s %s 123\n' "$1" "$2" >"$hdir/owner"
+  printf '%s %s 123 %s\n' "$1" "$2" "$(ns)" >"$hdir/owner"
   printf 'thread %s\nfrom claude %s after rate_limit, now\npid %s\nlog %s\n' "$thread" "$1" "$3" "$hdir/codex.log" >"$hdir/info"
   : >"$hdir/codex.log"
 }
@@ -231,6 +232,32 @@ check "another session: refused" 'refused && [ -d "$hdir" ]'
 retake 99999999-0000-0000-0000-000000000000 --owner-asked
 check "another session the owner resumed: retaken" 'retaken && [ ! -e "$hdir" ]'
 
+new_case retake-owner-wrote-lead-first
+write_record "claude 99999999-0000-0000-0000-000000000000" active
+fake_handover "$sid" "$(dead_pid)" "$(dead_pid)"
+retake "$sid"
+check "resumed session wrote its lead first: the old session is refused" 'refused && [ -d "$hdir" ]'
+retake 99999999-0000-0000-0000-000000000000 --owner-asked
+check "resumed session wrote its lead first: it retakes" 'retaken && [ ! -e "$hdir" ]'
+
+new_case retake-other-namespace
+write_record "claude $sid" active
+fake_handover "$sid" "$(dead_pid)" "$(dead_pid)"
+printf '%s 1 123 pid:[1]\n' "$sid" >"$hdir/owner"
+retake "$sid"
+check "different or unrecorded PID namespace: refused" 'refused && [ -d "$hdir" ]'
+printf '%s 1 123\n' "$sid" >"$hdir/owner"
+retake "$sid"
+check "owner without a namespace: refused" 'refused && [ -d "$hdir" ]'
+
+new_case retake-reused-pid
+write_record "claude $sid" active
+sleep 30 & live=$!
+fake_handover "$sid" "$live" "$live"
+retake "$sid"
+check "recorded pids reused by an unrelated process: retaken" 'retaken'
+kill "$live" 2>/dev/null; wait "$live" 2>/dev/null
+
 new_case retake-lead-changed
 write_record "codex $thread" active
 fake_handover "$sid" "$(dead_pid)" "$(dead_pid)"
@@ -239,7 +266,7 @@ check "record names another lead: refused" 'refused && [ -d "$hdir" ]'
 
 new_case retake-codex-alive
 write_record "claude $sid" active
-sleep 30 & live=$!
+bash -c 'sleep 30; :' codex & live=$!
 fake_handover "$sid" "$(dead_pid)" "$live"
 retake "$sid"
 check "recorded Codex pid alive: refused" 'refused && [ -d "$hdir" ]'
@@ -247,8 +274,8 @@ kill "$live" 2>/dev/null; wait "$live" 2>/dev/null
 
 new_case retake-script-running
 write_record "claude $sid" active
-sleep 30 & live=$!
-mkdir "$hdir"; printf '%s %s 123\n' "$sid" "$live" >"$hdir/owner"
+bash -c 'sleep 30; :' handover.sh & live=$!
+mkdir "$hdir"; printf '%s %s 123 %s\n' "$sid" "$live" "$(ns)" >"$hdir/owner"
 retake "$sid"
 check "hand-over still starting (no pid yet): refused" 'refused && [ -d "$hdir" ]'
 kill "$live" 2>/dev/null; wait "$live" 2>/dev/null

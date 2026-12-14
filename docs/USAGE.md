@@ -30,7 +30,7 @@ On Windows use `npx` or a clone; `install.sh` is for macOS, Linux and WSL. In Po
 /factory-run <request>
 ```
 
-After resuming a session, invoke `factory-run` again. The skill registers its own hooks: it denies the `EnterWorktree` tool (which would prompt you mid-run) and checks before a turn ends that the run is not being abandoned. The check uses a small model on your account. The end-of-turn check covers the turn that invoked the skill; later turns rely on a scheduled check the run creates.
+After resuming a session, invoke `factory-run` again. The skill registers its own hooks: it denies the `EnterWorktree` tool (which would prompt you mid-run) and checks before a turn ends that the run is not being abandoned. The check uses a small model on your account. The skill's hooks cover the invoking turn and later turns of the same session (measured headless), but not a resumed session until you invoke the skill again; an idle run is woken by a scheduled check the run creates.
 
 The skill also registers the failure hook that can hand the run, with its conversation, to Codex (see the warning in the README).
 
