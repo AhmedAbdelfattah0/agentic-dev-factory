@@ -7,7 +7,7 @@ hooks:
     - matcher: "EnterWorktree"
       hooks:
         - type: command
-          command: "echo 'factory-run: do not move the session with a worktree tool (it asks the owner for permission). Use git worktree add and work by path.' >&2; exit 2"
+          command: "node -e \"console.error('factory-run: do not move the session with a worktree tool (it asks the owner for permission). Use git worktree add and work by path.'); process.exit(2)\""
   Stop:
     - hooks:
         - type: prompt

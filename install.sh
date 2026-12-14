@@ -13,6 +13,10 @@ main() {
   local repo="${ADF_REPO_URL:-https://github.com/AhmedAbdelfattah0/agentic-dev-factory.git}"
   local dir="${HOME:?HOME is not set}/.agentic-dev-factory/app"
   local tool arg
+  case "$(uname -s)" in
+    MINGW* | MSYS* | CYGWIN*)
+      echo "install: on Windows run: npx github:AhmedAbdelfattah0/agentic-dev-factory install" >&2; exit 1 ;;
+  esac
   for arg in "$@"; do
     [ "$arg" != --home ] || { echo "install: to use another home here, set HOME=<dir> instead of --home" >&2; exit 1; }
   done

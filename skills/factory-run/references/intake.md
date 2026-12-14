@@ -1,6 +1,6 @@
 # Intake
 
-Once at the start of a run, run `node ../../scripts/cli.mjs check` (the `scripts` folder beside the skills folder of the Factory repository this skill links to). If it prints that a newer release exists, put that line in the final report. Never update during a run.
+Once at the start of a run, and if `~/.agentic-dev-factory/install.json` exists, run `node <source>/scripts/cli.mjs check`, where `<source>` is the `source` value in that file. If it prints that a newer release exists, put that line in the final report. Never update during a run.
 
 ## The task
 

@@ -40,7 +40,12 @@ const git = (dir, ...args) =>
   execFileSync('git', ['-C', dir, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 const gitOk = (dir, ...args) => spawnSync('git', ['-C', dir, ...args], { stdio: 'ignore' }).status === 0;
 const lstat = (p) => { try { return fs.lstatSync(p); } catch { return null; } };
-const linkTarget = (p) => (lstat(p)?.isSymbolicLink() ? fs.readlinkSync(p) : null);
+const WINDOWS = process.platform === 'win32';
+// Windows links to folders are junctions, which need no special rights. Their
+// stored target can carry a trailing separator, so it is normalised.
+const linkTarget = (p) => (lstat(p)?.isSymbolicLink() ? (WINDOWS ? path.resolve(fs.readlinkSync(p)) : fs.readlinkSync(p)) : null);
+const onPath = (name) => (process.env.PATH ?? '').split(path.delimiter).some((dir) =>
+  dir && (WINDOWS ? ['.exe', '.cmd', '.bat'] : ['']).some((ext) => fs.existsSync(path.join(dir, name + ext))));
 
 function parse(argv) {
   const opts = { command: null, agent: null, version: null, home: os.homedir() };
@@ -234,8 +239,12 @@ function writeManifest(ctx, manifest) {
 function setLink(p, target) {
   fs.mkdirSync(path.dirname(p), { recursive: true });
   const tmp = `${p}.new-${process.pid}`;
-  fs.symlinkSync(target, tmp);
-  try { fs.renameSync(tmp, p); } catch (error) { fs.rmSync(tmp, { force: true }); throw error; }
+  fs.symlinkSync(target, tmp, WINDOWS ? 'junction' : null);
+  try {
+    // Windows cannot rename onto an existing link. unlink removes the link only, never its target.
+    if (WINDOWS && lstat(p)?.isSymbolicLink()) fs.unlinkSync(p);
+    fs.renameSync(tmp, p);
+  } catch (error) { fs.rmSync(tmp, { force: true }); throw error; }
 }
 
 // All or nothing: on any failure the links, dependencies and record go back to
@@ -319,7 +328,7 @@ function install(ctx) {
       previous && (() => git(ctx.managedDir, 'checkout', '--quiet', '--detach', '--no-overwrite-ignore', previous)));
   }
   if (!managed && ctx.version) die('this is your own clone: check out the version with git, then run install');
-  if (spawnSync('sh', ['-c', 'command -v claude || command -v codex'], { stdio: 'ignore' }).status !== 0) {
+  if (!onPath('claude') && !onPath('codex')) {
     console.log('warning: neither `claude` nor `codex` is on PATH; install one before using the skills');
   }
   const source = fs.realpathSync(ctx.self);
@@ -421,7 +430,6 @@ function status(ctx) {
 }
 
 function main() {
-  if (process.platform === 'win32') die('native Windows is not supported; try WSL (untested)');
   if (Number(process.versions.node.split('.')[0]) < 18) die(`Node.js 18 or later is needed; this is ${process.version}`);
   const opts = parse(process.argv.slice(2));
   const commands = { install, update, uninstall, list, check, status };

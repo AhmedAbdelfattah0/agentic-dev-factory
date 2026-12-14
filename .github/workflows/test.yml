@@ -1,0 +1,41 @@
+name: test
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 18
+      - name: Installer on every platform
+        run: node --test tests/platform.test.mjs
+      - name: Dependencies start
+        shell: bash
+        run: |
+          node scripts/cli.mjs install --home "$RUNNER_TEMP/h"
+          v="$RUNNER_TEMP/h/.factory/vendor"
+          node "$v/delegate-skills/skills/codex-delegate/scripts/relay.mjs" --help >/dev/null
+          node "$v/delegate-skills/skills/claude-delegate/scripts/relay.mjs" --help >/dev/null
+          node --test "$v"/security-audit-skill/skills/security-audit/*.test.cjs
+      - name: Installer and hand-over scripts
+        if: runner.os != 'Windows'
+        run: bash tests/install.test.sh && bash tests/handover.test.sh
+      - name: Hook command in PowerShell
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $cmd = (Select-String -Path skills/factory-run/SKILL.md -Pattern 'command: "node -e').Line -replace '^\s*command: "', '' -replace '"$', '' -replace '\\"', '"'
+          Invoke-Expression $cmd
+          if ($LASTEXITCODE -ne 2) { throw "expected exit 2, got $LASTEXITCODE" }
+          exit 0

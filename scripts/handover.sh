@@ -19,6 +19,10 @@ set -uo pipefail
 
 note() { printf 'handover: %s\n' "$*" >&2; }
 
+case "$(uname -s)" in
+  MINGW* | MSYS* | CYGWIN*) note "automatic hand-over is not supported on Windows; nothing done"; exit 0 ;;
+esac
+
 fields=$(node -e '
   let s = ""; process.stdin.on("data", d => s += d).on("end", () => {
     let j = {}; try { j = JSON.parse(s); } catch {}
