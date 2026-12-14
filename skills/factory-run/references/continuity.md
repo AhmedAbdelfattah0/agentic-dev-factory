@@ -11,6 +11,8 @@ Lead: claude <Claude session id>
 State: active
 ```
 
+When the owner rules out Codex, or limits which providers may see the work, add the line `Hand-over: off` as soon as the record exists: the hand-over script then sends nothing.
+
 `Lead:` is `claude <session id>` or `codex <thread id, if known>`; `State:` is `active`, `waiting for owner`, `stopped` or `complete`.
 
 Keep `State:` the same as the run state line. Update the rest when something matters for continuing:

@@ -26,7 +26,7 @@ Codex:        $factory-run <prompt | ticket | task file>
 /factory-run --night the open bugs labelled "ready", until 07:00, Manual Merge
 ```
 
-> **Your project material can reach both providers.** With Claude Code and Codex both installed, planning, implementation and review send tickets, project instructions, code, diffs and screenshots to the other provider as normal operation. In addition, `factory-run` registers a failure hook: with the Codex plugin for Claude Code installed, a provider or account error during an active run transfers the whole Claude conversation to Codex (OpenAI). Removing that plugin stops the transfer only, not the normal sharing. Do not use the Factory on work that must stay with one provider unless the other one is not installed, or its use is prohibited and reliably enforced.
+> **Your project material can reach both providers.** With Claude Code and Codex both installed, planning, implementation and review send tickets, project instructions, code, diffs and screenshots to the other provider as normal operation. In addition, `factory-run` registers a failure hook: with the Codex plugin for Claude Code installed, a provider or account error during an active run transfers the whole Claude conversation to Codex (OpenAI). Removing that plugin, or telling the run not to use Codex, stops the transfer; only removing it is enforced outside the run, and neither stops normal sharing if you allow it. Do not use the Factory on work that must stay with one provider unless the other one is not installed, or its use is prohibited and reliably enforced.
 
 ## What a run does
 

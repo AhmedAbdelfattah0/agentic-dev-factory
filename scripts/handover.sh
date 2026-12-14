@@ -119,6 +119,8 @@ done
 
 stop="${record%.md}.stop"
 dir="${record%.md}.handover"
+# The owner ruled Codex out for this run: nothing of it goes there.
+! grep -qx "Hand-over: off" "$record" || { note "hand-over is off for this run; nothing done"; exit 0; }
 [ ! -e "$stop" ] || { note "run is stopped; nothing done"; exit 0; }
 mkdir "$dir" 2>/dev/null || { note "$dir exists; nothing done"; exit 0; }
 # The owner may remove the directory and a later failure create a new one, so

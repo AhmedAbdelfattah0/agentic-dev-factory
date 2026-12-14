@@ -79,6 +79,12 @@ write_record "claude $sid" stopped
 run_hook rate_limit
 no_op "stopped run"
 
+new_case excluded
+write_record "claude $sid" active
+printf 'Hand-over: off\n' >>"$record"; cp "$record" "$record.before"
+run_hook rate_limit
+no_op "owner excluded Codex"
+
 new_case not-lead
 write_record "codex $thread" active
 run_hook rate_limit
