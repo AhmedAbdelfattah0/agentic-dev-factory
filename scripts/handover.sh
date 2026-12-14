@@ -9,9 +9,10 @@
 # not exist. It takes the run with `mkdir <record>.handover` (if that exists, it
 # does nothing), transfers the Claude transcript with the Codex plugin and
 # starts `codex exec ... resume` in the background (workspace sandbox, network,
-# automatic approval review). It writes the thread, pid and log into that
-# directory for information. If the transfer fails or a stop appears, it
-# removes the directory. It never retries, waits on Codex or restarts anything.
+# automatic approval review). It writes its own session id and pid (owner), and
+# the thread, Codex pid and log (info) into that directory; `retake` below
+# relies on them. If the transfer fails or a stop appears, it removes the
+# directory. It never retries, waits on Codex or restarts anything.
 #
 # Needs: git, node, codex, the Codex plugin for Claude Code.
 # FACTORY_CODEX_COMPANION overrides where codex-companion.mjs is found.
@@ -22,6 +23,57 @@ note() { printf 'handover: %s\n' "$*" >&2; }
 case "$(uname -s)" in
   MINGW* | MSYS* | CYGWIN*) note "automatic hand-over is not supported on Windows; nothing done"; exit 0 ;;
 esac
+
+# handover.sh retake <record> <session id> [--owner-asked]
+#
+# Takes the lead back from a handed-over Codex whose process has ended (BR-100,
+# BR-028). Run by the Claude session's scheduled check, or by a session the
+# owner resumed. Prints "retaken" and exits 0 only when it renamed
+# <record>.handover to <record>.handover-returned-*; that one rename is the only
+# transfer of the lead, so of several callers at most one wins. It refuses
+# (exit 1, nothing changed) unless all of these hold:
+# - <record>.stop does not exist;
+# - the session id is the one in <record>.handover/owner (the Claude session
+#   that handed over), or --owner-asked is given;
+# - the record says "Lead: claude <that owner id>" and, without --owner-asked,
+#   "State: active" (a Codex lead that finished or needs the owner sets another
+#   state before it exits, and then nothing is taken back);
+# - the Codex process is certainly gone: neither the hand-over script, nor the
+#   recorded pid, nor any process whose command line contains the thread id is
+#   running. A launch still in progress or any doubt means "not yet".
+# It never edits the record, and never kills, waits or restarts anything.
+if [ "${1:-}" = retake ]; then
+  record=${2:-} me=${3:-} asked=${4:-}
+  [ -f "$record" ] && [ -n "$me" ] || { note "usage: handover.sh retake <record> <session id> [--owner-asked]"; exit 2; }
+  dir="${record%.md}.handover" stop="${record%.md}.stop"
+  refuse() { note "$1; nothing done"; exit 1; }
+  running() { [ -n "$1" ] && ps -p "$1" >/dev/null 2>&1; }
+  [ -d "$dir" ] || refuse "no hand-over to take back"
+  [ ! -e "$stop" ] || refuse "run is stopped"
+  read -r from hpid _ <"$dir/owner" 2>/dev/null || refuse "$dir/owner is missing; the hand-over is starting or ending"
+  [ "$from" = "$me" ] || [ "$asked" = --owner-asked ] || refuse "this session did not hand the run over"
+  grep -qxF "Lead: claude $from" "$record" || refuse "the record's lead changed"
+  [ "$asked" = --owner-asked ] || grep -qx "State: active" "$record" || refuse "the run is not active"
+  thread=$(sed -n 's/^thread //p' "$dir/info" 2>/dev/null | head -1)
+  pid=$(sed -n 's/^pid //p' "$dir/info" 2>/dev/null | head -1)
+  # The hand-over script writes the thread before it starts Codex and the pid
+  # right after, and while it runs (transfer, launch check) nothing is decided.
+  ! running "$hpid" || refuse "the hand-over is still starting"
+  ! running "$pid" || refuse "Codex (pid $pid) is still running"
+  if [ -n "$thread" ] && ps -A -o args= 2>/dev/null | T=$thread awk 'index($0, ENVIRON["T"]) { f = 1 } END { exit !f }'; then
+    refuse "a process for thread $thread is still running"
+  fi
+  # Re-read after the process check: an ended Codex can no longer change these.
+  [ ! -e "$stop" ] || refuse "run is stopped"
+  [ "$asked" = --owner-asked ] || grep -qx "State: active" "$record" || refuse "the run is not active"
+  returned="${record%.md}.handover-returned-$(date +%Y%m%d%H%M%S)-$$"
+  [ ! -e "$returned" ] || refuse "$returned exists"
+  mv "$dir" "$returned" 2>/dev/null || refuse "another session took the hand-over first"
+  [ ! -e "$stop" ] || refuse "run stopped as the lead was returned; $returned kept"
+  note "Codex is gone; lead returned. Its log: $returned/codex.log"
+  echo retaken
+  exit 0
+fi
 
 fields=$(node -e '
   let s = ""; process.stdin.on("data", d => s += d).on("end", () => {

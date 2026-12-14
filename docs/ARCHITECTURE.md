@@ -16,7 +16,7 @@ you ──> factory-run ──> intake ─> plan (if needed) ─> implement ─>
 |---|---|---|
 | Skills | `skills/` | behaviour; `references/` files load only when a step needs them |
 | Installer | `scripts/cli.mjs` (`install.sh` bootstraps it) | symlinks, releases and pinned third-party clones |
-| Hand-over | `scripts/handover.sh` | experimental: on a provider error, transfers the Claude lead to a Codex thread, once, with directory-based ownership |
+| Hand-over | `scripts/handover.sh` | experimental: on a provider error, transfers the Claude lead to a Codex thread, once, with directory-based ownership; `retake` returns it to the Claude session when the Codex process has ended with the run still active |
 | Hooks | `SKILL.md` frontmatter, `settings/factory-hooks.json` | native host hooks |
 | Run state | `<your project>/.factory/` | plain Markdown records and `mkdir` claims |
 

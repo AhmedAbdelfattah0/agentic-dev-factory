@@ -33,9 +33,11 @@ It is a note, not a log. Git, the pull request and the tracker are the truth abo
 One session leads a run: the one on the `Lead:` line. Two files beside the record (`<record>` without `.md`) override it:
 
 - `<record>.stop` exists: the run is stopped. Do nothing on it.
-- `<record>.handover/` exists: `../../scripts/handover.sh` (beside the skills folder of the Factory repository this skill links to) handed the run to the Codex thread named in its `info` file. Any other session does nothing on the run, deletes its scheduled check and reports that Codex leads.
+- `<record>.handover/` exists: `../../scripts/handover.sh` (beside the skills folder of the Factory repository this skill links to) handed the run to the Codex thread named in its `info` file, and Codex leads. Do nothing on the run. The Claude session that handed it over (the id in its `owner` file) keeps its scheduled check, which takes the lead back if Codex ends without finishing (`health.md`); any other session deletes its scheduled check and reports that Codex leads.
 
-Check both, then the `Lead:` line, before acting after any pause, failure, wake-up or resume. Nothing takes the lead back automatically: only the owner returns it (stop the Codex process, delete `<record>.handover/`, resume).
+Check both, then the `Lead:` line, before acting after any pause, failure, wake-up or resume.
+
+The lead comes back from Codex only through `handover.sh retake <record> <your session id>`, which renames `<record>.handover/` to `<record>.handover-returned-*` and prints `retaken`. It does that only when there is no stop, the record still names that Claude session with `State: active`, and the Codex process is certainly gone (no hand-over script, recorded pid or process for the thread running); otherwise it changes nothing. The rename is atomic, so of all sessions that try, at most one gets the lead. Never delete or rename `<record>.handover/` yourself.
 
 ## Stop
 
@@ -43,7 +45,7 @@ When the owner says stop, to any session: first create `<record>.stop`, then wri
 
 ## Resume
 
-The owner resumes with the host's own resume, then invokes `factory-run` again; this reloads the skill and its stop check. Read the record and the files in "Lead". If the owner asked, the session they resumed and re-invoked the skill in writes its own id on the `Lead:` line. Restore the scheduled check (`health.md`). Then compare the record with Git, the pull request, the tracker and the deployment record, and continue from reality:
+The owner resumes with the host's own resume, then invokes `factory-run` again; this reloads the skill and its stop check. Read the record and the files in "Lead". If `<record>.handover/` exists and the owner asked this session to lead, first make sure the Codex process is stopped (the owner's job, or yours if they ask), then run `handover.sh retake <record> <your session id> --owner-asked`; continue only if it prints `retaken`, otherwise report why. If the owner asked, the session they resumed and re-invoked the skill in then writes its own id on the `Lead:` line. A session that took the lead back from Codex also reads `codex.log` in the returned directory: Codex's work is in Git and the record, not in your conversation. Restore the scheduled check (`health.md`). Then compare the record with Git, the pull request, the tracker and the deployment record, and continue from reality:
 
 - an external action recorded as started but not confirmed (push, merge, deploy, ticket change) is checked first and never simply repeated;
 - work, checks and reviews still valid for the current commit are kept; only what a later change affects is redone;
