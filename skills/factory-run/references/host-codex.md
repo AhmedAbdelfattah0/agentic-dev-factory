@@ -11,6 +11,8 @@ codex --approve-for-me -c sandbox_workspace_write.network_access=true           
 codex exec --approve-for-me -c sandbox_workspace_write.network_access=true '$factory-run <task>'
 ```
 
+To continue a thread the same way, these options go before `resume`, which accepts neither: `codex exec --approve-for-me -c sandbox_workspace_write.network_access=true resume <thread> '<prompt>'`.
+
 `--approve-for-me` sends each escalation to Codex's automatic reviewer. It cannot be combined with `-s`. In a session started another way, request the escalation normally. Never use `danger-full-access` or turn approvals off. If an approval is refused or unavailable, save the work, say which step is blocked and set the run to waiting for owner.
 
 ## Workers
@@ -27,3 +29,9 @@ Use Codex's native subagents when available. Claude workers, if Claude is instal
 ## Stop check
 
 Whether Codex runs the hook in this skill is not verified; assume it does not. Before ending a turn, apply `health.md` yourself.
+
+## Taking over from Claude
+
+`scripts/handover.sh` starts you as `codex exec` on a thread that holds the Claude lead's conversation, with the record already naming you as lead. Resume as `continuity.md`, "Resume", says. Claude's provider has just failed, so expect Claude workers and the Claude reviewer to fail too; use the fallbacks above and record them.
+
+You have no scheduled check and your process ends with your turn. So before you end it, finish or wait in the foreground for what can be awaited (CI, a deploy). If the run is still active and you cannot continue, write `Lead: claude <id>` with the id from the `Handover:` line, say why in the record, and end. That Claude session's scheduled check then continues when Claude works again.

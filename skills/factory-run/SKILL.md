@@ -27,6 +27,11 @@ hooks:
             - authorised work still left to do, with no real obstacle.
             In the reason, name the next action. If it truly cannot be done, the agent
             should say why and set the state to "waiting for owner".
+  StopFailure:
+    - matcher: "rate_limit|billing_error|server_error|authentication_failed"
+      hooks:
+        - type: command
+          command: '"$HOME/.claude/skills/factory-run/../../scripts/handover.sh"'
 ---
 
 # factory-run
@@ -64,6 +69,10 @@ While a run is open, end every message that ends your turn with exactly one of:
 
 "active" includes waiting for your own background work, CI, a deploy, another session or a resource. "waiting for owner" is only for something that only the owner can give. Omit the line in turns unrelated to the run.
 
+## Lead
+
+This Claude session's id is `${CLAUDE_SESSION_ID}` (in Codex this stays unfilled). Only the recorded lead acts on a run: `references/continuity.md`, "Lead".
+
 ## This version
 
-Not built yet: automatic hand-over of the lead to the other provider, and automatic restart of a crashed lead. Codex as lead is not proven. Say so when a request needs one of them.
+If Claude's provider fails (rate limit, billing, server or login error), the skill's `StopFailure` hook runs `scripts/handover.sh` once: it hands an active run whose recorded lead is this session to Codex. No automatic restart of a crashed lead (resume by hand) and no detection of a lead frozen inside a turn. Codex as lead and the hand-over have not been proven end to end. Say so when a request needs one of them.

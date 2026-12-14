@@ -12,9 +12,7 @@ The new worktree has no untracked files: install dependencies the project's way,
 
 ## Build
 
-Work yourself, or give independent parts to workers (`routing.md`). Start every worker brief with the line `factory-run worker: <task> <part>`, so project guards can tell a Factory worker apart. Each writer owns its files; two writers never share a file at once. A worker gets the goal, criteria, relevant context, project rules, commands and boundaries, and does not push. Read its diff and re-run its checks: its report is not evidence.
-
-If a project hook blocks a worker, do not disguise the prompt to get past it (for example by adding a marker it looks for that is not true). Do the work another permitted way, and report the hook as something for the owner to change.
+Work yourself, or give independent parts to workers (`routing.md`). Each writer owns its files; two writers never share a file at once. A worker gets the goal, criteria, relevant context, project rules, commands and boundaries, and does not push. Read its diff and re-run its checks: its report is not evidence.
 
 Change what the task needs and nothing else. Commit in the project's style. Label Docker resources you create (`parallel.md`, "Shared resources").
 
