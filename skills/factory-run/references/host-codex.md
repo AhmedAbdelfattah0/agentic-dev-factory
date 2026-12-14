@@ -11,7 +11,7 @@ codex --approve-for-me -c sandbox_workspace_write.network_access=true           
 codex exec --approve-for-me -c sandbox_workspace_write.network_access=true '$factory-run <task>'
 ```
 
-To continue a thread the same way, these options go before `resume`, which accepts neither: `codex exec --approve-for-me -c sandbox_workspace_write.network_access=true resume <thread> '<prompt>'`.
+To continue a thread the same way, these options go before `resume`, which does not accept them all: `codex exec --approve-for-me -c sandbox_workspace_write.network_access=true resume <thread> '<prompt>'`.
 
 `--approve-for-me` sends each escalation to Codex's automatic reviewer. It cannot be combined with `-s`. In a session started another way, request the escalation normally. Never use `danger-full-access` or turn approvals off. If an approval is refused or unavailable, save the work, say which step is blocked and park that step, continue the work that does not need it, and set the run to waiting for owner only when nothing else remains.
 

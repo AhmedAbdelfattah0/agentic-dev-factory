@@ -10,7 +10,7 @@ node ~/.factory/vendor/delegate-skills/skills/codex-delegate/scripts/relay.mjs \
   --brief <file> --cd <dir> [--read-only] [--network-access] [--effort <level>]
 ```
 
-Read `--help` for the rest. Put the brief file outside the repository. Codex sees only the brief. The relay writes `result.json` (`status`, `finalMessage`, `threadId`); exit 127 or `codex_unavailable` means Codex is not there. `--network-access` cannot be combined with `--read-only`. Never use `danger-full-access`. Without `--read-only` Codex implements: name the files it owns. It does not commit: you check its diff and commit.
+Read `--help` for the rest. Put the brief file outside the repository. Codex gets the brief, not this conversation, and can read the working directory. The relay writes `result.json` (`status`, `finalMessage`, `threadId`); exit 127 or `codex_unavailable` means Codex is not there. `--network-access` cannot be combined with `--read-only`. Never use `danger-full-access`. Without `--read-only` Codex implements: name the files it owns. It does not commit: you check its diff and commit.
 
 ## Independent reviewer
 
@@ -23,10 +23,10 @@ The reviewer may be unable to run tests; give it your check results.
 
 ## Background runs
 
-Optional, for an unattended run: start it as a background session with the hand-over hook passed in settings, so it covers every turn and the native supervisor restarts the session if it dies. Nothing in personal settings changes.
+Optional, for an unattended run: start it as a background session with the hand-over hook passed in settings, which is meant to cover every turn (not yet demonstrated) and the native supervisor restarts the session if it dies. Nothing in personal settings changes.
 
 ```bash
 claude --bg --settings <factory repository>/settings/factory-hooks.json '/factory-run <task>'
 ```
 
-Hooks passed this way survived a supervisor restart in an earlier test (E30); `StopFailure` itself was not tested this way.
+Hooks passed this way survived a supervisor restart in an earlier test; `StopFailure` itself was not tested this way.

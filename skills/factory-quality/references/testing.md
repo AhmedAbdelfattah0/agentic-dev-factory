@@ -1,6 +1,6 @@
 # Testing
 
-For each test: what real bug does it catch that no other test catches? If none, leave it out. There is no target number.
+Keep a test only if you can name a defect that would make it fail and that the other tests would let through. There is no target number.
 
 - Assert behavior the caller can see, not internal calls.
 - Mock only real boundaries (network, third parties, clock, randomness). Keep the project's own objects real.

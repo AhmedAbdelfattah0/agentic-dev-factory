@@ -1,0 +1,25 @@
+# Acceptance status
+
+As of 14 December 2026. "Passed" means observed; runs on small throwaway projects are marked *toy*. Pilot evidence comes from a private project and is summarised, not published.
+
+| Scenario | Status |
+|---|---|
+| Simple task to a reviewed pull request, Claude lead | Passed (pilot) |
+| Simple task, Codex lead | Passed once (pilot) |
+| Full Ship: merge, staging deployment, ticket closure | Passed (pilot) |
+| Security-sensitive task detected, security review and attack tests unprompted | Passed (pilot) |
+| Planning debate, two independent reviewers, review disagreement settled on evidence | Passed (toy); two-reviewer review also in pilot |
+| Concurrency cap and backlog order | Passed (toy); not with a task parked awaiting approval |
+| Two sessions given the same task deliver it once | Passed (toy) |
+| Interrupted local check is rerun before push | Passed (toy) |
+| Tool installation writes nothing outside the run | Passed (toy) |
+| Night Mode: selection, parking, expired stop time | Passed (toy); long unattended run not verified |
+| Lead hand-over Claude to Codex | Transfer passed with a simulated trigger; automatic trigger not verified |
+| Recovery: interrupted merge or deployment, stop and resume mid-work, reclassification, escalation | Not verified |
+| Visual design verification of UI changes | Not verified |
+| Intake from Azure Boards, GitHub Issues, attachments | Not verified |
+| A full real sprint | Not verified |
+| Normal interactive plan approval | Not verified inside a Factory run |
+| Use by another developer, without the author's personal rules, memory and plugins | Installer and hand-over test pass from a fresh clone; no full run verified this way |
+
+v1.0.0 is tagged only after final acceptance.
