@@ -155,4 +155,13 @@ rm -f "$STUB_DIR/companion.args" "$STUB_DIR/codex.args"
 run_hook rate_limit
 no_op "second failure after hand-over"
 
+printf '#!/usr/bin/env bash\nexit 1\n' >"$bin.failing"
+new_case codex-dies-at-launch
+write_record "claude $sid" active
+cp "$bin.failing" "$bin/codex"; chmod +x "$bin/codex"
+run_hook rate_limit
+check "codex dies at launch: hand-over directory removed" '[ ! -e "$hdir" ]'
+check "codex dies at launch: record unchanged" 'cmp -s "$record" "$record.before"'
+check "codex dies at launch: failure log kept" '[ -e "$(dirname "$record")/handover-failed.log" ]'
+
 if [ "$fails" -eq 0 ]; then echo "all passed"; else echo "$fails failed"; exit 1; fi

@@ -24,4 +24,6 @@ Ask **once**, for the final plan, in the conversation, and wait. In a wave or sp
 
 If the owner explicitly delegated plan approval for this run (Night Mode, or their own words for this run; never carried over from earlier work), do not ask: write `pre-authorised by owner delegation` in the plan file, never `approved by the owner`. The delegation covers only a plan inside the approved requirements, the ticket scope and the architecture. Anything outside them is a decision for the owner.
 
+Add nothing to the functional scope that no requirement, acceptance criterion, project rule, engineering necessity or owner decision supports; a reviewer suggestion alone is not one.
+
 After approval, carry on to delivery. Change the technical approach when you need to without asking again; ask only if the goal or functional scope would change.

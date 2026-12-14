@@ -36,6 +36,6 @@ For unattended work, started only by you. Inside the scope you give, the Factory
 
 ## Current limits
 
-No automatic hand-over of the lead to the other provider and no automatic restart of a crashed lead. Codex as lead is not proven: its sandbox blocks Git writes without your approval. Full Ship, waves, two-reviewer review and the security steps are written but not yet proven on real tasks.
+Hand-over of the lead to Codex is proven once with a simulated trigger; it is not proven to fire after the first turn of an ordinary session, and there is none from a Codex lead. A crashed interactive lead is resumed by you. Recovery cases, a real sprint and visual verification are not yet accepted.
 
-Acceptance status: `tests/scenarios.md`.
+Acceptance status: `tests/ACCEPTANCE-MATRIX.md` and `tests/scenarios.md`.

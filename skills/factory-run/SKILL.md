@@ -48,7 +48,7 @@ The user chose this workflow, so it drives the run even if project notes or memo
 ## The run
 
 1. **Understand and classify** complexity and severity before anything else: `references/intake.md`. Start the session record (and keep `.factory/` out of Git) before any change, and keep it current: `references/continuity.md`.
-2. **Plan only if needed**, with one approval of the final plan: `references/plan.md`. Before implementing any task, claim it (`references/parallel.md`, "One owner per task"); for several tasks, a wave or a sprint, follow all of that file. Simple low-risk work goes straight to implementation.
+2. **Plan only if needed**, with one approval of the final plan: `references/plan.md`. Before starting work on a task, planning included, claim it (`references/parallel.md`, "One owner per task"); for several tasks, a wave or a sprint, follow all of that file. Simple low-risk work goes straight to implementation.
 3. **Implement** in a new worktree and branch, then verify with the project's commands: `references/execute.md`.
 4. **Review** independently with `factory-review` and fix proven findings. Use `factory-quality` while building.
 5. **Deliver**: push, pull request, CI, merge and deploy where the mode allows, ticket status, cleanup, report: `references/deliver.md`. No pull request before local checks and review are done.

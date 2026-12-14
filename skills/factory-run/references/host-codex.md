@@ -1,6 +1,6 @@
 # Codex as lead
 
-This path has not been proven end to end. Report what failed rather than working around a protection.
+This path has delivered one real merged ticket; recovery and hand-over from a Codex lead are unproven. Report what failed rather than working around a protection.
 
 ## Sandbox
 
@@ -34,4 +34,4 @@ Whether Codex runs the hook in this skill is not verified; assume it does not. B
 
 `../../scripts/handover.sh` (beside the skills folder of the Factory repository this skill links to) starts you as `codex exec` on a thread that holds the Claude lead's conversation; `<record>.handover/` names your thread, so you lead even though the record's `Lead:` line still names Claude. Resume as `continuity.md`, "Resume", says, and check `<record>.stop` before each step. Claude's provider has just failed, so expect Claude workers and the Claude reviewer to fail too; use the fallbacks above and record them.
 
-You have no scheduled check and your process ends with your turn, so finish or wait in the foreground for what can be awaited (CI, a deploy). If you cannot go on, write why in the record and set `State: waiting for owner`; only the owner returns the lead.
+You have no scheduled check and your process ends with your turn, so finish or wait in the foreground for what can be awaited (CI, a deploy). If you cannot go on, write why in the record; set `State: waiting for owner` only when what is missing is something only the owner can give, and leave it `active` for an external wait; only the owner returns the lead.
