@@ -14,7 +14,7 @@ Read `--help` for the rest. Put the brief file outside the repository. Codex get
 
 ## Independent reviewer
 
-1. Codex, through the relay with `--read-only`, `--cd` the run's worktree.
+1. Codex, unless the owner or the record rules it out, through the relay with `--read-only`, `--cd` the run's worktree.
 2. If that gives no usable review (missing, login, quota, error, empty), a fresh `Agent` (general-purpose, strong model, never a fork) with the same brief. Record it as `same-provider review (Claude)` and why.
 3. When `factory-review` needs two reviewers, run both 1 and 2; if one of them gives no usable review, run the other twice in separate fresh contexts.
 4. If neither works, the task is not reviewed: keep the work, open no pull request, report it.

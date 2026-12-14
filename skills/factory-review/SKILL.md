@@ -61,7 +61,7 @@ Findings from a security review or attack testing are classified the same way.
 
 Re-run the affected checks, commit, and have the fix and whatever it affects re-reviewed by the reviewer whose finding it was, given the finding and the fix. Keep evidence that the fix did not touch; widen the review only if the effect is wider.
 
-If the same problem, from the same cause, survives two rounds of fix and re-review, do a root cause analysis, write the cause and the new approach in the session record, and only then edit, with a changed approach. Then carry on. This is not a limit on reviews and not a reason to stop.
+If the same problem, from the same cause, survives two rounds of fix and re-review, do a root cause analysis, write the cause and the new approach in the session record (used on its own: in the report), and only then edit, with a changed approach. Then carry on. This is not a limit on reviews and not a reason to stop.
 
 ## Defects outside the task
 
@@ -77,7 +77,7 @@ Show the cause, the link to the goal and why the fix is enough, and fix no more 
 
 Any other **confirmed** defect is recorded once and never added to this run:
 
-- Project has a board, a backlog file the project names included: update the existing item, or create one. No approval needed.
+- Project has a board, a backlog file the project names included: update the existing item, or create one. No approval needed. A backlog file is edited in a commit of its own on the run's branch, which the pull request names: it adds a record, not work, and the user's checkout stays untouched.
 - Board temporarily unavailable: write it to `<main-checkout>/.factory/pending-tickets.md` and create it when the board is back.
 - No board configured: record it in that file and in the report, with evidence, severity and impact. Do not set one up.
 

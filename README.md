@@ -124,7 +124,7 @@ All except `factory-run` can be used on their own.
 
 - Hand-over of a failed Claude lead to Codex was shown once, with a simulated trigger. The hand-over hook also fired on a later turn of a headless session with an injected provider error.
 - The skill's hooks persist across later turns of the same session (measured headless), but not after a resume until the skill is invoked again; interactive and `--bg` sessions are untested.
-- If a handed-over Codex dies with the run unfinished, the Claude session that handed over takes the lead back at its next scheduled check (only the script is tested, with stubs).
+- If a handed-over Codex dies with the run unfinished, you return the lead by hand (stop its process, delete the `.handover` directory, resume). The session that handed over reports it.
 - A Codex-led run has no automatic hand-over.
 - A crashed interactive lead is resumed by you.
 - Visual verification of UI changes has passed in toy runs only.

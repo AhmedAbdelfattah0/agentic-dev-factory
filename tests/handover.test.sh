@@ -81,9 +81,15 @@ no_op "stopped run"
 
 new_case excluded
 write_record "claude $sid" active
-printf 'Hand-over: off\n' >>"$record"; cp "$record" "$record.before"
+printf 'hand-over:  OFF (owner ruled out Codex)\n' >>"$record"; cp "$record" "$record.before"
 run_hook rate_limit
 no_op "owner excluded Codex"
+
+new_case excluded-earlier-run
+write_record "claude $sid" active
+printf '# Earlier\n\nLead: claude %s\nState: complete\nHand-over: off\n' "$sid" >"${record%/*}/earlier.md"
+run_hook rate_limit
+no_op "an earlier run of this conversation excluded Codex"
 
 new_case not-lead
 write_record "codex $thread" active
@@ -183,133 +189,5 @@ write_record "claude $sid" active
 printf '#!/usr/bin/env bash\nrm -rf "%s"; mkdir "%s"; echo other >"%s/owner"; echo keep >"%s/info"\nexit 1\n' "$hdir" "$hdir" "$hdir" "$hdir" >"$bin/codex"; chmod +x "$bin/codex"
 run_hook rate_limit
 check "replaced while starting: newer hand-over left alone" '[ "$(cat "$hdir/owner")" = other ] && [ "$(cat "$hdir/info")" = keep ]'
-
-# --- retake: the Claude session takes the lead back once Codex has ended ---
-retake() { # session id, extra args...
-  PATH="$bin:$PATH" bash "$script" retake "$record" "$@" >"$case_dir/retake.out" 2>"$case_dir/retake.err"
-  echo $? >"$case_dir/retake.exit"
-}
-retaken() { [ "$(cat "$case_dir/retake.exit")" = 0 ] && [ "$(cat "$case_dir/retake.out")" = retaken ]; }
-refused() { [ "$(cat "$case_dir/retake.exit")" = 1 ] && [ ! -s "$case_dir/retake.out" ]; }
-dead_pid() { sh -c 'echo $$' ; }
-ns() { if [ -e /proc/self/ns/pid ]; then readlink /proc/self/ns/pid; else echo -; fi; }
-fake_handover() { # owner session, script pid, codex pid
-  mkdir "$hdir"
-  printf '%s %s 123 %s\n' "$1" "$2" "$(ns)" >"$hdir/owner"
-  printf 'thread %s\nfrom claude %s after rate_limit, now\npid %s\nlog %s\n' "$thread" "$1" "$3" "$hdir/codex.log" >"$hdir/info"
-  : >"$hdir/codex.log"
-}
-
-new_case codex-dies-later
-write_record "claude $sid" active
-printf '#!/usr/bin/env bash\nprintf "%%s\\n" "$@" >"$STUB_DIR/codex.args"\nsleep 8\nexit 1\n' >"$bin/codex"; chmod +x "$bin/codex"
-run_hook rate_limit
-check "codex dies later: still led by Codex after the launch check" '[ -d "$hdir" ] && grep -q "^pid " "$hdir/info"'
-retake "$sid"
-check "codex dies later: no retake while Codex runs" 'refused && [ -d "$hdir" ]'
-for _ in $(seq 1 30); do kill -0 "$(sed -n "s/^pid //p" "$hdir/info")" 2>/dev/null || break; sleep 0.5; done
-retake "$sid"
-check "codex dies later: retaken once Codex is gone" 'retaken && [ ! -e "$hdir" ]'
-check "codex dies later: Codex log kept" 'ls "${record%.md}".handover-returned-*/codex.log >/dev/null 2>&1'
-check "codex dies later: record never edited" 'cmp -s "$record" "$record.before"'
-retake "$sid"
-check "codex dies later: a second retake does nothing" 'refused'
-
-new_case retake-stopped
-write_record "claude $sid" active
-fake_handover "$sid" "$(dead_pid)" "$(dead_pid)"
-: >"$stopfile"
-retake "$sid"
-check "retake with stop file: refused, directory kept" 'refused && [ -d "$hdir" ]'
-retake "$sid" --owner-asked
-check "retake with stop file: refused even when the owner asked" 'refused && [ -d "$hdir" ]'
-
-new_case retake-complete
-write_record "claude $sid" complete
-fake_handover "$sid" "$(dead_pid)" "$(dead_pid)"
-retake "$sid"
-check "Codex finished the run: nothing taken back" 'refused && [ -d "$hdir" ]'
-
-new_case retake-other-session
-write_record "claude $sid" active
-fake_handover "$sid" "$(dead_pid)" "$(dead_pid)"
-retake 99999999-0000-0000-0000-000000000000
-check "another session: refused" 'refused && [ -d "$hdir" ]'
-retake 99999999-0000-0000-0000-000000000000 --owner-asked
-check "another session the owner resumed: retaken" 'retaken && [ ! -e "$hdir" ]'
-
-new_case retake-owner-wrote-lead-first
-write_record "claude 99999999-0000-0000-0000-000000000000" active
-fake_handover "$sid" "$(dead_pid)" "$(dead_pid)"
-retake "$sid"
-check "resumed session wrote its lead first: the old session is refused" 'refused && [ -d "$hdir" ]'
-retake 99999999-0000-0000-0000-000000000000 --owner-asked
-check "resumed session wrote its lead first: it retakes" 'retaken && [ ! -e "$hdir" ]'
-
-new_case retake-other-namespace
-write_record "claude $sid" active
-fake_handover "$sid" "$(dead_pid)" "$(dead_pid)"
-printf '%s 1 123 pid:[1]\n' "$sid" >"$hdir/owner"
-retake "$sid"
-check "different or unrecorded PID namespace: refused" 'refused && [ -d "$hdir" ]'
-printf '%s 1 123\n' "$sid" >"$hdir/owner"
-retake "$sid"
-check "owner without a namespace: refused" 'refused && [ -d "$hdir" ]'
-
-new_case retake-reused-pid
-write_record "claude $sid" active
-sleep 30 & live=$!
-fake_handover "$sid" "$live" "$live"
-retake "$sid"
-check "recorded pids reused by an unrelated process: retaken" 'retaken'
-kill "$live" 2>/dev/null; wait "$live" 2>/dev/null
-
-new_case retake-lead-changed
-write_record "codex $thread" active
-fake_handover "$sid" "$(dead_pid)" "$(dead_pid)"
-retake "$sid"
-check "record names another lead: refused" 'refused && [ -d "$hdir" ]'
-
-new_case retake-codex-alive
-write_record "claude $sid" active
-bash -c 'sleep 30; :' codex & live=$!
-fake_handover "$sid" "$(dead_pid)" "$live"
-retake "$sid"
-check "recorded Codex pid alive: refused" 'refused && [ -d "$hdir" ]'
-kill "$live" 2>/dev/null; wait "$live" 2>/dev/null
-
-new_case retake-script-running
-write_record "claude $sid" active
-bash -c 'sleep 30; :' handover.sh & live=$!
-mkdir "$hdir"; printf '%s %s 123 %s\n' "$sid" "$live" "$(ns)" >"$hdir/owner"
-retake "$sid"
-check "hand-over still starting (no pid yet): refused" 'refused && [ -d "$hdir" ]'
-kill "$live" 2>/dev/null; wait "$live" 2>/dev/null
-retake "$sid"
-check "hand-over script died before launching Codex: retaken" 'retaken'
-
-new_case retake-orphan-thread
-write_record "claude $sid" active
-bash -c 'sleep 30; : "$1"' orphan "resume-$thread" & live=$!
-fake_handover "$sid" "$(dead_pid)" "$(dead_pid)"
-retake "$sid"
-check "recorded pid gone but a process for the thread runs: refused" 'refused && [ -d "$hdir" ]'
-kill "$live" 2>/dev/null; wait "$live" 2>/dev/null
-
-new_case retake-no-process-list
-write_record "claude $sid" active
-fake_handover "$sid" "$(dead_pid)" "$(dead_pid)"
-mkdir -p "$case_dir/nops"; printf '#!/bin/sh\nexit 1\n' >"$case_dir/nops/ps"; chmod +x "$case_dir/nops/ps"
-PATH="$case_dir/nops:$bin:$PATH" bash "$script" retake "$record" "$sid" >"$case_dir/retake.out" 2>"$case_dir/retake.err"; echo $? >"$case_dir/retake.exit"
-check "process list unreadable: refused" 'refused && [ -d "$hdir" ]'
-
-new_case retake-concurrent
-write_record "claude $sid" active
-fake_handover "$sid" "$(dead_pid)" "$(dead_pid)"
-for i in 1 2 3 4 5 6; do
-  (PATH="$bin:$PATH" bash "$script" retake "$record" 99999999-0000-0000-0000-00000000000$i --owner-asked 2>/dev/null >"$case_dir/r$i") &
-done
-wait
-check "six concurrent retakes: exactly one wins" '[ "$(cat "$case_dir"/r? | grep -cx retaken)" = 1 ] && [ "$(ls -d "${record%.md}".handover-returned-* | wc -l | tr -d " ")" = 1 ]'
 
 if [ "$fails" -eq 0 ]; then echo "all passed"; else echo "$fails failed"; exit 1; fi
