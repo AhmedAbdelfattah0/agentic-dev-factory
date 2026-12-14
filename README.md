@@ -54,7 +54,7 @@ flowchart LR
 |---|---|
 | **Manual Merge** | a reviewed pull request with its CI passing; you merge |
 | **Full Ship** | merged, delivered as your release policy allows, ticket closed once delivery is verified |
-| **Night Mode** (`--night`) | unattended, inside a scope you give; engineering plans go ahead, your decisions are parked. Not yet proven |
+| **Night Mode** (`--night`) | unattended, inside a scope you give; engineering plans go ahead, your decisions are parked |
 
 ## Install
 
@@ -92,12 +92,12 @@ The installer only creates links (symlinks; directory junctions on Windows), nev
 | Codex CLI | lead (less proven), worker and reviewer |
 | One provider only | works; review is then same-provider |
 
-| Platform | Installer | A full Factory run |
+| Platform | Installer and supporting scripts | A full Factory run |
 |---|---|---|
 | macOS | tested | used for the pilot runs |
-| Linux | tested in CI | not tried |
-| Windows (native) | tested in CI (Windows Server 2025) | not tried |
-| WSL | not run | not tried |
+| Linux | supported, tested in CI | not tried |
+| Windows (native) | supported, tested in CI (Windows Server 2025) | not tried |
+| WSL | supported, tested inside WSL2 (Ubuntu 24.04) | not tried |
 
 On Windows:
 
@@ -129,8 +129,8 @@ All except `factory-run` can be used on their own.
 - A crashed interactive lead is resumed by you.
 - Visual verification of UI changes has passed in toy runs only.
 - A full real sprint has not been done.
-- Not yet accepted: recovery scenarios, Night Mode over several waves, Azure Boards and GitHub Issues intake.
-- No agent run has been verified on native Windows, Linux or WSL.
+- Azure Boards and GitHub Issues intake, recovery and Night Mode were shown on small projects only.
+- Platform support means installation and supporting scripts; no agent run has been tried on Windows, Linux or WSL. Automatic hand-over is not supported on Windows.
 - No full run has been verified on a machine without the author's own agent rules and plugins.
 
 Status by scenario: [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md). `v1.0.0` is reserved for final acceptance.
