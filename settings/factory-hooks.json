@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "StopFailure": [
+      {
+        "matcher": "rate_limit|billing_error|server_error|authentication_failed|model_not_found|oauth_org_not_allowed|account_on_hold|cloud_credential_error",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$HOME/.claude/skills/factory-run/../../scripts/handover.sh\""
+          }
+        ]
+      }
+    ]
+  }
+}

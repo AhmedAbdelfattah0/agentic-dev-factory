@@ -20,3 +20,13 @@ Read `--help` for the rest. Put the brief file outside the repository. Codex see
 4. If neither works, the task is not reviewed: keep the work, open no pull request, report it.
 
 The reviewer may be unable to run tests; give it your check results.
+
+## Background runs
+
+Optional, for an unattended run: start it as a background session with the hand-over hook passed in settings, so it covers every turn and the native supervisor restarts the session if it dies. Nothing in personal settings changes.
+
+```bash
+claude --bg --settings <factory repository>/settings/factory-hooks.json '/factory-run <task>'
+```
+
+Hooks passed this way survived a supervisor restart in an earlier test (E30); `StopFailure` itself was not tested this way.

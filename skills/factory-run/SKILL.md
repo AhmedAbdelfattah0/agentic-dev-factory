@@ -28,7 +28,7 @@ hooks:
             In the reason, name the next action. If it truly cannot be done, the agent
             should say why and set the state to "waiting for owner".
   StopFailure:
-    - matcher: "rate_limit|billing_error|server_error|authentication_failed"
+    - matcher: "rate_limit|billing_error|server_error|authentication_failed|model_not_found|oauth_org_not_allowed|account_on_hold|cloud_credential_error"
       hooks:
         - type: command
           command: '"$HOME/.claude/skills/factory-run/../../scripts/handover.sh"'
@@ -75,4 +75,4 @@ This Claude session's id is `${CLAUDE_SESSION_ID}` (in Codex this stays unfilled
 
 ## This version
 
-If Claude's provider fails (rate limit, billing, server or login error), the skill's `StopFailure` hook runs `scripts/handover.sh` once: it hands an active run whose recorded lead is this session to Codex. No automatic restart of a crashed lead (resume by hand) and no detection of a lead frozen inside a turn. Codex as lead and the hand-over have not been proven end to end. Say so when a request needs one of them.
+Automatic hand-over to Codex is **not** a working guarantee. A skill's hooks are expected to cover only the turn that invoked the skill, so this skill's `StopFailure` hook (which runs `scripts/handover.sh`) will usually miss a provider failure in a later turn; a test found none there. For a background run that needs it, start Claude with the hook in settings: `host-claude.md`, "Background runs". No automatic restart of a crashed interactive lead (resume by hand) and no detection of a lead frozen inside a turn. Codex as lead and the hand-over have not been proven end to end. Say so when a request needs one of them.

@@ -8,7 +8,8 @@ set -uo pipefail
 
 here=$(cd "$(dirname "$0")/.." && pwd -P)
 script="$here/scripts/handover.sh"
-root=$(cd "$(mktemp -d "${TMPDIR:-/tmp}/handover test.XXXXXX")" && pwd -P)
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/handover test.XXXXXX") || { echo "mktemp failed" >&2; exit 1; }
+root=$(cd "$tmp" && pwd -P) || { echo "cannot enter $tmp" >&2; exit 1; }
 trap '[ -n "${KEEP:-}" ] || rm -rf "$root"' EXIT
 fails=0
 ok() { printf 'ok   %s\n' "$1"; }
@@ -36,6 +37,10 @@ new_case() {
   cat >"$companion" <<EOF
 import fs from "node:fs";
 fs.writeFileSync(process.env.STUB_DIR + "/companion.args", process.argv.slice(2).join("\n") + "\n");
+if (process.env.STUB_STOP_DURING) {
+  const r = process.env.STUB_STOP_DURING;
+  fs.writeFileSync(r, fs.readFileSync(r, "utf8").replace("State: active", "State: stopped"));
+}
 if (process.env.STUB_TRANSFER_FAIL) { console.error("Codex app-server not available"); process.exit(1); }
 console.log(JSON.stringify({ threadId: "$thread", resumeCommand: "codex resume $thread" }, null, 2));
 EOF
@@ -93,12 +98,30 @@ write_record "claude $sid" active
 run_hook max_output_tokens
 no_op "error that is not a provider failure"
 
-new_case earlier-attempt
+new_case locked
+write_record "claude $sid" active
+mkdir "$record.lock"
+run_hook rate_limit
+no_op "another attempt holds the lock"
+check "another attempt holds the lock: its lock is left alone" '[ -d "$record.lock" ]'
+
+new_case stopped-during-transfer
+write_record "claude $sid" active
+STUB_STOP_DURING="$record" run_hook rate_limit
+check "stop during transfer: exits 0" '[ "$(cat "$case_dir/exit")" = 0 ]'
+check "stop during transfer: codex never started" '[ ! -e "$STUB_DIR/codex.args" ]'
+check "stop during transfer: stays stopped, no roll-back or take-over" \
+  'grep -qx "State: stopped" "$record" && grep -q "^Lead: pending take-over by codex from claude $sid" "$record"'
+check "stop during transfer: noted as abandoned" 'grep -q "^Handover abandoned: " "$record"'
+check "stop during transfer: lock released" '[ ! -e "$record.lock" ]'
+
+new_case history-and-model-error
 write_record "claude $sid" active
 printf 'Handover failed: earlier, Claude stopped on rate_limit: transfer failed. Lead restored to claude %s.\n' "$sid" >>"$record"
-cp "$record" "$record.before"
-run_hook rate_limit
-no_op "lead taken back after an earlier hand-over"
+run_hook model_not_found
+for _ in 1 2 3 4 5 6 7 8 9 10; do [ -e "$STUB_DIR/codex.args" ] && break; sleep 0.5; done
+check "earlier failure kept and does not block; model_not_found handled" \
+  '[ -e "$STUB_DIR/codex.args" ] && grep -q "^Handover failed: earlier" "$record" && grep -qxF "Lead: codex $thread" "$record"'
 
 new_case transfer-fails
 write_record "claude $sid" active
@@ -110,6 +133,7 @@ check "transfer failure: lead restored" 'grep -qxF "Lead: claude $sid" "$record"
 check "transfer failure: state untouched" 'grep -qx "State: active" "$record"'
 check "transfer failure: failure noted" 'grep -q "^Handover failed: .*server_error.*Lead restored" "$record"'
 check "transfer failure: codex never called" '[ ! -e "$STUB_DIR/codex.args" ]'
+check "transfer failure: lock released" '[ ! -e "$record.lock" ]'
 
 new_case success
 write_record "claude $sid" active
@@ -130,6 +154,7 @@ check "success: codex argv is exec --approve-for-me -c network resume <thread>" 
   '[ "$(head -6 "$STUB_DIR/codex.args")" = "$expected" ]'
 check "success: prompt invokes factory-run with the record" \
   'p=$(tail -n +7 "$STUB_DIR/codex.args"); case "$p" in "\$factory-run Continue this Factory run as its lead"*"$record"*) true ;; *) false ;; esac'
+check "success: lock released" '[ ! -e "$record.lock" ]'
 check "success: no -s and no danger-full-access" \
   '! grep -qx -- "-s" "$STUB_DIR/codex.args" && ! grep -q "danger" "$STUB_DIR/codex.args"'
 

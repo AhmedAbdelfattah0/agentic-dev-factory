@@ -30,17 +30,24 @@ It is a note, not a log. Git, the pull request and the tracker are the truth abo
 
 ## Lead
 
-One session leads a run: the one on the `Lead:` line. Re-read that line before acting after any pause, failure, wake-up or resume. If it names another session, do nothing on the run, cancel your own background jobs and report who leads. Take the lead only when the owner asks you to, or when it is handed back to you, then rewrite the line.
+One session leads a run: the one on the `Lead:` line. Re-read the record before acting after any pause, failure, wake-up or resume. Nothing below happens unless it says `State: active`. If `Lead:` names another session, do nothing on the run, cancel your own background jobs and report who leads.
 
-A `Handover:` line records an automatic hand-over from a Claude session to Codex: thread, process id and log. That Claude session keeps its scheduled check but does nothing while Codex leads. It takes the lead back, and continues, when Codex hands it back (`host-codex.md`), or when the run is still active, the lead is still that thread and its process is gone (`ps -p <pid>`; the log says why). A run is handed over at most once; after that the scheduled check is the only retry. Any other session that is not the lead deletes its scheduled check.
+Change the `Lead:` line only while holding the record's lock: `mkdir <record>.lock` (if it exists, someone else is changing ownership: wait for the next check), then `rmdir` it. `scripts/handover.sh` uses the same lock.
+
+- **Hand-over.** `handover.sh` first writes `Lead: pending take-over by codex from claude <id> (<time>, pid <pid>)`, then `Lead: codex <thread>` and a `Handover:` line with thread, process id and log, or restores the Claude lead and adds a `Handover failed:` line. Keep these lines as history.
+- **Abandoned take-over.** A pending line whose pid is gone and with no lock held: restore `Lead: claude <id>` from it and note why.
+- **Taking the lead back.** The Claude session named on the latest `Handover:` line keeps its scheduled check and does nothing while Codex leads. It takes the lead back when Codex hands it back (`host-codex.md`), or when the lead is still that thread and its process is gone (`ps -p <pid>`; the log says why).
+- **Never** take the lead while the previous lead's process is alive. If the owner asks you to take over, stop that process first.
+
+Any other session that is not the lead deletes its scheduled check.
 
 ## Stop
 
-When the owner says stop: stop your workers and background jobs, and the Codex lead process named on a `Handover:` line if it is still running; keep all work, write `State: stopped`. Do not resume until the owner asks.
+When the owner says stop: first write `State: stopped`, then stop your workers and background jobs, and the Codex lead process named on a `Handover:` line if it is still running. Keep all work. Do not resume until the owner asks.
 
 ## Resume
 
-The owner resumes with the host's own resume, then invokes `factory-run` again; this reloads the skill and its stop check. Read the record. The session the owner resumed and re-invoked the skill in is the lead: write its own id on the `Lead:` line, unless the record shows another lead still running and the owner has not asked to take over. Then compare the record with Git, the pull request, the tracker and the deployment record, and continue from reality:
+The owner resumes with the host's own resume, then invokes `factory-run` again; this reloads the skill and its stop check. Read the record and refresh ownership as "Lead" says: the session the owner resumed and re-invoked the skill in writes its own id on the `Lead:` line, but never while the previous lead's process is alive. Restore the scheduled check (`health.md`). Then compare the record with Git, the pull request, the tracker and the deployment record, and continue from reality:
 
 - an external action recorded as started but not confirmed (push, merge, deploy, ticket change) is checked first and never simply repeated;
 - work, checks and reviews still valid for the current commit are kept; only what a later change affects is redone;
