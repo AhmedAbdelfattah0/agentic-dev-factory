@@ -26,6 +26,14 @@ Codex:        $factory-run <prompt | ticket | task file>
 
 After resuming a session, invoke `factory-run` again. `factory-review`, `factory-quality`, `factory-vapt` and `factory-security-audit` can also be used on their own.
 
+## Night Mode
+
+```text
+/factory-run --night [scope/priorities] [until <time or condition>] [Full Ship|Manual Merge]
+```
+
+For unattended work, started only by you. Inside the scope you give, the Factory goes ahead on engineering plans without waiting, picks the next tickets by priority, parks what only you can decide, and leaves one report. The delegation ends with that run; all quality, security, review and delivery rules still apply. Rules: `skills/factory-run/references/night.md`. Written, not yet proven.
+
 ## Current limits
 
 No automatic hand-over of the lead to the other provider and no automatic restart of a crashed lead. Codex as lead is not proven: its sandbox blocks Git writes without your approval. Full Ship, waves, two-reviewer review and the security steps are written but not yet proven on real tasks.

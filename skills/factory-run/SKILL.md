@@ -1,7 +1,7 @@
 ---
 name: factory-run
 description: Run a piece of software work end to end with the Factory - understand it, implement it in its own worktree, check, get an independent review, open a pull request, get CI green, deliver it in the chosen mode and report. Use when the user invokes /factory-run or $factory-run, asks to run a task or ticket with the Factory, or resumes such a run.
-argument-hint: "<prompt | ticket | task file>"
+argument-hint: "<prompt | ticket | task file> | --night [scope/priorities] [until ...] [Full Ship|Manual Merge]"
 hooks:
   Stop:
     - hooks:
@@ -49,6 +49,8 @@ The user chose this workflow, so it drives the run even if project notes or memo
 5. **Deliver**: push, pull request, CI, merge and deploy where the mode allows, ticket status, cleanup, report: `references/deliver.md`. No pull request before local checks and review are done.
 
 These are outcomes, not fixed stages. Go back when the facts require it.
+
+**Night Mode**, only when the owner explicitly asks for it (`--night`): also read `references/night.md`.
 
 Also: `references/continuity.md` (record, stop, resume), `references/health.md` (when something hangs or repeats), `references/routing.md` (which model does what), and your host: `references/host-claude.md` or `references/host-codex.md`.
 
