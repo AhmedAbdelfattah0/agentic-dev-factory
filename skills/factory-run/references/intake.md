@@ -30,4 +30,4 @@ Record both with one line of reason. Very simple and low risk: implement directl
 
 ## Delivery mode
 
-Manual Merge or Full Ship (`deliver.md`). If the request does not say, ask once for the whole session and keep working: nothing differs before the pull request is ready. Choosing Full Ship authorises the merge and the ticket update; a deployment still follows the project's release policy. Without an answer, never merge. A reply that does not say which option it accepts never authorises merging or deploying.
+Manual Merge or Full Ship (`deliver.md`). If the request does not say, ask once for the whole session and keep working: nothing differs before the pull request is ready. Choosing Full Ship authorises the merge and the ticket update; a deployment still follows the project's release policy. Without an answer, never merge. A reply that does not say which option it accepts never authorises merging or deploying. An unclear reply also never lifts a restriction the owner set, such as which models or providers to use.

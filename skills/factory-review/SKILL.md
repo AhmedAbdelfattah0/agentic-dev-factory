@@ -77,7 +77,7 @@ Show the cause, the link to the goal and why the fix is enough, and fix no more 
 
 Any other **confirmed** defect is recorded once and never added to this run:
 
-- Project has a board: update the existing item, or create one. No approval needed.
+- Project has a board, a backlog file the project names included: update the existing item, or create one. No approval needed.
 - Board temporarily unavailable: write it to `<main-checkout>/.factory/pending-tickets.md` and create it when the board is back.
 - No board configured: record it in that file and in the report, with evidence, severity and impact. Do not set one up.
 
