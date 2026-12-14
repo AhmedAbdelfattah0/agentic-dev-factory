@@ -70,6 +70,7 @@ function context(opts) {
     self: fs.realpathSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '..')),
   };
   ctx.manifest = null;
+  if (linkTarget(ctx.manifestFile) !== null && !fs.existsSync(ctx.manifestFile)) die(`${ctx.manifestFile} is a broken link; move it aside and run again`);
   if (fs.existsSync(ctx.manifestFile)) {
     try { ctx.manifest = JSON.parse(fs.readFileSync(ctx.manifestFile, 'utf8')); }
     catch { die(`${ctx.manifestFile} is not readable JSON; move it aside and run install again`); }
@@ -350,7 +351,8 @@ function update(ctx) {
     handOver(ctx, source, ['update'], restore);
   }
   link(ctx, source, installedAgents(ctx));
-  fs.rmSync(path.join(ctx.base, 'update-check.json'), { force: true });
+  // Only a cache: failing to clear it must not undo a finished update.
+  try { fs.rmSync(path.join(ctx.base, 'update-check.json'), { force: true }); } catch {}
   console.log(`now at ${describe(source)}. Sessions already open keep what they loaded; start a new one.`);
 }
 

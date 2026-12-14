@@ -161,8 +161,11 @@ check "failure part way: earlier links undone, nothing recorded" '[ ! -L "$H/.cl
 H="$tmp/home9"; mkdir -p "$H"
 HOME="$H" bash "$repo/install.sh" --agent claude >/dev/null 2>&1
 before=$(cat "$H/.agentic-dev-factory/install.json"); mkdir -p "$H/.agents"; : >"$H/.agents/skills"
-HOME="$H" node "$tmp/other/scripts/cli.mjs" install >/dev/null 2>&1
+check "failed switch: exits non-zero" '! HOME="$H" node "$tmp/other/scripts/cli.mjs" install --agent both'
 check "failed switch: links and record unchanged" '[ "$(link claude factory-run)" = "$H/.agentic-dev-factory/app/skills/factory-run" ] && [ "$(cat "$H/.agentic-dev-factory/install.json")" = "$before" ]'
+
+H="$tmp/home10"; mkdir -p "$H/.agentic-dev-factory"; ln -s "$H/nowhere.json" "$H/.agentic-dev-factory/install.json"
+check "a broken record link is refused and kept" '! HOME="$H" bash "$repo/install.sh" && [ -L "$H/.agentic-dev-factory/install.json" ]'
 
 check "install.sh refuses --home" '! HOME="$H" bash "$repo/install.sh" --home "$tmp/x"'
 
