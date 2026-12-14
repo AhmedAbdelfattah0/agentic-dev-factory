@@ -61,7 +61,7 @@ Findings from a security review or attack testing are classified the same way.
 
 Re-run the affected checks, commit, and have the fix and whatever it affects re-reviewed by the reviewer whose finding it was, given the finding and the fix. Keep evidence that the fix did not touch; widen the review only if the effect is wider.
 
-If the same problem, from the same cause, survives two rounds of fix and re-review, do a root cause analysis and change the approach before the next attempt. Then carry on. This is not a limit on reviews and not a reason to stop.
+If the same problem, from the same cause, survives two rounds of fix and re-review, do a root cause analysis, write the cause and the new approach in the session record, and only then edit, with a changed approach. Then carry on. This is not a limit on reviews and not a reason to stop.
 
 ## Defects outside the task
 
