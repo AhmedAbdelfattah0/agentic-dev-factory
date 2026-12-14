@@ -109,4 +109,49 @@ check "package method: linked into the managed clone, not the package" '[ "$(lin
 rm -rf "$tmp/pkg"
 check "package method: links survive removing the package" '[ -e "$H/.claude/skills/factory-run/SKILL.md" ]'
 
+# --- ownership and recovery ----------------------------------------------------
+H="$tmp/home6"; mkdir -p "$H/.claude/skills"
+HOME="$H" bash "$repo/install.sh" --agent claude >/dev/null 2>&1
+app="$H/.agentic-dev-factory/app"
+HOME="$H" run uninstall >/dev/null 2>&1
+ln -s "$app/skills/factory-run" "$H/.claude/skills/factory-run"
+HOME="$H" run install --agent claude >/dev/null 2>&1; run uninstall >/dev/null 2>&1
+check "a link you made yourself survives uninstall" '[ -L "$H/.claude/skills/factory-run" ]'
+rm "$H/.claude/skills/factory-run"
+
+run install --agent claude >/dev/null 2>&1
+run update --version v0.1.0-beta.1 >/dev/null 2>&1
+HOME="$H" bash "$repo/install.sh" >/dev/null 2>&1
+check "rerun after rollback keeps the version and the agents" '[ "$(git -C "$app" describe --tags)" = v0.1.0-beta.1 ] && [ ! -e "$H/.agents" ]'
+
+mkdir -p "$H/.claude/skills/factory-extra"
+check "failed update: exits non-zero" '! run update'
+check "failed update: previous release restored" '[ "$(git -C "$app" describe --tags)" = v0.1.0-beta.1 ]'
+rm -rf "$H/.claude/skills/factory-extra"
+
+git -C "$tmp/src" commit -q --allow-empty -m tip && git -C "$tmp/src" push -q "$tmp/origin.git" main
+run update --version main >/dev/null 2>&1
+check "--version main follows the remote branch" '[ "$(git -C "$app" rev-parse HEAD)" = "$(git -C "$tmp/src" rev-parse HEAD)" ]'
+run update >/dev/null 2>&1
+check "update never goes backwards" '[ "$(git -C "$app" rev-parse HEAD)" = "$(git -C "$tmp/src" rev-parse HEAD)" ]'
+
+run install --agent codex >/dev/null 2>&1
+git clone -q "$tmp/origin.git" "$tmp/other"
+HOME="$H" node "$tmp/other/scripts/cli.mjs" install --agent claude >/dev/null 2>&1
+check "switching source moves every installed agent" '[ "$(link claude factory-run)" = "$tmp/other/skills/factory-run" ] && [ "$(link agents factory-run)" = "$tmp/other/skills/factory-run" ]'
+
+v="$H/.factory/vendor/delegate-skills"
+rm -f "$v/.git/agentic-dev-factory"; git -C "$v" checkout -q --detach HEAD~1; at=$(git -C "$v" rev-parse HEAD)
+check "a dependency clone it did not make is not moved" '! HOME="$H" node "$tmp/other/scripts/cli.mjs" install && [ "$(git -C "$v" rev-parse HEAD)" = "$at" ]'
+
+H="$tmp/home7"; mkdir -p "$H/.agents/skills"; chmod 500 "$H/.agents/skills"
+if ! touch "$H/.agents/skills/probe" 2>/dev/null; then
+  HOME="$H" bash "$repo/install.sh" >/dev/null 2>&1
+  run uninstall >/dev/null 2>&1
+  check "a half-finished install can be uninstalled" '[ ! -L "$H/.claude/skills/factory-run" ]'
+fi
+chmod 700 "$H/.agents/skills"
+
+check "install.sh refuses --home" '! HOME="$H" bash "$repo/install.sh" --home "$tmp/x"'
+
 if [ "$fails" -eq 0 ]; then echo "all passed"; else echo "$fails failed"; exit 1; fi

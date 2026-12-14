@@ -17,9 +17,10 @@ The three install methods are in the [README](../README.md#install). `cli` below
 - **Notifications:** `factory-run` runs `cli check` when a run starts and mentions a newer release in its report. Nothing is ever updated automatically.
 - **When to update:** while no run is active. Skills are linked, so an update changes what running sessions read next.
 - **Your own clone:** `update` does a fast-forward pull and refuses if you have local changes; choose versions with git.
-- **Rerunning** the one-line or npx installer moves a managed install to the newest release.
-- **Dependencies:** pinned clones in `~/.factory/vendor`, kept on uninstall. The installer moves a clean clone to a new pin and stops if you changed it.
-- **Files:** `~/.agentic-dev-factory/install.json` records the links. `--home DIR` is for testing the installer only: at run time the skills look in your real home.
+- **Rerunning** an installer keeps the installed version and agents; only `update` or `--version` changes the version.
+- **A failed update** puts the previous version back.
+- **Dependencies:** pinned clones in `~/.factory/vendor`, kept on uninstall. The installer moves a clone it made to a new pin, and stops if you changed it or it made none.
+- **Files:** `~/.agentic-dev-factory/install.json` records the links. `--home DIR` is for testing `scripts/cli.mjs` only (with `install.sh`, set `HOME`): at run time the skills look in your real home.
 
 ## Claude Code
 

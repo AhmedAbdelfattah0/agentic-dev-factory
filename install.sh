@@ -12,7 +12,10 @@ set -euo pipefail
 main() {
   local repo="${ADF_REPO_URL:-https://github.com/AhmedAbdelfattah0/agentic-dev-factory.git}"
   local dir="${HOME:?HOME is not set}/.agentic-dev-factory/app"
-  local tool
+  local tool arg
+  for arg in "$@"; do
+    [ "$arg" != --home ] || { echo "install: to use another home here, set HOME=<dir> instead of --home" >&2; exit 1; }
+  done
   for tool in git node; do
     command -v "$tool" >/dev/null 2>&1 || { echo "install: $tool is needed and was not found" >&2; exit 1; }
   done

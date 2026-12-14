@@ -17,6 +17,8 @@ const VENDOR = [
   { name: 'delegate-skills', url: 'https://github.com/amElnagdy/delegate-skills', commit: 'b61f641b8a84a8be7659de9818cabefbb0e2eefb' },
   { name: 'security-audit-skill', url: 'https://github.com/cloudflare/security-audit-skill', commit: 'b76cf16b6b6b9d386f37ca15dbc8b4d292c9a7f6' },
 ];
+// Marker inside a dependency clone this installer made.
+const OWNED = 'agentic-dev-factory';
 const AGENT_DIRS = { claude: '.claude/skills', codex: '.agents/skills' };
 const HELP = `Usage: agentic-dev-factory <command> [options]
 
@@ -98,8 +100,7 @@ const describe = (dir) => {
   try { return git(dir, 'describe', '--tags', '--always', '--dirty'); } catch { return 'unknown'; }
 };
 
-// The newest release on the remote, if the checkout does not already contain it.
-function newerRelease(dir) {
+function remoteTags(dir) {
   const out = execFileSync('git', ['ls-remote', '--tags', git(dir, 'remote', 'get-url', 'origin')],
     { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 8000 });
   const commits = new Map();
@@ -108,6 +109,12 @@ function newerRelease(dir) {
     const tag = ref.replace('refs/tags/', '').replace('^{}', '');
     if (ref.endsWith('^{}') || !commits.has(tag)) commits.set(tag, sha);
   }
+  return commits;
+}
+
+// The newest release on the remote, if the checkout does not already contain it.
+function newerRelease(dir) {
+  const commits = remoteTags(dir);
   const tag = latestTag([...commits.keys()]);
   if (!tag || gitOk(dir, 'merge-base', '--is-ancestor', commits.get(tag), 'HEAD')) return null;
   return tag;
@@ -123,21 +130,31 @@ function ensureManagedClone(ctx) {
   execFileSync('git', ['clone', '--quiet', REPO, ctx.managedDir], { stdio: 'inherit' });
 }
 
+// Returns the commit it came from, so a failed install can put it back.
 function moveManaged(ctx, wanted) {
   const dir = ctx.managedDir;
   if (git(dir, 'status', '--porcelain')) die(`${dir} has local changes; commit or remove them, then run again. Nothing changed`);
-  git(dir, 'fetch', '--quiet', '--tags', '--force', '--prune', 'origin');
-  const ref = wanted ?? latestTag(git(dir, 'tag', '--list').split('\n')) ?? 'origin/main';
-  if (!gitOk(dir, 'rev-parse', '--verify', '--quiet', `${ref}^{commit}`)) die(`no such version: ${ref}`);
-  if (!gitOk(dir, 'cat-file', '-e', `${ref}:scripts/cli.mjs`)) die(`${ref} is older than this installer; nothing changed`);
-  git(dir, 'checkout', '--quiet', '--detach', ref);
-  return ref;
+  const previous = git(dir, 'rev-parse', 'HEAD');
+  git(dir, 'fetch', '--quiet', '--tags', '--prune', 'origin');
+  const newest = wanted ? null : latestTag([...remoteTags(dir).keys()]);
+  const names = wanted ? [`refs/tags/${wanted}`, `refs/remotes/origin/${wanted}`] : [newest ? `refs/tags/${newest}` : 'refs/remotes/origin/main'];
+  if (wanted && /^[0-9a-f]{7,40}$/.test(wanted)) names.push(wanted);
+  const ref = names.find((n) => gitOk(dir, 'rev-parse', '--verify', '--quiet', `${n}^{commit}`)) ?? die(`no such version: ${wanted ?? newest}`);
+  // Without --version, never go back: the checkout may already contain the newest release.
+  if (!wanted && ctx.manifest && gitOk(dir, 'merge-base', '--is-ancestor', ref, 'HEAD')) return previous;
+  if (!gitOk(dir, 'cat-file', '-e', `${ref}:scripts/cli.mjs`)) die(`${wanted ?? ref} is older than this installer; nothing changed`);
+  git(dir, 'checkout', '--quiet', '--detach', '--no-overwrite-ignore', ref);
+  return previous;
 }
 
 // Run the installer that belongs to the checked-out version, so its skill list and pins apply.
-function handOver(ctx, source, args) {
+function handOver(ctx, source, args, restore) {
   const result = spawnSync(process.execPath, [path.join(source, 'scripts', 'cli.mjs'), ...args, '--home', ctx.home],
     { stdio: 'inherit', env: { ...process.env, ADF_HANDED_OVER: '1' } });
+  if (result.status !== 0 && restore) {
+    restore();
+    console.error(`agentic-dev-factory: restored ${describe(source)}`);
+  }
   process.exit(result.status ?? 1);
 }
 
@@ -154,8 +171,8 @@ function ensureVendor(ctx) {
       continue;
     }
     const origin = git(dir, 'remote', 'get-url', 'origin').replace(/\.git$/, '');
-    if (origin !== v.url || git(dir, 'status', '--porcelain')) {
-      die(`${dir} is not at the pinned commit and has other changes or another origin; move it aside and run again`);
+    if (!fs.existsSync(path.join(dir, '.git', OWNED)) || origin !== v.url || git(dir, 'status', '--porcelain')) {
+      die(`${dir} is not at the pinned commit, and it has changes or was not cloned by this installer; move it aside and run again`);
     }
     move.push(v);
   }
@@ -167,6 +184,7 @@ function ensureVendor(ctx) {
         const to = path.join(tmp, v.name);
         execFileSync('git', ['clone', '--quiet', v.url, to], { stdio: 'inherit' });
         git(to, 'checkout', '--quiet', '--detach', v.commit);
+        fs.writeFileSync(path.join(to, '.git', OWNED), '');
       }
       for (const v of missing) {
         fs.renameSync(path.join(tmp, v.name), path.join(ctx.vendorDir, v.name));
@@ -179,7 +197,7 @@ function ensureVendor(ctx) {
   for (const v of move) {
     const dir = path.join(ctx.vendorDir, v.name);
     git(dir, 'fetch', '--quiet', 'origin');
-    git(dir, 'checkout', '--quiet', '--detach', v.commit);
+    git(dir, 'checkout', '--quiet', '--detach', '--no-overwrite-ignore', v.commit);
     console.log(`moved ${v.name} to ${v.commit.slice(0, 7)}`);
   }
 }
@@ -220,9 +238,20 @@ function link(ctx, source, agents) {
   if (ctx.manifest && ctx.manifest.source !== source) console.log(`switching the installed skills from ${ctx.manifest.source} to ${source}`);
   ensureVendor(ctx);
   const links = { ...recorded };
+  const create = [];
   for (const [p, target] of Object.entries(wanted)) {
+    if (linkTarget(p) === target) {
+      if (recorded[p]) links[p] = target;
+      else console.log(`left ${p}: already linked, but not by this installer`);
+      continue;
+    }
     links[p] = target;
-    if (linkTarget(p) === target) continue;
+    create.push([p, target, recorded[p]]);
+  }
+  // Recorded first, so an interrupted run leaves nothing that uninstall cannot find.
+  // Until a link is replaced, its old target is still recorded as ours.
+  writeManifest(ctx, { source, links: { ...links, ...Object.fromEntries(create.filter(([, , old]) => old).map(([p, , old]) => [p, old])) } });
+  for (const [p, target] of create) {
     fs.mkdirSync(path.dirname(p), { recursive: true });
     const tmp = `${p}.new-${process.pid}`;
     fs.symlinkSync(target, tmp);
@@ -253,15 +282,22 @@ function install(ctx) {
   const managed = !checkout || isManaged(ctx, ctx.self);
   if (managed && !handed) {
     ensureManagedClone(ctx);
-    const ref = moveManaged(ctx, ctx.version);
-    console.log(`using ${ref}`);
-    handOver(ctx, ctx.managedDir, ['install', ...(ctx.agent ? ['--agent', ctx.agent] : [])]);
+    // An existing install keeps its version; `update` and `--version` change it.
+    const keep = ctx.manifest && !ctx.version && isManaged(ctx, ctx.manifest.source);
+    const previous = keep ? null : moveManaged(ctx, ctx.version);
+    console.log(`using ${describe(ctx.managedDir)}`);
+    handOver(ctx, ctx.managedDir, ['install', ...(ctx.agent ? ['--agent', ctx.agent] : [])],
+      previous && (() => git(ctx.managedDir, 'checkout', '--quiet', '--detach', previous)));
   }
   if (!managed && ctx.version) die('this is your own clone: check out the version with git, then run install');
   if (spawnSync('sh', ['-c', 'command -v claude || command -v codex'], { stdio: 'ignore' }).status !== 0) {
     console.log('warning: neither `claude` nor `codex` is on PATH; install one before using the skills');
   }
-  link(ctx, fs.realpathSync(ctx.self), agentsOf(ctx.agent));
+  const source = fs.realpathSync(ctx.self);
+  const installed = installedAgents(ctx);
+  let agents = ctx.agent || !installed.length ? agentsOf(ctx.agent) : installed;
+  if (ctx.manifest && ctx.manifest.source !== source) agents = [...new Set([...agents, ...installed])];
+  link(ctx, source, agents);
   console.log(`installed ${describe(ctx.self)}. Start a session in your project and run /factory-run (Claude Code) or $factory-run (Codex).`);
 }
 
@@ -269,14 +305,20 @@ function update(ctx) {
   const source = ctx.manifest?.source ?? die('not installed; run install first');
   if (!lstat(path.join(source, '.git'))) die(`the installed source ${source} is gone; run uninstall, then install`);
   if (process.env.ADF_HANDED_OVER !== '1') {
+    let restore;
     if (isManaged(ctx, source)) {
-      console.log(`using ${moveManaged(ctx, ctx.version)}`);
+      const previous = moveManaged(ctx, ctx.version);
+      restore = () => git(source, 'checkout', '--quiet', '--detach', previous);
     } else {
-      if (ctx.version) die('this is your own clone: check out the version with git, then run update');
+      if (ctx.version) die('this is your own clone: check out the version with git, then run install');
       if (git(source, 'status', '--porcelain')) die(`${source} has local changes; update it with git yourself. Nothing changed`);
-      execFileSync('git', ['-C', source, 'pull', '--ff-only', '--quiet'], { stdio: 'inherit' });
+      if (!gitOk(source, 'symbolic-ref', '-q', 'HEAD')) die(`${source} is not on a branch; after checking out a version, run install`);
+      const previous = git(source, 'rev-parse', 'HEAD');
+      git(source, 'fetch', '--quiet');
+      git(source, 'merge', '--quiet', '--ff-only', '--no-overwrite-ignore', '@{upstream}');
+      restore = () => git(source, 'reset', '--quiet', '--keep', previous);
     }
-    handOver(ctx, source, ['update']);
+    handOver(ctx, source, ['update'], restore);
   }
   link(ctx, source, installedAgents(ctx));
   fs.rmSync(path.join(ctx.base, 'update-check.json'), { force: true });
@@ -299,7 +341,15 @@ function uninstall(ctx) {
   console.log(`kept ${ctx.vendorDir}${lstat(ctx.managedDir) ? ` and ${ctx.managedDir}` : ''}; delete them yourself if you do not need them`);
 }
 
+function asInstalled(ctx, command) {
+  const source = ctx.manifest?.source;
+  if (process.env.ADF_HANDED_OVER !== '1' && source && source !== ctx.self && fs.existsSync(path.join(source, 'scripts', 'cli.mjs'))) {
+    handOver(ctx, source, [command]);
+  }
+}
+
 function list(ctx) {
+  asInstalled(ctx, 'list');
   const source = ctx.manifest?.source ?? ctx.self;
   for (const [name, target] of skillSources(ctx, source)) {
     const where = Object.entries(AGENT_DIRS).filter(([, dir]) => linkTarget(path.join(ctx.home, dir, name)) === target).map(([a]) => a);
@@ -315,7 +365,8 @@ function check(ctx) {
   let seen;
   try { seen = JSON.parse(fs.readFileSync(cache, 'utf8')); } catch { seen = null; }
   if (!seen || Date.now() - seen.at > 24 * 3600 * 1000) {
-    try { seen = { at: Date.now(), tag: newerRelease(source) }; } catch { return; }
+    // A failed lookup counts for the day too, so an offline machine does not wait at every run.
+    try { seen = { at: Date.now(), tag: newerRelease(source) }; } catch { seen = { at: Date.now(), tag: null }; }
     fs.writeFileSync(cache, JSON.stringify(seen));
   }
   if (seen.tag) console.log(`Agentic Dev Factory ${seen.tag} is available (installed: ${describe(source)}). Update when no run is active: node ${path.join(source, 'scripts', 'cli.mjs')} update`);
@@ -323,6 +374,7 @@ function check(ctx) {
 
 function status(ctx) {
   if (!ctx.manifest) { console.log('not installed'); return; }
+  asInstalled(ctx, 'status');
   const { source, links } = ctx.manifest;
   console.log(`source:  ${source} (${isManaged(ctx, source) ? 'managed' : 'your clone'})`);
   console.log(`version: ${describe(source)}`);
