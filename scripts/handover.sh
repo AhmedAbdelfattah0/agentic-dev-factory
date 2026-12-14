@@ -47,7 +47,6 @@ if [ "${1:-}" = retake ]; then
   [ -f "$record" ] && [ -n "$me" ] || { note "usage: handover.sh retake <record> <session id> [--owner-asked]"; exit 2; }
   dir="${record%.md}.handover" stop="${record%.md}.stop"
   refuse() { note "$1; nothing done"; exit 1; }
-  running() { [ -n "$1" ] && ps -p "$1" >/dev/null 2>&1; }
   [ -d "$dir" ] || refuse "no hand-over to take back"
   [ ! -e "$stop" ] || refuse "run is stopped"
   read -r from hpid _ <"$dir/owner" 2>/dev/null || refuse "$dir/owner is missing; the hand-over is starting or ending"
@@ -56,11 +55,15 @@ if [ "${1:-}" = retake ]; then
   [ "$asked" = --owner-asked ] || grep -qx "State: active" "$record" || refuse "the run is not active"
   thread=$(sed -n 's/^thread //p' "$dir/info" 2>/dev/null | head -1)
   pid=$(sed -n 's/^pid //p' "$dir/info" 2>/dev/null | head -1)
+  # Fail closed: a process list that cannot be read proves nothing is gone.
+  procs=$(ps -A -o pid= -o args= 2>/dev/null) && [ -n "$procs" ] || refuse "cannot list processes"
+  running() { [ -n "$1" ] && { kill -0 "$1" 2>/dev/null ||
+    printf '%s\n' "$procs" | awk -v p="$1" '$1 == p { f = 1 } END { exit !f }'; }; }
   # The hand-over script writes the thread before it starts Codex and the pid
   # right after, and while it runs (transfer, launch check) nothing is decided.
   ! running "$hpid" || refuse "the hand-over is still starting"
   ! running "$pid" || refuse "Codex (pid $pid) is still running"
-  if [ -n "$thread" ] && ps -A -o args= 2>/dev/null | T=$thread awk 'index($0, ENVIRON["T"]) { f = 1 } END { exit !f }'; then
+  if [ -n "$thread" ] && printf '%s\n' "$procs" | T=$thread awk 'index($0, ENVIRON["T"]) { f = 1 } END { exit !f }'; then
     refuse "a process for thread $thread is still running"
   fi
   # Re-read after the process check: an ended Codex can no longer change these.

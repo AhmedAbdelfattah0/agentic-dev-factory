@@ -15,7 +15,7 @@ The Stop check in this skill runs only in the turn that invoked the skill. It do
 
 The scheduled check is the lasting wake-up; a background watcher is only a faster notice, so use at most one per thing awaited and do not start your own polling loop beside it. Waiting on CI, a deploy, another session, a lock, or memory is **not** waiting for the owner: the run stays active and the check stays scheduled, also when the host kills a watcher.
 
-Delete it (`CronDelete`) when the run is complete, stopped or waiting for the owner. Keep it while Codex leads after a hand-over from this session: it is what takes the lead back if Codex's process ends with the run still active (for example on its own provider failure). If this session itself has died, the owner resumes by hand (OD-40). It fires only while the session is idle, so it does not interrupt work.
+Delete it (`CronDelete`) when the run is complete, stopped or waiting for the owner. Keep it while Codex leads after a hand-over from this session: it is what takes the lead back if Codex's process ends with the run still active (for example on its own provider failure). `retake` needs to see the host's processes; where it cannot, it refuses and the owner returns the lead. If this session itself has died, the owner resumes by hand (OD-40). It fires only while the session is idle, so it does not interrupt work.
 
 ## A frozen lead
 

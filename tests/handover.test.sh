@@ -263,6 +263,13 @@ retake "$sid"
 check "recorded pid gone but a process for the thread runs: refused" 'refused && [ -d "$hdir" ]'
 kill "$live" 2>/dev/null; wait "$live" 2>/dev/null
 
+new_case retake-no-process-list
+write_record "claude $sid" active
+fake_handover "$sid" "$(dead_pid)" "$(dead_pid)"
+mkdir -p "$case_dir/nops"; printf '#!/bin/sh\nexit 1\n' >"$case_dir/nops/ps"; chmod +x "$case_dir/nops/ps"
+PATH="$case_dir/nops:$bin:$PATH" bash "$script" retake "$record" "$sid" >"$case_dir/retake.out" 2>"$case_dir/retake.err"; echo $? >"$case_dir/retake.exit"
+check "process list unreadable: refused" 'refused && [ -d "$hdir" ]'
+
 new_case retake-concurrent
 write_record "claude $sid" active
 fake_handover "$sid" "$(dead_pid)" "$(dead_pid)"
