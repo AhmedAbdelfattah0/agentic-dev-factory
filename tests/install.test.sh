@@ -152,6 +152,18 @@ if ! touch "$H/.agents/skills/probe" 2>/dev/null; then
 fi
 chmod 700 "$H/.agents/skills"
 
+# A link that fails part way undoes the earlier ones and claims nothing.
+H="$tmp/home8"; mkdir -p "$H/.agents"; : >"$H/.agents/skills"
+check "failure part way: exits non-zero" '! HOME="$H" bash "$repo/install.sh"'
+check "failure part way: earlier links undone, nothing recorded" '[ ! -L "$H/.claude/skills/factory-run" ] && [ ! -e "$H/.agentic-dev-factory/install.json" ]'
+
+# Switching source and failing leaves the old install exactly as it was.
+H="$tmp/home9"; mkdir -p "$H"
+HOME="$H" bash "$repo/install.sh" --agent claude >/dev/null 2>&1
+before=$(cat "$H/.agentic-dev-factory/install.json"); mkdir -p "$H/.agents"; : >"$H/.agents/skills"
+HOME="$H" node "$tmp/other/scripts/cli.mjs" install >/dev/null 2>&1
+check "failed switch: links and record unchanged" '[ "$(link claude factory-run)" = "$H/.agentic-dev-factory/app/skills/factory-run" ] && [ "$(cat "$H/.agentic-dev-factory/install.json")" = "$before" ]'
+
 check "install.sh refuses --home" '! HOME="$H" bash "$repo/install.sh" --home "$tmp/x"'
 
 if [ "$fails" -eq 0 ]; then echo "all passed"; else echo "$fails failed"; exit 1; fi

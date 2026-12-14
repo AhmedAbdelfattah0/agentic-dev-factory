@@ -141,7 +141,10 @@ function moveManaged(ctx, wanted) {
   if (wanted && /^[0-9a-f]{7,40}$/.test(wanted)) names.push(wanted);
   const ref = names.find((n) => gitOk(dir, 'rev-parse', '--verify', '--quiet', `${n}^{commit}`)) ?? die(`no such version: ${wanted ?? newest}`);
   // Without --version, never go back: the checkout may already contain the newest release.
-  if (!wanted && ctx.manifest && gitOk(dir, 'merge-base', '--is-ancestor', ref, 'HEAD')) return previous;
+  if (!wanted && ctx.manifest && isManaged(ctx, ctx.manifest.source)) {
+    const current = latestTag(git(dir, 'tag', '--points-at', 'HEAD').split('\n'));
+    if (gitOk(dir, 'merge-base', '--is-ancestor', ref, 'HEAD') || (current && newest && compareTags(current, newest) >= 0)) return previous;
+  }
   if (!gitOk(dir, 'cat-file', '-e', `${ref}:scripts/cli.mjs`)) die(`${wanted ?? ref} is older than this installer; nothing changed`);
   git(dir, 'checkout', '--quiet', '--detach', '--no-overwrite-ignore', ref);
   return previous;
@@ -160,7 +163,8 @@ function handOver(ctx, source, args, restore) {
 
 // ---- dependencies -----------------------------------------------------------
 
-function ensureVendor(ctx) {
+// Every change it makes is added to `undo`.
+function ensureVendor(ctx, undo) {
   const missing = [], move = [];
   for (const v of VENDOR) {
     const dir = path.join(ctx.vendorDir, v.name);
@@ -187,7 +191,9 @@ function ensureVendor(ctx) {
         fs.writeFileSync(path.join(to, '.git', OWNED), '');
       }
       for (const v of missing) {
-        fs.renameSync(path.join(tmp, v.name), path.join(ctx.vendorDir, v.name));
+        const dir = path.join(ctx.vendorDir, v.name);
+        fs.renameSync(path.join(tmp, v.name), dir);
+        undo.push(() => fs.rmSync(dir, { recursive: true, force: true }));
         console.log(`fetched ${v.name} at ${v.commit.slice(0, 7)}`);
       }
     } finally {
@@ -196,8 +202,10 @@ function ensureVendor(ctx) {
   }
   for (const v of move) {
     const dir = path.join(ctx.vendorDir, v.name);
+    const previous = git(dir, 'rev-parse', 'HEAD');
     git(dir, 'fetch', '--quiet', 'origin');
     git(dir, 'checkout', '--quiet', '--detach', '--no-overwrite-ignore', v.commit);
+    undo.push(() => git(dir, 'checkout', '--quiet', '--detach', '--no-overwrite-ignore', previous));
     console.log(`moved ${v.name} to ${v.commit.slice(0, 7)}`);
   }
 }
@@ -221,6 +229,16 @@ function writeManifest(ctx, manifest) {
   fs.renameSync(tmp, ctx.manifestFile);
 }
 
+// Makes or replaces one link by rename, so the name is never missing.
+function setLink(p, target) {
+  fs.mkdirSync(path.dirname(p), { recursive: true });
+  const tmp = `${p}.new-${process.pid}`;
+  fs.symlinkSync(target, tmp);
+  try { fs.renameSync(tmp, p); } catch (error) { fs.rmSync(tmp, { force: true }); throw error; }
+}
+
+// All or nothing: on any failure the links, dependencies and record go back to
+// how they were. Only links that have actually been made are ever recorded.
 function link(ctx, source, agents) {
   const recorded = ctx.manifest?.links ?? {};
   const wanted = {};
@@ -236,37 +254,47 @@ function link(ctx, source, agents) {
     }\nIf they come from another copy of Agentic Dev Factory, run its uninstall first.`);
   }
   if (ctx.manifest && ctx.manifest.source !== source) console.log(`switching the installed skills from ${ctx.manifest.source} to ${source}`);
-  ensureVendor(ctx);
+
   const links = { ...recorded };
-  const create = [];
-  for (const [p, target] of Object.entries(wanted)) {
-    if (linkTarget(p) === target) {
-      if (recorded[p]) links[p] = target;
-      else console.log(`left ${p}: already linked, but not by this installer`);
-      continue;
+  // Until everything is done the record keeps naming the old source.
+  const save = (from = ctx.manifest?.source ?? source) => writeManifest(ctx, { source: from, links });
+  const undo = [];
+  try {
+    ensureVendor(ctx, undo);
+    for (const [p, target] of Object.entries(wanted)) {
+      const before = linkTarget(p);
+      if (before === target) {
+        if (recorded[p]) links[p] = target;
+        else console.log(`left ${p}: already linked, but not by this installer`);
+        continue;
+      }
+      setLink(p, target);
+      undo.push(() => (before === null ? fs.rmSync(p, { force: true }) : setLink(p, before)));
+      links[p] = target;
+      save();
+      console.log(`linked ${p}`);
     }
-    links[p] = target;
-    create.push([p, target, recorded[p]]);
+    // Drop links of skills this version no longer has, only where they are still ours.
+    for (const [p, target] of Object.entries(recorded)) {
+      const agentDir = path.dirname(p);
+      const inScope = agents.some((a) => agentDir === path.join(ctx.home, AGENT_DIRS[a]));
+      if (!inScope || wanted[p]) continue;
+      if (linkTarget(p) === target) {
+        fs.unlinkSync(p);
+        undo.push(() => setLink(p, target));
+        console.log(`removed ${p}`);
+      }
+      delete links[p];
+    }
+    save(source);
+  } catch (error) {
+    for (const step of undo.reverse()) {
+      try { step(); } catch (e) { console.error(`agentic-dev-factory: could not undo a step: ${e.message}`); }
+    }
+    if (ctx.manifest) writeManifest(ctx, ctx.manifest);
+    else fs.rmSync(ctx.manifestFile, { force: true });
+    throw error;
   }
-  // Recorded first, so an interrupted run leaves nothing that uninstall cannot find.
-  // Until a link is replaced, its old target is still recorded as ours.
-  writeManifest(ctx, { source, links: { ...links, ...Object.fromEntries(create.filter(([, , old]) => old).map(([p, , old]) => [p, old])) } });
-  for (const [p, target] of create) {
-    fs.mkdirSync(path.dirname(p), { recursive: true });
-    const tmp = `${p}.new-${process.pid}`;
-    fs.symlinkSync(target, tmp);
-    fs.renameSync(tmp, p);
-    console.log(`linked ${p}`);
-  }
-  // Drop links of skills this version no longer has, only where they are still ours.
-  for (const [p, target] of Object.entries(recorded)) {
-    const agentDir = path.dirname(p);
-    const inScope = agents.some((a) => agentDir === path.join(ctx.home, AGENT_DIRS[a]));
-    if (!inScope || wanted[p]) continue;
-    if (linkTarget(p) === target) { fs.unlinkSync(p); console.log(`removed ${p}`); }
-    delete links[p];
-  }
-  writeManifest(ctx, { source, links });
 }
 
 const installedAgents = (ctx) => Object.keys(AGENT_DIRS).filter((a) =>
@@ -287,7 +315,7 @@ function install(ctx) {
     const previous = keep ? null : moveManaged(ctx, ctx.version);
     console.log(`using ${describe(ctx.managedDir)}`);
     handOver(ctx, ctx.managedDir, ['install', ...(ctx.agent ? ['--agent', ctx.agent] : [])],
-      previous && (() => git(ctx.managedDir, 'checkout', '--quiet', '--detach', previous)));
+      previous && (() => git(ctx.managedDir, 'checkout', '--quiet', '--detach', '--no-overwrite-ignore', previous)));
   }
   if (!managed && ctx.version) die('this is your own clone: check out the version with git, then run install');
   if (spawnSync('sh', ['-c', 'command -v claude || command -v codex'], { stdio: 'ignore' }).status !== 0) {
@@ -308,7 +336,7 @@ function update(ctx) {
     let restore;
     if (isManaged(ctx, source)) {
       const previous = moveManaged(ctx, ctx.version);
-      restore = () => git(source, 'checkout', '--quiet', '--detach', previous);
+      restore = () => git(source, 'checkout', '--quiet', '--detach', '--no-overwrite-ignore', previous);
     } else {
       if (ctx.version) die('this is your own clone: check out the version with git, then run install');
       if (git(source, 'status', '--porcelain')) die(`${source} has local changes; update it with git yourself. Nothing changed`);
@@ -316,7 +344,8 @@ function update(ctx) {
       const previous = git(source, 'rev-parse', 'HEAD');
       git(source, 'fetch', '--quiet');
       git(source, 'merge', '--quiet', '--ff-only', '--no-overwrite-ignore', '@{upstream}');
-      restore = () => git(source, 'reset', '--quiet', '--keep', previous);
+      const branch = git(source, 'symbolic-ref', '--short', 'HEAD');
+      restore = () => git(source, 'checkout', '--quiet', '--no-overwrite-ignore', '-B', branch, previous);
     }
     handOver(ctx, source, ['update'], restore);
   }
