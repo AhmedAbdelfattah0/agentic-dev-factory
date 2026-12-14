@@ -93,6 +93,13 @@ write_record "claude $sid" active
 run_hook max_output_tokens
 no_op "error that is not a provider failure"
 
+new_case earlier-attempt
+write_record "claude $sid" active
+printf 'Handover failed: earlier, Claude stopped on rate_limit: transfer failed. Lead restored to claude %s.\n' "$sid" >>"$record"
+cp "$record" "$record.before"
+run_hook rate_limit
+no_op "lead taken back after an earlier hand-over"
+
 new_case transfer-fails
 write_record "claude $sid" active
 export STUB_TRANSFER_FAIL=1

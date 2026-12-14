@@ -5,7 +5,7 @@
 # JSON on stdin. It acts only when the error is rate_limit, billing_error,
 # server_error or authentication_failed, and exactly one session record under
 # <main-checkout>/.factory/sessions/ has "Lead: claude <this session id>" and
-# "State: active". Then it names Codex as lead, transfers the Claude transcript
+# "State: active", and no earlier hand-over is recorded there. Then it names Codex as lead, transfers the Claude transcript
 # with the Codex plugin, and starts `codex exec ... resume` in the background
 # with the workspace sandbox, network access and automatic approval review.
 # If the transfer fails, the lead is restored and nothing else happens.
@@ -42,6 +42,8 @@ count=0
 for f in "$sessions"/*.md; do
   [ -f "$f" ] || continue
   grep -qxF "Lead: claude $sid" "$f" && grep -qx "State: active" "$f" || continue
+  # Once per run: after any attempt, the scheduled check is the only retry.
+  if grep -q "^Handover" "$f"; then note "hand-over already attempted for $f; nothing done"; exit 0; fi
   record=$f
   count=$((count + 1))
 done
