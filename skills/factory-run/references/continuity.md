@@ -4,7 +4,7 @@
 
 Before writing it, keep it out of Git: add the line `.factory/` to the file named by `git rev-parse --git-path info/exclude`, unless it is there already.
 
-Keep one file, `<main-checkout>/.factory/sessions/<id>.md` (`<id>`: date, time and a short task name). It starts with two lines, which `scripts/handover.sh` matches exactly, so put nothing else on them:
+Keep one file, `<main-checkout>/.factory/sessions/<id>.md` (`<id>`: date, time and a short task name). It starts with two lines, which `scripts/handover.sh` reads (it never edits the record), so put nothing else on them:
 
 ```text
 Lead: claude <Claude session id>
@@ -30,24 +30,20 @@ It is a note, not a log. Git, the pull request and the tracker are the truth abo
 
 ## Lead
 
-One session leads a run: the one on the `Lead:` line. Re-read the record before acting after any pause, failure, wake-up or resume. Nothing below happens unless it says `State: active`. If `Lead:` names another session, do nothing on the run, cancel your own background jobs and report who leads.
+One session leads a run: the one on the `Lead:` line. Two files beside the record (`<record>` without `.md`) override it:
 
-Change the `Lead:` line only while holding the record's lock: `mkdir <record>.lock` (if it exists, someone else is changing ownership: wait for the next check), then `rmdir` it. `scripts/handover.sh` uses the same lock.
+- `<record>.stop` exists: the run is stopped. Do nothing on it.
+- `<record>.handover/` exists: `scripts/handover.sh` handed the run to the Codex thread named in its `info` file. Any other session does nothing on the run, deletes its scheduled check and reports that Codex leads.
 
-- **Hand-over.** `handover.sh` first writes `Lead: pending take-over by codex from claude <id> (<time>, pid <pid>)`, then `Lead: codex <thread>` and a `Handover:` line with thread, process id and log, or restores the Claude lead and adds a `Handover failed:` line. Keep these lines as history.
-- **Abandoned take-over.** A pending line whose pid is gone and with no lock held: restore `Lead: claude <id>` from it and note why.
-- **Taking the lead back.** The Claude session named on the latest `Handover:` line keeps its scheduled check and does nothing while Codex leads. It takes the lead back when Codex hands it back (`host-codex.md`), or when the lead is still that thread and its process is gone (`ps -p <pid>`; the log says why).
-- **Never** take the lead while the previous lead's process is alive. If the owner asks you to take over, stop that process first.
-
-Any other session that is not the lead deletes its scheduled check.
+Check both, then the `Lead:` line, before acting after any pause, failure, wake-up or resume. Nothing takes the lead back automatically: only the owner returns it (stop the Codex process, delete `<record>.handover/`, resume).
 
 ## Stop
 
-When the owner says stop: first write `State: stopped`, then stop your workers and background jobs, and the Codex lead process named on a `Handover:` line if it is still running. Keep all work. Do not resume until the owner asks.
+When the owner says stop: first create `<record>.stop`, then write `State: stopped`, stop your workers and background jobs, and delete your scheduled check. Keep all work. Do not resume until the owner asks; then delete `<record>.stop`.
 
 ## Resume
 
-The owner resumes with the host's own resume, then invokes `factory-run` again; this reloads the skill and its stop check. Read the record and refresh ownership as "Lead" says: the session the owner resumed and re-invoked the skill in writes its own id on the `Lead:` line, but never while the previous lead's process is alive. Restore the scheduled check (`health.md`). Then compare the record with Git, the pull request, the tracker and the deployment record, and continue from reality:
+The owner resumes with the host's own resume, then invokes `factory-run` again; this reloads the skill and its stop check. Read the record and the files in "Lead". If the owner asked, the session they resumed and re-invoked the skill in writes its own id on the `Lead:` line. Restore the scheduled check (`health.md`). Then compare the record with Git, the pull request, the tracker and the deployment record, and continue from reality:
 
 - an external action recorded as started but not confirmed (push, merge, deploy, ticket change) is checked first and never simply repeated;
 - work, checks and reviews still valid for the current commit are kept; only what a later change affects is redone;

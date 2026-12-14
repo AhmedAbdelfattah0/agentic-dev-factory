@@ -71,7 +71,7 @@ While a run is open, end every message that ends your turn with exactly one of:
 
 ## Lead
 
-This Claude session's id is `${CLAUDE_SESSION_ID}` (in Codex this stays unfilled). Only the recorded lead acts on a run: `references/continuity.md`, "Lead".
+This Claude session's id is `${CLAUDE_SESSION_ID}` (in Codex this stays unfilled). Only the lead acts on a run: `references/continuity.md`, "Lead".
 
 ## This version
 

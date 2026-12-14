@@ -32,6 +32,6 @@ Whether Codex runs the hook in this skill is not verified; assume it does not. B
 
 ## Taking over from Claude
 
-`scripts/handover.sh` starts you as `codex exec` on a thread that holds the Claude lead's conversation, with the record already naming you as lead. Resume as `continuity.md`, "Resume", says. Claude's provider has just failed, so expect Claude workers and the Claude reviewer to fail too; use the fallbacks above and record them.
+`scripts/handover.sh` starts you as `codex exec` on a thread that holds the Claude lead's conversation; `<record>.handover/` names your thread, so you lead even though the record's `Lead:` line still names Claude. Resume as `continuity.md`, "Resume", says, and check `<record>.stop` before each step. Claude's provider has just failed, so expect Claude workers and the Claude reviewer to fail too; use the fallbacks above and record them.
 
-You have no scheduled check and your process ends with your turn. So before you end it, finish or wait in the foreground for what can be awaited (CI, a deploy). If the run is still active and you cannot continue, write `Lead: claude <id>` with the id from the latest `Handover:` line, under the record's lock (`continuity.md`, "Lead"), say why in the record, and end. That Claude session's scheduled check then continues when Claude works again.
+You have no scheduled check and your process ends with your turn, so finish or wait in the foreground for what can be awaited (CI, a deploy). If you cannot go on, write why in the record and set `State: waiting for owner`; only the owner returns the lead.

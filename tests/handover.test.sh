@@ -37,10 +37,7 @@ new_case() {
   cat >"$companion" <<EOF
 import fs from "node:fs";
 fs.writeFileSync(process.env.STUB_DIR + "/companion.args", process.argv.slice(2).join("\n") + "\n");
-if (process.env.STUB_STOP_DURING) {
-  const r = process.env.STUB_STOP_DURING;
-  fs.writeFileSync(r, fs.readFileSync(r, "utf8").replace("State: active", "State: stopped"));
-}
+if (process.env.STUB_STOP_DURING) fs.writeFileSync(process.env.STUB_STOP_DURING, "");
 if (process.env.STUB_TRANSFER_FAIL) { console.error("Codex app-server not available"); process.exit(1); }
 console.log(JSON.stringify({ threadId: "$thread", resumeCommand: "codex resume $thread" }, null, 2));
 EOF
@@ -50,6 +47,8 @@ EOF
   git -C "$proj" worktree add -q "$case_dir/task-worktree" -b task
   mkdir -p "$proj/.factory/sessions"
   record="$proj/.factory/sessions/2026-12-14-1000-demo.md"
+  stopfile="$proj/.factory/sessions/2026-12-14-1000-demo.stop"
+  hdir="$proj/.factory/sessions/2026-12-14-1000-demo.handover"
   transcript="$HOME/.claude/projects/p/$sid.jsonl"
   mkdir -p "$(dirname "$transcript")"
   : >"$transcript"
@@ -72,6 +71,7 @@ no_op() { # name
   check "$1: record unchanged" 'cmp -s "$record" "$record.before"'
   check "$1: neither stub called" '[ ! -e "$STUB_DIR/companion.args" ] && [ ! -e "$STUB_DIR/codex.args" ]'
 }
+wait_codex() { for _ in 1 2 3 4 5 6 7 8 9 10; do [ -e "$STUB_DIR/codex.args" ] && break; sleep 0.5; done; }
 
 new_case stopped
 write_record "claude $sid" stopped
@@ -98,52 +98,45 @@ write_record "claude $sid" active
 run_hook max_output_tokens
 no_op "error that is not a provider failure"
 
-new_case locked
+new_case stop-file
 write_record "claude $sid" active
-mkdir "$record.lock"
+: >"$stopfile"
 run_hook rate_limit
-no_op "another attempt holds the lock"
-check "another attempt holds the lock: its lock is left alone" '[ -d "$record.lock" ]'
+no_op "stop file present"
+check "stop file present: no hand-over directory" '[ ! -e "$hdir" ]'
 
-new_case stopped-during-transfer
+new_case taken
 write_record "claude $sid" active
-STUB_STOP_DURING="$record" run_hook rate_limit
-check "stop during transfer: exits 0" '[ "$(cat "$case_dir/exit")" = 0 ]'
-check "stop during transfer: codex never started" '[ ! -e "$STUB_DIR/codex.args" ]'
-check "stop during transfer: stays stopped, no roll-back or take-over" \
-  'grep -qx "State: stopped" "$record" && grep -q "^Lead: pending take-over by codex from claude $sid" "$record"'
-check "stop during transfer: noted as abandoned" 'grep -q "^Handover abandoned: " "$record"'
-check "stop during transfer: lock released" '[ ! -e "$record.lock" ]'
-
-new_case history-and-model-error
-write_record "claude $sid" active
-printf 'Handover failed: earlier, Claude stopped on rate_limit: transfer failed. Lead restored to claude %s.\n' "$sid" >>"$record"
-run_hook model_not_found
-for _ in 1 2 3 4 5 6 7 8 9 10; do [ -e "$STUB_DIR/codex.args" ] && break; sleep 0.5; done
-check "earlier failure kept and does not block; model_not_found handled" \
-  '[ -e "$STUB_DIR/codex.args" ] && grep -q "^Handover failed: earlier" "$record" && grep -qxF "Lead: codex $thread" "$record"'
+mkdir "$hdir"
+run_hook rate_limit
+no_op "hand-over directory already exists"
+check "hand-over directory already exists: left alone and empty" '[ -d "$hdir" ] && [ -z "$(ls -A "$hdir")" ]'
 
 new_case transfer-fails
 write_record "claude $sid" active
-export STUB_TRANSFER_FAIL=1
-run_hook server_error
-unset STUB_TRANSFER_FAIL
+STUB_TRANSFER_FAIL=1 run_hook server_error
 check "transfer failure: exits 0" '[ "$(cat "$case_dir/exit")" = 0 ]'
-check "transfer failure: lead restored" 'grep -qxF "Lead: claude $sid" "$record" && [ "$(grep -c "^Lead: " "$record")" = 1 ]'
-check "transfer failure: state untouched" 'grep -qx "State: active" "$record"'
-check "transfer failure: failure noted" 'grep -q "^Handover failed: .*server_error.*Lead restored" "$record"'
+check "transfer failure: record unchanged" 'cmp -s "$record" "$record.before"'
+check "transfer failure: hand-over directory removed" '[ ! -e "$hdir" ]'
 check "transfer failure: codex never called" '[ ! -e "$STUB_DIR/codex.args" ]'
-check "transfer failure: lock released" '[ ! -e "$record.lock" ]'
+
+new_case stopped-during-transfer
+write_record "claude $sid" active
+STUB_STOP_DURING="$stopfile" run_hook rate_limit
+check "stop during transfer: codex never started" '[ ! -e "$STUB_DIR/codex.args" ]'
+check "stop during transfer: hand-over directory removed" '[ ! -e "$hdir" ]'
+check "stop during transfer: record unchanged" 'cmp -s "$record" "$record.before"'
 
 new_case success
 write_record "claude $sid" active
-run_hook rate_limit
-for _ in 1 2 3 4 5 6 7 8 9 10; do [ -e "$STUB_DIR/codex.args" ] && break; sleep 0.5; done
+run_hook model_not_found
+wait_codex
 check "success: exits 0" '[ "$(cat "$case_dir/exit")" = 0 ]'
+check "success: record never edited" 'cmp -s "$record" "$record.before"'
 check "success: transfer given the transcript and cwd" \
   'printf "transfer\n--cwd\n%s\n--source\n%s\n--json\n" "$case_dir/task-worktree" "$transcript" | cmp -s - "$STUB_DIR/companion.args"'
-check "success: Codex is the recorded lead" 'grep -qxF "Lead: codex $thread" "$record" && [ "$(grep -c "^Lead: " "$record")" = 1 ]'
-check "success: hand-over noted with pid and log" 'grep -q "^Handover: .*rate_limit.*thread $thread is lead, pid [0-9][0-9]*, log .*codex.log. Handed over from claude $sid" "$record"'
+check "success: directory names thread, pid and log" \
+  'grep -qx "thread $thread" "$hdir/info" && grep -q "^pid [0-9][0-9]*$" "$hdir/info" && grep -qx "log $hdir/codex.log" "$hdir/info"'
 expected="exec
 --approve-for-me
 -c
@@ -152,15 +145,13 @@ resume
 $thread"
 check "success: codex argv is exec --approve-for-me -c network resume <thread>" \
   '[ "$(head -6 "$STUB_DIR/codex.args")" = "$expected" ]'
-check "success: prompt invokes factory-run with the record" \
-  'p=$(tail -n +7 "$STUB_DIR/codex.args"); case "$p" in "\$factory-run Continue this Factory run as its lead"*"$record"*) true ;; *) false ;; esac'
-check "success: lock released" '[ ! -e "$record.lock" ]'
+check "success: prompt invokes factory-run, names the thread and the record" \
+  'p=$(tail -n +7 "$STUB_DIR/codex.args"); case "$p" in "\$factory-run Continue this Factory run as its lead. You are Codex thread $thread."*"$record"*) true ;; *) false ;; esac'
 check "success: no -s and no danger-full-access" \
   '! grep -qx -- "-s" "$STUB_DIR/codex.args" && ! grep -q "danger" "$STUB_DIR/codex.args"'
 
-# A second failure in the same Claude session does nothing: Codex is now lead.
+# A second failure in the same Claude session does nothing: the directory exists.
 rm -f "$STUB_DIR/companion.args" "$STUB_DIR/codex.args"
-cp "$record" "$record.before"
 run_hook rate_limit
 no_op "second failure after hand-over"
 
