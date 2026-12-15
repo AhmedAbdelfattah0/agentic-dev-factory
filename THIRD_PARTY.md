@@ -1,6 +1,6 @@
 # Third-party components
 
-This repository contains no third-party source. `scripts/cli.mjs` clones the two projects below from their own repositories, at pinned commits, into `~/.factory/vendor/`. They keep their own licenses and copyright notices there.
+Apart from the quoted instruction excerpts below, this repository contains no third-party source. `scripts/cli.mjs` clones the two projects below from their own repositories, at pinned commits, into `~/.factory/vendor/`. They keep their own licenses and copyright notices there.
 
 | Project | Used for | Pinned commit | License |
 |---|---|---|---|
@@ -8,6 +8,10 @@ This repository contains no third-party source. `scripts/cli.mjs` clones the two
 | [security-audit-skill](https://github.com/cloudflare/security-audit-skill) | security audit, linked as `factory-security-audit` | `b76cf16b6b6b9d386f37ca15dbc8b4d292c9a7f6` | MIT, Copyright (c) 2025-2026 Cloudflare, Inc. |
 
 The optional lead hand-over also uses the Codex plugin for Claude Code from OpenAI, which you install yourself.
+
+## Quoted excerpts in factory-hillclimb
+
+`skills/factory-hillclimb/references/` quotes sections of eight open-source projects word for word, at pinned commits, between `<!-- upstream ... -->` markers: [hills](https://github.com/autolab-ai/hills), [anthropics/skills](https://github.com/anthropics/skills) (`claude-api/shared/evals`, Apache-2.0, excerpted, otherwise unmodified), [autoresearch-claude-code](https://github.com/drivelineresearch/autoresearch-claude-code), [uditgoenka/autoresearch](https://github.com/uditgoenka/autoresearch), [design-hillclimb](https://github.com/amElnagdy/design-hillclimb), [autoresearch-skill](https://github.com/wjgoarxiv/autoresearch-skill), [rebase-energy/hillclimb](https://github.com/rebase-energy/hillclimb) and [codex-autoresearch](https://github.com/leo-lilinxiao/codex-autoresearch); all MIT except where stated. Their licence texts and copyright notices are in `skills/factory-hillclimb/upstream/LICENSES/`; `upstream/MANIFEST.md` lists what was taken and how it is refreshed, and `tests/upstream.test.mjs` checks the copies.
 
 ## Ideas
 

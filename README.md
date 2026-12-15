@@ -116,6 +116,7 @@ On Windows:
 | `factory-review` | independent review against requirements |
 | `factory-quality` | code, test, documentation, security and visual-verification guidance |
 | `factory-vapt` | attacks a disposable running instance to prove security behaviour |
+| `factory-hillclimb` | measured, iterative improvement that keeps only proven gains, built from quoted open-source methods |
 | `factory-security-audit` | Cloudflare's audit skill (third party); some hosts show its own name, `security-audit` |
 
 All except `factory-run` can be used on their own.

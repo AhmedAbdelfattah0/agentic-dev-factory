@@ -59,7 +59,7 @@ test('install from a package copy links into the managed clone', () => {
 
 test('repeat install, status and list', () => {
   assert.doesNotMatch(ok(run(managed, 'install')), /^linked/m);
-  assert.match(ok(run(managed, 'status')), /10 ok, 0 broken/);
+  assert.match(ok(run(managed, 'status')), /12 ok, 0 broken/);
   assert.match(ok(run(managed, 'list')), /factory-run\s+installed: claude, codex/);
 });
 
@@ -128,7 +128,7 @@ test('Windows: a differently written home still finds its links', { skip: proces
   const lower = home[0].toLowerCase() + home.slice(1);
   assert.match(ok(run(clone, 'status', '--home', lower)), / 0 broken/);
   ok(run(clone, 'install', '--home', lower));
-  assert.match(ok(run(clone, 'status')), /10 ok, 0 broken/);
+  assert.match(ok(run(clone, 'status')), /12 ok, 0 broken/);
 });
 
 test('uninstall removes links only, never their targets or your files', () => {

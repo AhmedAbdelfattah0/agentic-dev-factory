@@ -16,7 +16,7 @@ Work yourself, or give independent parts to workers (`routing.md`). Start every 
 
 If a project hook blocks a worker, do not disguise the prompt to get past it (for example by adding a marker it looks for that is not true). Do the work another permitted way, and report the hook as something for the owner to change.
 
-To improve something comparable (speed, size, output quality), measure the starting point first, then keep only changes whose effect you can show and none that makes it worse (`factory-quality`).
+To improve something comparable (speed, size, output quality), measure the starting point first, then keep only changes whose effect you can show and none that makes it worse (`factory-quality`; for a full climb, `factory-hillclimb`).
 
 Change what the task needs and nothing else. Commit in the project's style. Label Docker resources you create (`parallel.md`, "Shared resources").
 
