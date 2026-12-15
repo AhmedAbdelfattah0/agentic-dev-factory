@@ -47,7 +47,7 @@ check "dependencies cloned at their pins" '[ -e "$H/.factory/vendor/delegate-ski
 check "installed the release tag" '[ "$(git -C "$H/.agentic-dev-factory/app" describe --tags)" = v0.1.0-beta.1 ]'
 check "own skill and settings untouched" '[ "$(cat "$H/.claude/skills/my-own/SKILL.md")" = mine ] && [ "$(cat "$H/.claude/settings.json")" = keep ]'
 check "repeat install: exits 0, links nothing new" 'o=$(HOME="$H" bash "$repo/install.sh") && ! printf %s "$o" | grep -q "^linked"'
-check "status: all links ok" 'run status | grep -q "10 ok, 0 broken"'
+check "status: all links ok" 'run status | grep -q "12 ok, 0 broken"'
 check "list: shows installed" 'run list | grep -q "factory-run .*claude, codex"'
 check "check: quiet when current" '[ -z "$(run check)" ]'
 
