@@ -4,7 +4,7 @@
 
 Agentic Dev Factory is a small set of Skills for [Claude Code](https://docs.claude.com/en/docs/claude-code) and [Codex CLI](https://github.com/openai/codex) that takes software work from request to delivery: one task, a wave of tasks or a sprint. It is built skills-first: no engine, server or workflow language, only instructions your agent loads, one installer and one small hand-over script.
 
-> **Beta.** It has delivered real changes, but several behaviours are not accepted yet. Read [current limits](#current-limits) first. It edits code, pushes branches and, in Full Ship, merges and deploys.
+> **Beta.** The latest published release is [v0.1.0-beta.4](https://github.com/AhmedAbdelfattah0/agentic-dev-factory/releases/tag/v0.1.0-beta.4). This documentation also describes the unreleased beta.5 changes on `main`, including the new Hillclimb skill. Merging to `main` does not update a managed installation. Read [current limits](#current-limits) first: the Factory edits code, pushes branches and, in Full Ship, merges and deploys.
 
 ## Quick start
 
@@ -42,10 +42,11 @@ flowchart LR
 ```
 
 - **Reads your project.** Commands, rules, CI and release policy come from the repository, not from a Factory config file.
-- **Asks only what it must.** One approval of the final plan when a plan is needed; business decisions are parked, not guessed.
+- **Asks only what it must.** One approval of the final plan when needed. It looks for recorded decisions before asking, makes engineering decisions itself and parks unresolved owner decisions.
 - **Reviews independently.** Across providers when both are installed; two reviewers for sensitive or complex work; each finding is checked before anything is changed.
 - **Checks security** when a change has security impact, including attacks on a disposable instance.
-- **Runs tasks in parallel** in separate worktrees, with sessions coordinating through plain files.
+- **Runs tasks in parallel** in separate worktrees, with sessions coordinating through plain files. In Full Ship, a merged task still occupies a slot until delivery, unless parked.
+- **Improves measured outcomes when useful.** On `main`, the optional Hillclimb skill compares changes against a baseline, checks for regressions and keeps only verified gains.
 - **Reports honestly** what was verified and what was not.
 
 ## Modes
@@ -53,7 +54,7 @@ flowchart LR
 | Mode | Result |
 |---|---|
 | **Manual Merge** | a reviewed pull request with its CI passing; you merge |
-| **Full Ship** | merged, delivered as your release policy allows, ticket closed once delivery is verified |
+| **Full Ship** | merged, delivered as your release policy allows, ticket closed only when delivery and every acceptance criterion are verified |
 | **Night Mode** (`--night`) | unattended, inside a scope you give; engineering plans go ahead, your decisions are parked |
 
 ## Install
@@ -67,14 +68,14 @@ curl -fsSL https://raw.githubusercontent.com/AhmedAbdelfattah0/agentic-dev-facto
 curl -fsSL https://raw.githubusercontent.com/AhmedAbdelfattah0/agentic-dev-factory/main/install.sh | bash -s -- --agent claude   # or codex
 ```
 
-**npx**, from GitHub:
+**npx**, from GitHub (uses a managed release checkout):
 
 ```bash
 npx github:AhmedAbdelfattah0/agentic-dev-factory list
 npx github:AhmedAbdelfattah0/agentic-dev-factory install
 ```
 
-**Git clone**, linked to your working copy, so your edits apply immediately:
+**Git clone**, linked to your working copy, so your edits apply immediately. Unlike a managed release install, a clone of `main` includes unreleased changes:
 
 ```bash
 git clone https://github.com/AhmedAbdelfattah0/agentic-dev-factory.git
@@ -119,7 +120,13 @@ On Windows:
 | `factory-hillclimb` | measured, iterative improvement that keeps only proven gains, built from quoted open-source methods |
 | `factory-security-audit` | Cloudflare's audit skill (third party); some hosts show its own name, `security-audit` |
 
-All except `factory-run` can be used on their own.
+All except `factory-run` can be used on their own. `factory-hillclimb` is on `main` for beta.5; it is not included in the published beta.4 release.
+
+### Hillclimb (unreleased)
+
+Use it when an improvement can be measured, such as faster CI or reduced token use. It is not a mandatory step for ordinary bug fixes or a goal already met. Agree on the metric, smallest worthwhile gain, baseline, budget and guards before experimenting. The skill measures each candidate, reverts unproven changes and reports the confirmed result or why it stopped.
+
+See [Hillclimb usage](docs/USAGE.md#hillclimb-unreleased) and the [upstream methods and licences](skills/factory-hillclimb/upstream/MANIFEST.md).
 
 ## Current limits
 
@@ -130,6 +137,7 @@ All except `factory-run` can be used on their own.
 - A crashed interactive lead is resumed by you.
 - Visual verification of UI changes has passed in toy runs, and been seen once on a pilot ticket.
 - One real sprint has been run (on v0.1.0-beta.4). It delivered or accounted for every ticket but broke several written rules; v0.1.0-beta.5 corrects the wording and has not yet been re-run on a real sprint.
+- Hillclimb on `main` has source-parity tests, test-install evidence and decision-scenario checks. A live optimisation has not yet demonstrated an improvement (BR-135 remains pending).
 - Azure Boards and GitHub Issues intake, recovery and Night Mode were shown on small projects only.
 - Platform support means installation and supporting scripts; no agent run has been tried on Windows, Linux or WSL. Automatic hand-over is not supported on Windows.
 - No full run has been verified on a machine without the author's own agent rules and plugins.
