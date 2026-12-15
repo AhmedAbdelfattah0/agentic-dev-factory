@@ -46,7 +46,7 @@ test('every marked excerpt is in the manifest, once', () => {
 test('every source has its licence and copyright notice', () => {
   for (const [name, s] of Object.entries(manifest.sources)) {
     const licence = read(s.license_file);
-    assert.equal(sha(licence), s.license_sha256, `${name}: licence text differs from upstream`);
+    assert.equal(sha(licence), s.license_sha256, `${name}: licence text differs from the recorded hash`);
     assert.match(licence, s.license === 'MIT' ? /Permission is hereby granted/ : /Apache License/, name);
     assert.ok(licence.includes(s.copyright.replace(/\.$/, '')), `${name}: copyright notice missing`);
     assert.match(s.commit, /^[0-9a-f]{40}$/, `${name}: commit not pinned`);

@@ -3,7 +3,9 @@
 `references/` quotes sections of the projects below word for word, between `<!-- upstream <id> begin -->` and `<!-- upstream <id> end -->` markers. `manifest.json` lists each excerpt with:
 - its source repository, pinned commit, path and line range;
 - the sha256 of the whole original file;
-- the sha256 of the excerpt and its licence. Each source also records the sha256 of its licence file.
+- the sha256 of the excerpt and its licence.
+
+Each source also records the sha256 of its licence file.
 
 Each project keeps its own licence and copyright notice, copied in full under `LICENSES/`. Apache-2.0 excerpts are marked "Excerpted, otherwise unmodified". The pinned `anthropics/skills` commit has a `THIRD_PARTY_NOTICES.md`, but it does not cover the `claude-api/shared/evals` files, so no NOTICE text applies. This was checked on 15 December 2026.
 

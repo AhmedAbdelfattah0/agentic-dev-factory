@@ -82,7 +82,7 @@ Source: [rebase `src/hillclimb/prompts/debug.md` lines 25–25](https://github.c
 Diagnose the root cause in one or two sentences in `notes.md`, then write the repaired `solution.py`.
 <!-- upstream rebase:debug.md:25-25 end -->
 
-**Factory note.** Read `solution.py` as the editable scope, `notes.md` as the run log entry and `{{metric_name}}` as the agreed metric. Where the briefs say "validation", give the worker development results only: the validation and confirmation cases stay with the lead (decision policy, point 2). "3-6 components" is an example. These are briefs to paste into a worker's prompt; the upstream orchestrator is not used.
+**Factory note.** Read `solution.py` as the editable scope, `notes.md` as the run log entry and `{{metric_name}}` as the agreed metric. Where the briefs say "validation", give the worker development results only: the validation and confirmation cases stay with the lead (decision policy, point 2). A "validation-scheme fix" changes the frozen evaluation: it is not an experiment; the worker hands it back and the lead treats it as an evaluation change and re-baselines (`measurement-and-decision.md`). "3-6 components" is an example. These are briefs to paste into a worker's prompt; the upstream orchestrator is not used.
 
 ## Git operations
 

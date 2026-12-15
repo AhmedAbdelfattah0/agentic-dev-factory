@@ -32,7 +32,7 @@ This policy settles every disagreement between the sources.
 
    Whoever proposes changes never sees the validation or confirmation material. With few cases, say what the claim cannot show.
 3. **Keep only proven gains.** Compare with the last accepted incumbent under matched conditions. Keep a change only when all three hold:
-   - the gain on the primary metric is beyond the measured noise, or the primary result is equal within noise and a secondary objective declared before the run (such as simpler code) improves;
+   - the gain on the primary metric is beyond the measured noise, or the primary result is equal within noise and a secondary objective declared before the run (such as simpler code) improves beyond its own noise;
    - every guard passes;
    - no critical criterion drops.
 
