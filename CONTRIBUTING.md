@@ -15,6 +15,7 @@ Issues and pull requests are welcome. The project is small on purpose.
 bash tests/handover.test.sh             # hand-over script, uses stubs
 node --test tests/platform.test.mjs      # installer, all platforms
 bash tests/install.test.sh              # installer in depth, macOS and Linux
+node --test tests/upstream.test.mjs      # quoted upstream excerpts and licences
 ```
 
 For Skill behaviour, run the Skill on a disposable repository and describe in the pull request what happened, on which host and model. Skill behaviour is not deterministic: one passing run is evidence, not proof.

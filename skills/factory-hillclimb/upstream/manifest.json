@@ -1,0 +1,527 @@
+{
+  "sources": {
+    "anthropic-evals": {
+      "repo": "https://github.com/anthropics/skills",
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "license": "Apache-2.0",
+      "license_file": "upstream/LICENSES/anthropic-evals.txt",
+      "copyright": "Copyright 2026 Anthropic, PBC"
+    },
+    "codex-autoresearch": {
+      "repo": "https://github.com/leo-lilinxiao/codex-autoresearch",
+      "commit": "0089369d803a2f3fa2a804aaf854c194cbc00241",
+      "license": "MIT",
+      "license_file": "upstream/LICENSES/codex-autoresearch.txt",
+      "copyright": "Copyright (c) 2026 LLLLLe"
+    },
+    "design-hillclimb": {
+      "repo": "https://github.com/amElnagdy/design-hillclimb",
+      "commit": "b339976333ea47fb85fc8483bb823443a765912c",
+      "license": "MIT",
+      "license_file": "upstream/LICENSES/design-hillclimb.txt",
+      "copyright": "Copyright (c) 2026 Ahmed Mohammed (amElnagdy)"
+    },
+    "driveline": {
+      "repo": "https://github.com/drivelineresearch/autoresearch-claude-code",
+      "commit": "e05758fa8c07a26c63f370661c9edae39b964da1",
+      "license": "MIT",
+      "license_file": "upstream/LICENSES/driveline.txt",
+      "copyright": "Copyright (c) 2026 Kyle"
+    },
+    "hills": {
+      "repo": "https://github.com/autolab-ai/hills",
+      "commit": "26fe93f494278816cd82b242387c654ed801955f",
+      "license": "MIT",
+      "license_file": "upstream/LICENSES/hills.txt",
+      "copyright": "Copyright (c) 2026 Autolab"
+    },
+    "rebase": {
+      "repo": "https://github.com/rebase-energy/hillclimb",
+      "commit": "3fdc1f5bbbefb988499668988c4a95e4a797f7a6",
+      "license": "MIT",
+      "license_file": "upstream/LICENSES/rebase.txt",
+      "copyright": "Copyright (c) 2026 Rebasian Technologies AB"
+    },
+    "udit": {
+      "repo": "https://github.com/uditgoenka/autoresearch",
+      "commit": "3b18f5e030bb55a46ba4bab3b397e2bf49465cb0",
+      "license": "MIT",
+      "license_file": "upstream/LICENSES/udit.txt",
+      "copyright": "Copyright (c) 2026 Udit Goenka"
+    },
+    "wjgo": {
+      "repo": "https://github.com/wjgoarxiv/autoresearch-skill",
+      "commit": "c4c5948994dd9000eb19d69afcb8d62c05bf0112",
+      "license": "MIT",
+      "license_file": "upstream/LICENSES/wjgo.txt",
+      "copyright": "Copyright (c) 2026 wjgoarxiv"
+    }
+  },
+  "excerpts": [
+    {
+      "id": "hills:SKILL.md:142-186",
+      "file": "references/objective-and-evaluation.md",
+      "source": "hills",
+      "repo": "https://github.com/autolab-ai/hills",
+      "commit": "26fe93f494278816cd82b242387c654ed801955f",
+      "path": "skills/hills/SKILL.md",
+      "lines": [
+        142,
+        186
+      ],
+      "original_sha256": "b49d3a4e2151bc9d11862580e563af20903fb38b3bd27da14211b826aa1f019a",
+      "excerpt_sha256": "ce6717853b0ea00887ec27e6265415d0da13d44e457948844dcb8c6a6d69f45f",
+      "license": "MIT"
+    },
+    {
+      "id": "hills:SKILL.md:216-250",
+      "file": "references/objective-and-evaluation.md",
+      "source": "hills",
+      "repo": "https://github.com/autolab-ai/hills",
+      "commit": "26fe93f494278816cd82b242387c654ed801955f",
+      "path": "skills/hills/SKILL.md",
+      "lines": [
+        216,
+        250
+      ],
+      "original_sha256": "b49d3a4e2151bc9d11862580e563af20903fb38b3bd27da14211b826aa1f019a",
+      "excerpt_sha256": "68348c295fbfde1145ce37f9acdcaa3303a6aded0bda52ec9d21ee61e64a0a00",
+      "license": "MIT"
+    },
+    {
+      "id": "anthropic-evals:eval-hillclimb.md:31-52",
+      "file": "references/objective-and-evaluation.md",
+      "source": "anthropic-evals",
+      "repo": "https://github.com/anthropics/skills",
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "path": "skills/claude-api/shared/evals/eval-hillclimb.md",
+      "lines": [
+        31,
+        52
+      ],
+      "original_sha256": "b1d5b89d741d3b2cf9172ded0e6371815fab852e793f3328b1be2ccbcbb8c02a",
+      "excerpt_sha256": "77d552c36944c8a198792b8310348de643d1da1f622785a9b9965d0803e17209",
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "anthropic-evals:eval-audit.md:141-192",
+      "file": "references/objective-and-evaluation.md",
+      "source": "anthropic-evals",
+      "repo": "https://github.com/anthropics/skills",
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "path": "skills/claude-api/shared/evals/eval-audit.md",
+      "lines": [
+        141,
+        192
+      ],
+      "original_sha256": "d2c66766ceeb0dab07a715b401f1ff7697f00dae2bee3927303f2d88dd1a44d4",
+      "excerpt_sha256": "d46610572690b1ee48699ce26cfdb8970a2480ae0f3078de6b7b2f17535805f2",
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "wjgo:evaluator-contract.md:14-34",
+      "file": "references/objective-and-evaluation.md",
+      "source": "wjgo",
+      "repo": "https://github.com/wjgoarxiv/autoresearch-skill",
+      "commit": "c4c5948994dd9000eb19d69afcb8d62c05bf0112",
+      "path": "skills/autoresearch/evaluator-contract.md",
+      "lines": [
+        14,
+        34
+      ],
+      "original_sha256": "c4ca780fae3ad27a1f103bb4381661c42457a8b7ee383fda31269fea38a76f7a",
+      "excerpt_sha256": "30f763554e69be88dd0e4e9e56601f7ba3b523437a0225df90dd8974e0da655b",
+      "license": "MIT"
+    },
+    {
+      "id": "wjgo:evaluator-contract.md:45-53",
+      "file": "references/objective-and-evaluation.md",
+      "source": "wjgo",
+      "repo": "https://github.com/wjgoarxiv/autoresearch-skill",
+      "commit": "c4c5948994dd9000eb19d69afcb8d62c05bf0112",
+      "path": "skills/autoresearch/evaluator-contract.md",
+      "lines": [
+        45,
+        53
+      ],
+      "original_sha256": "c4ca780fae3ad27a1f103bb4381661c42457a8b7ee383fda31269fea38a76f7a",
+      "excerpt_sha256": "9a04784f4c1545b2cd81d26d77d63503641f8e990453360e6be04079af085ea7",
+      "license": "MIT"
+    },
+    {
+      "id": "driveline:SKILL.md:59-67",
+      "file": "references/measurement-and-decision.md",
+      "source": "driveline",
+      "repo": "https://github.com/drivelineresearch/autoresearch-claude-code",
+      "commit": "e05758fa8c07a26c63f370661c9edae39b964da1",
+      "path": "skills/autoresearch/SKILL.md",
+      "lines": [
+        59,
+        67
+      ],
+      "original_sha256": "70951fb6f058388b32a4a42431eb5a2198bc7aaae2e9fe6e448fb3f587487009",
+      "excerpt_sha256": "8ce64ad2d09288b51085f9fb94e4e096ea0883c492512af2dffad13893a8ade8",
+      "license": "MIT"
+    },
+    {
+      "id": "anthropic-evals:eval-hillclimb.md:221-221",
+      "file": "references/measurement-and-decision.md",
+      "source": "anthropic-evals",
+      "repo": "https://github.com/anthropics/skills",
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "path": "skills/claude-api/shared/evals/eval-hillclimb.md",
+      "lines": [
+        221,
+        221
+      ],
+      "original_sha256": "b1d5b89d741d3b2cf9172ded0e6371815fab852e793f3328b1be2ccbcbb8c02a",
+      "excerpt_sha256": "00f8c36d37cf6cdc0487ce5fe4f595ee812873808cb790a3256317d1f2f24c53",
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "driveline:SKILL.md:97-142",
+      "file": "references/measurement-and-decision.md",
+      "source": "driveline",
+      "repo": "https://github.com/drivelineresearch/autoresearch-claude-code",
+      "commit": "e05758fa8c07a26c63f370661c9edae39b964da1",
+      "path": "skills/autoresearch/SKILL.md",
+      "lines": [
+        97,
+        142
+      ],
+      "original_sha256": "70951fb6f058388b32a4a42431eb5a2198bc7aaae2e9fe6e448fb3f587487009",
+      "excerpt_sha256": "aa47f01377134a520bee55d608c832f961211bf0434fcdc43e37c30893c00c40",
+      "license": "MIT"
+    },
+    {
+      "id": "hills:climbing.md:123-148",
+      "file": "references/measurement-and-decision.md",
+      "source": "hills",
+      "repo": "https://github.com/autolab-ai/hills",
+      "commit": "26fe93f494278816cd82b242387c654ed801955f",
+      "path": "skills/hills/references/climbing.md",
+      "lines": [
+        123,
+        148
+      ],
+      "original_sha256": "c4bb254007549b2a3738048db43001b40ae2bb399bdb29731a9b1b5e668b2127",
+      "excerpt_sha256": "7f886daf0468d9bb382c2c0fb2e7ed61063ee6a560baa862c57e8ee137f8a371",
+      "license": "MIT"
+    },
+    {
+      "id": "hills:climbing.md:184-199",
+      "file": "references/measurement-and-decision.md",
+      "source": "hills",
+      "repo": "https://github.com/autolab-ai/hills",
+      "commit": "26fe93f494278816cd82b242387c654ed801955f",
+      "path": "skills/hills/references/climbing.md",
+      "lines": [
+        184,
+        199
+      ],
+      "original_sha256": "c4bb254007549b2a3738048db43001b40ae2bb399bdb29731a9b1b5e668b2127",
+      "excerpt_sha256": "239aa2a0b5023ee146e09c3c390b22fb1d78b1effbfd7835e2f1ae22494ed666",
+      "license": "MIT"
+    },
+    {
+      "id": "hills:SKILL.md:372-400",
+      "file": "references/measurement-and-decision.md",
+      "source": "hills",
+      "repo": "https://github.com/autolab-ai/hills",
+      "commit": "26fe93f494278816cd82b242387c654ed801955f",
+      "path": "skills/hills/SKILL.md",
+      "lines": [
+        372,
+        400
+      ],
+      "original_sha256": "b49d3a4e2151bc9d11862580e563af20903fb38b3bd27da14211b826aa1f019a",
+      "excerpt_sha256": "d83a03319c4550f6c35c49c5bd8a35d326d4357ad0404584461fa2a47bc74356",
+      "license": "MIT"
+    },
+    {
+      "id": "hills:SKILL.md:422-458",
+      "file": "references/measurement-and-decision.md",
+      "source": "hills",
+      "repo": "https://github.com/autolab-ai/hills",
+      "commit": "26fe93f494278816cd82b242387c654ed801955f",
+      "path": "skills/hills/SKILL.md",
+      "lines": [
+        422,
+        458
+      ],
+      "original_sha256": "b49d3a4e2151bc9d11862580e563af20903fb38b3bd27da14211b826aa1f019a",
+      "excerpt_sha256": "be6bcff424700bf76f39d7003a1f9e251822127584a7c3a536d998601d47db35",
+      "license": "MIT"
+    },
+    {
+      "id": "anthropic-evals:eval-hillclimb.md:229-229",
+      "file": "references/experiments.md",
+      "source": "anthropic-evals",
+      "repo": "https://github.com/anthropics/skills",
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "path": "skills/claude-api/shared/evals/eval-hillclimb.md",
+      "lines": [
+        229,
+        229
+      ],
+      "original_sha256": "b1d5b89d741d3b2cf9172ded0e6371815fab852e793f3328b1be2ccbcbb8c02a",
+      "excerpt_sha256": "b3400fcca59bbebc9d26dc961ca86bf180cd1fb167cc170724bc3eee2d0b4e05",
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "anthropic-evals:eval-hillclimb.md:243-243",
+      "file": "references/experiments.md",
+      "source": "anthropic-evals",
+      "repo": "https://github.com/anthropics/skills",
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "path": "skills/claude-api/shared/evals/eval-hillclimb.md",
+      "lines": [
+        243,
+        243
+      ],
+      "original_sha256": "b1d5b89d741d3b2cf9172ded0e6371815fab852e793f3328b1be2ccbcbb8c02a",
+      "excerpt_sha256": "ffc30eb4ec0097e29cce10f131420ce423e73c12417d8cfd41071d7e0b008672",
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "hills:SKILL.md:274-279",
+      "file": "references/experiments.md",
+      "source": "hills",
+      "repo": "https://github.com/autolab-ai/hills",
+      "commit": "26fe93f494278816cd82b242387c654ed801955f",
+      "path": "skills/hills/SKILL.md",
+      "lines": [
+        274,
+        279
+      ],
+      "original_sha256": "b49d3a4e2151bc9d11862580e563af20903fb38b3bd27da14211b826aa1f019a",
+      "excerpt_sha256": "581af18eca6ad361fb81855653fbbc3f0073bb69510a3751b25fcab2c7afcb0d",
+      "license": "MIT"
+    },
+    {
+      "id": "rebase:improve.md:30-30",
+      "file": "references/experiments.md",
+      "source": "rebase",
+      "repo": "https://github.com/rebase-energy/hillclimb",
+      "commit": "3fdc1f5bbbefb988499668988c4a95e4a797f7a6",
+      "path": "src/hillclimb/prompts/improve.md",
+      "lines": [
+        30,
+        30
+      ],
+      "original_sha256": "9d5bf43abcec1835f9c87d23f61e437558cb1850406884db931ee1dd90267a8b",
+      "excerpt_sha256": "a82430a0b7a3cc110a49bac07c1c4e89478fe83c2ad2cb365b4187a8becaabb4",
+      "license": "MIT"
+    },
+    {
+      "id": "rebase:ablation_cue.md:1-16",
+      "file": "references/experiments.md",
+      "source": "rebase",
+      "repo": "https://github.com/rebase-energy/hillclimb",
+      "commit": "3fdc1f5bbbefb988499668988c4a95e4a797f7a6",
+      "path": "src/hillclimb/prompts/ablation_cue.md",
+      "lines": [
+        1,
+        16
+      ],
+      "original_sha256": "bd69acf6caea81bf2206baf9af4ff39827c9049504f0c243eb196ac81464e187",
+      "excerpt_sha256": "bd69acf6caea81bf2206baf9af4ff39827c9049504f0c243eb196ac81464e187",
+      "license": "MIT"
+    },
+    {
+      "id": "rebase:debug.md:1-1",
+      "file": "references/experiments.md",
+      "source": "rebase",
+      "repo": "https://github.com/rebase-energy/hillclimb",
+      "commit": "3fdc1f5bbbefb988499668988c4a95e4a797f7a6",
+      "path": "src/hillclimb/prompts/debug.md",
+      "lines": [
+        1,
+        1
+      ],
+      "original_sha256": "c9d51bbf24b492ceef7a6f806576034067fd30e24120149f6da36d89d31d7910",
+      "excerpt_sha256": "84e347125a4f65c2c7dc5837217de4e49e114b7ec2615d57d515b924c3221243",
+      "license": "MIT"
+    },
+    {
+      "id": "rebase:debug.md:25-25",
+      "file": "references/experiments.md",
+      "source": "rebase",
+      "repo": "https://github.com/rebase-energy/hillclimb",
+      "commit": "3fdc1f5bbbefb988499668988c4a95e4a797f7a6",
+      "path": "src/hillclimb/prompts/debug.md",
+      "lines": [
+        25,
+        25
+      ],
+      "original_sha256": "c9d51bbf24b492ceef7a6f806576034067fd30e24120149f6da36d89d31d7910",
+      "excerpt_sha256": "0388e44a828536e32b0d4477dd5303c2cc9cad34b8be0c80dd0eae2ef40af111",
+      "license": "MIT"
+    },
+    {
+      "id": "driveline:SKILL.md:144-160",
+      "file": "references/experiments.md",
+      "source": "driveline",
+      "repo": "https://github.com/drivelineresearch/autoresearch-claude-code",
+      "commit": "e05758fa8c07a26c63f370661c9edae39b964da1",
+      "path": "skills/autoresearch/SKILL.md",
+      "lines": [
+        144,
+        160
+      ],
+      "original_sha256": "70951fb6f058388b32a4a42431eb5a2198bc7aaae2e9fe6e448fb3f587487009",
+      "excerpt_sha256": "59f3db1202764009a47c1ffcae88a6f6b29cb1cccc7200cd2cf13da400434ace",
+      "license": "MIT"
+    },
+    {
+      "id": "udit:behavior-preserving-optimization.md:1-61",
+      "file": "references/regression.md",
+      "source": "udit",
+      "repo": "https://github.com/uditgoenka/autoresearch",
+      "commit": "3b18f5e030bb55a46ba4bab3b397e2bf49465cb0",
+      "path": ".claude/skills/autoresearch/references/behavior-preserving-optimization.md",
+      "lines": [
+        1,
+        61
+      ],
+      "original_sha256": "94c99e38430aa6d206dcc143c1c8a9a885eae9cd270da38da5bd2a2140921208",
+      "excerpt_sha256": "94c99e38430aa6d206dcc143c1c8a9a885eae9cd270da38da5bd2a2140921208",
+      "license": "MIT"
+    },
+    {
+      "id": "udit:regression.md:31-37",
+      "file": "references/regression.md",
+      "source": "udit",
+      "repo": "https://github.com/uditgoenka/autoresearch",
+      "commit": "3b18f5e030bb55a46ba4bab3b397e2bf49465cb0",
+      "path": ".claude/commands/autoresearch/regression.md",
+      "lines": [
+        31,
+        37
+      ],
+      "original_sha256": "1054e5b6565c54c6cb45613bc13168aade29304567e21ee20cd6f9d812527295",
+      "excerpt_sha256": "f1ed6f5b70973e1e4e28347abf61c1c6c9da6f380b5ba2cba9bc37e1e0856a18",
+      "license": "MIT"
+    },
+    {
+      "id": "design-hillclimb:SKILL.md:39-56",
+      "file": "references/judged-quality.md",
+      "source": "design-hillclimb",
+      "repo": "https://github.com/amElnagdy/design-hillclimb",
+      "commit": "b339976333ea47fb85fc8483bb823443a765912c",
+      "path": "skills/design-hillclimb/SKILL.md",
+      "lines": [
+        39,
+        56
+      ],
+      "original_sha256": "f87d8d73494fb862b312d3c93e5d04d9515229f6253fed0db042e34da6407a52",
+      "excerpt_sha256": "fcda185f1c1ebc087273660d654980b2d7a5422f3f3a50cb46787432271bce48",
+      "license": "MIT"
+    },
+    {
+      "id": "anthropic-evals:eval-hillclimb.md:281-304",
+      "file": "references/plateau-and-stopping.md",
+      "source": "anthropic-evals",
+      "repo": "https://github.com/anthropics/skills",
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "path": "skills/claude-api/shared/evals/eval-hillclimb.md",
+      "lines": [
+        281,
+        304
+      ],
+      "original_sha256": "b1d5b89d741d3b2cf9172ded0e6371815fab852e793f3328b1be2ccbcbb8c02a",
+      "excerpt_sha256": "892f5472e84ab7c9fd19589d629491edfe40a4d77eb19880d50dd05aa063c723",
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "wjgo:stuck-detection.md:1-42",
+      "file": "references/plateau-and-stopping.md",
+      "source": "wjgo",
+      "repo": "https://github.com/wjgoarxiv/autoresearch-skill",
+      "commit": "c4c5948994dd9000eb19d69afcb8d62c05bf0112",
+      "path": "skills/autoresearch/stuck-detection.md",
+      "lines": [
+        1,
+        42
+      ],
+      "original_sha256": "75993251545bbd0b53faf95a7fb1a799e0bab187b61c4d35adc3d5852ab7be13",
+      "excerpt_sha256": "e0ca48d363715103202d90433033b57824718ebe751fc0b431f017c3fac0418e",
+      "license": "MIT"
+    },
+    {
+      "id": "wjgo:stuck-detection.md:55-79",
+      "file": "references/plateau-and-stopping.md",
+      "source": "wjgo",
+      "repo": "https://github.com/wjgoarxiv/autoresearch-skill",
+      "commit": "c4c5948994dd9000eb19d69afcb8d62c05bf0112",
+      "path": "skills/autoresearch/stuck-detection.md",
+      "lines": [
+        55,
+        79
+      ],
+      "original_sha256": "75993251545bbd0b53faf95a7fb1a799e0bab187b61c4d35adc3d5852ab7be13",
+      "excerpt_sha256": "dc247742c76cca0a584f628803cb5287219daaadc57dda97175badd1f06531bc",
+      "license": "MIT"
+    },
+    {
+      "id": "hills:climbing.md:173-182",
+      "file": "references/plateau-and-stopping.md",
+      "source": "hills",
+      "repo": "https://github.com/autolab-ai/hills",
+      "commit": "26fe93f494278816cd82b242387c654ed801955f",
+      "path": "skills/hills/references/climbing.md",
+      "lines": [
+        173,
+        182
+      ],
+      "original_sha256": "c4bb254007549b2a3738048db43001b40ae2bb399bdb29731a9b1b5e668b2127",
+      "excerpt_sha256": "33da346c36876e153949b2078df0149fc4b35516362c5a9139f3aef131169b35",
+      "license": "MIT"
+    },
+    {
+      "id": "anthropic-evals:eval-hillclimb.md:310-310",
+      "file": "references/plateau-and-stopping.md",
+      "source": "anthropic-evals",
+      "repo": "https://github.com/anthropics/skills",
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "path": "skills/claude-api/shared/evals/eval-hillclimb.md",
+      "lines": [
+        310,
+        310
+      ],
+      "original_sha256": "b1d5b89d741d3b2cf9172ded0e6371815fab852e793f3328b1be2ccbcbb8c02a",
+      "excerpt_sha256": "71ab71685c69d98980d5f91a56f8d5b4eac91a73f5cf15a3ae4fe9adfae4a44a",
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "codex-autoresearch:SKILL.md:42-44",
+      "file": "references/plateau-and-stopping.md",
+      "source": "codex-autoresearch",
+      "repo": "https://github.com/leo-lilinxiao/codex-autoresearch",
+      "commit": "0089369d803a2f3fa2a804aaf854c194cbc00241",
+      "path": "SKILL.md",
+      "lines": [
+        42,
+        44
+      ],
+      "original_sha256": "6baba18be576bed7fe5787bf5daeb638f04d19c20290d362c4af356c00068cdc",
+      "excerpt_sha256": "d5a7b380e07adc413f6e48f09b616f1ffeddb0cf94ae5d0442fb40c1c8cee153",
+      "license": "MIT"
+    },
+    {
+      "id": "anthropic-evals:eval-hillclimb.md:325-341",
+      "file": "references/plateau-and-stopping.md",
+      "source": "anthropic-evals",
+      "repo": "https://github.com/anthropics/skills",
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "path": "skills/claude-api/shared/evals/eval-hillclimb.md",
+      "lines": [
+        325,
+        341
+      ],
+      "original_sha256": "b1d5b89d741d3b2cf9172ded0e6371815fab852e793f3328b1be2ccbcbb8c02a",
+      "excerpt_sha256": "9f9496571689c4d67271740b0127bd49e880e2d4cfb1dbae1d6b62c52930250b",
+      "license": "Apache-2.0"
+    }
+  ]
+}

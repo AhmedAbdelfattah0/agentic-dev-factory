@@ -21,6 +21,8 @@ jobs:
           node-version: 18
       - name: Installer on every platform
         run: node --test tests/platform.test.mjs
+      - name: Quoted upstream excerpts
+        run: node --test tests/upstream.test.mjs
       - name: Dependencies start
         shell: bash
         run: |
