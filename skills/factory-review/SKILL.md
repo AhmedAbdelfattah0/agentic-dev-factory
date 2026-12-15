@@ -43,7 +43,7 @@ No limit on the number or length of findings.
 
 ### 1. Check legitimacy before changing anything
 
-Check the report itself and read the code behind each finding. Reject anything built on an invented requirement, limit or architecture, or on personal preference.
+Check the report itself and read the code behind each finding. Reject anything built on an invented requirement, limit or architecture, or on personal preference. Classify each finding yourself on its evidence: a reviewer's label ("non-blocking", "minor", "nit", a severity) is not a class. A proven gap inside the task, a test that would not catch a break in the intended behavior included, is valid in scope and fixed.
 
 | Class | Action |
 |---|---|
@@ -85,7 +85,7 @@ The item says what the problem is, the evidence, the cause if proven, severity a
 
 ## Done when
 
-Every requirement and criterion is Met with evidence, the required reviewers have reported, no proven defect affecting the delivery is open, and the evidence matches the current head. A criterion that can be checked here but has not been is missing work: complete it, or report the review as incomplete and open no pull request. Only one that can be proven solely outside this run (a hosted or post-merge step) may stay Not verified, stated as such in the pull request and report.
+Every requirement and criterion is Met with evidence, the required reviewers have reported, no proven defect affecting the delivery is open, and the evidence matches the current head. A criterion that can be checked here but has not been is missing work: complete it, or report the review as incomplete and open no pull request. Only one that can be proven solely outside this run (a hosted or post-merge step, or evidence only the owner or another outside party can give) may stay Not verified, stated as such in the pull request and report. Not verified allows the pull request; it never counts as Met, so it never allows closing the ticket.
 
 ## Result
 

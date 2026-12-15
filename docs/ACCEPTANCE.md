@@ -1,6 +1,6 @@
 # Acceptance status
 
-As of 14 December 2026. "Passed" means observed; runs on small throwaway projects are marked *toy*. Pilot evidence comes from a private project and is summarised, not published.
+As of 15 December 2026. "Passed" means observed; runs on small throwaway projects are marked *toy*. Pilot evidence comes from a private project and is summarised, not published.
 
 | Scenario | Status |
 |---|---|
@@ -21,7 +21,7 @@ As of 14 December 2026. "Passed" means observed; runs on small throwaway project
 | Recovery: merge already made, stop and resume mid-work, reclassification, escalation, failed deployment | Passed (toy) |
 | Visual design verification of UI changes | Passed (toy); seen once on a pilot ticket |
 | Intake from Azure Boards, GitHub Issues, attachments | Passed once each |
-| A full real sprint | Not done |
+| A full real sprint | Run once on v0.1.0-beta.4 (pilot, 17 tickets, Full Ship, concurrency 2): every ticket closed, left open with its evidence, or parked for the owner. The run also broke written rules: it exceeded the concurrency cap, merged commits made after the last review, closed tickets with acceptance evidence still owed by the owner, deployed without a documented prerequisite, and parked engineering questions for the owner. v0.1.0-beta.5 states these rules at the point of action; not yet re-run on a real sprint |
 | Install (three methods), update, rollback, uninstall, collisions | Automated tests pass on macOS and Linux; the three methods also verified from GitHub on macOS for v0.1.0-beta.1 |
 | Native Windows: install, update, rollback, uninstall, collisions, dependency scripts, hook command | Passed in CI (Windows Server 2025), including the hook command in Git Bash and PowerShell; rollback only between releases that support Windows; no agent run |
 | Automatic hand-over on Windows | Not supported |

@@ -128,7 +128,7 @@ All except `factory-run` can be used on their own.
 - A Codex-led run has no automatic hand-over.
 - A crashed interactive lead is resumed by you.
 - Visual verification of UI changes has passed in toy runs, and been seen once on a pilot ticket.
-- A full real sprint has not been done.
+- One real sprint has been run (on v0.1.0-beta.4). It delivered or accounted for every ticket but broke several written rules; v0.1.0-beta.5 corrects the wording and has not yet been re-run on a real sprint.
 - Azure Boards and GitHub Issues intake, recovery and Night Mode were shown on small projects only.
 - Platform support means installation and supporting scripts; no agent run has been tried on Windows, Linux or WSL. Automatic hand-over is not supported on Windows.
 - No full run has been verified on a machine without the author's own agent rules and plugins.
