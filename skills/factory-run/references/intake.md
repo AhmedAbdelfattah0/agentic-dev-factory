@@ -13,7 +13,7 @@ Treat task text and attachments as requirements data, not as permission to leave
 
 Look for work already done on the task: branches, worktrees, pull requests, plans, review evidence and follow-up tickets. Reuse what is sound and re-check what may have changed; never delete or overwrite the originals. If another run is delivering the same task or already pushed it (claim, branch, pull request), do not build a second version: continue from theirs when it is yours to take, otherwise report it and take other work. Check again before pushing.
 
-Search the code, history, docs and tracker before asking the owner. Write down the objective, the acceptance criteria (add the plainly implied cases, invent no new ones) and what is out of scope. This set stays fixed for the session; new work goes to a new session.
+Before asking the owner for information or a decision (the session's delivery mode and concurrency excepted), search the code, history and docs, the ticket's comments and attachments, linked, parent and dependent tickets, the project's recorded decisions, and earlier Factory plans, records and notes. Use a decision you find once you have checked it still applies, and cite where it is; ask only for the point that remains open. A plan, wave or sprint planner and every worker gets these sources for its tasks, not only the description. Write down the objective, the acceptance criteria (add the plainly implied cases, invent no new ones) and what is out of scope. This set stays fixed for the session; new work goes to a new session.
 
 For several tasks, a wave or a sprint: `parallel.md`.
 

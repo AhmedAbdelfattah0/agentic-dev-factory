@@ -16,7 +16,7 @@ Save it as `<main-checkout>/.factory/plans/<id>.md`.
 
 ## Debate
 
-A second model, preferably from the other provider and read-only, gets the task, the criteria and the draft. It criticizes the plan and proposes alternatives. Settle the points yourself on evidence. No approval is needed to debate. Plan and debate add no requirement, limit or scope.
+A second model, preferably from the other provider and read-only, gets the task with its comments, linked tickets and recorded decisions (`intake.md`), the criteria and the draft. It criticizes the plan and proposes alternatives. Settle the points yourself on evidence. No approval is needed to debate. Plan and debate add no requirement, limit or scope.
 
 ## Approval
 
