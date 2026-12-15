@@ -1,5 +1,11 @@
 # Usage
 
+## Release vs. development
+
+The latest published release is `v0.1.0-beta.4`. `main` contains unreleased beta.5 changes, including `factory-hillclimb`. The managed one-line and npx installations use release tags; an existing pinned install does not follow `main`. A clone linked directly to your Skills folders uses its current checkout instead.
+
+Keep an active run on its existing version. Merge changes to the repository separately from releasing, updating or reinstalling Skills.
+
 ## Install, update, uninstall
 
 The three install methods are in the [README](../README.md#install). `cli` below means `node ~/.agentic-dev-factory/app/scripts/cli.mjs` for a one-line or npx install, and `node scripts/cli.mjs` in your own clone.
@@ -11,7 +17,7 @@ The three install methods are in the [README](../README.md#install). `cli` below
 | `cli list` | skills and where they are installed |
 | `cli check` | one line when a newer release exists, at most one lookup a day |
 | `cli update` | move to the newest release and relink |
-| `cli update --version v0.1.0-beta.1` | go to, or back to, a given release |
+| `cli update --version v0.1.0-beta.4` | go to, or back to, a given release |
 | `cli uninstall [--agent ...]` | remove only the links the installer made |
 
 - **Notifications:** `factory-run` runs `cli check` when a run starts and mentions a newer release in its report. Nothing is ever updated automatically.
@@ -55,6 +61,29 @@ Do not use `danger-full-access`.
 
 A Codex-led run has no automatic hand-over.
 
+## Hillclimb (unreleased)
+
+Available on the beta.5 development branch (`main`), not in beta.4. You can request a measured improvement as part of a normal Factory task, or use `factory-hillclimb` on its own on a host that has that version installed.
+
+Examples of requests (replace the numbers with targets that make sense for the project):
+
+```text
+/factory-run Reduce local CI from 8 minutes to 5 minutes without removing checks. Hillclimb. Manual Merge.
+/factory-hillclimb Reduce CI elapsed time without reducing verification coverage.
+$factory-hillclimb Reduce CI elapsed time without reducing verification coverage.
+```
+
+The slash commands are for Claude Code; the dollar-prefixed skill is for Codex. These examples describe the intended workflow, not measured results.
+
+1. Agree on a numerical goal, the smallest worthwhile gain, editable scope, frozen evaluation, guards, budget and stop conditions. Standalone use asks once; in a Factory run, the plan approval covers this.
+2. Measure the baseline and its variability. When there are enough cases, separate development, validation and untouched confirmation evidence, keeping validation and confirmation material away from the proposer.
+3. Try a change on the run's own branch, measure against the incumbent and keep it only if the decision policy and guards pass; otherwise revert. Log failed attempts too.
+4. Confirm the total worthwhile gain on untouched evidence. Stop at the verified goal, a plateau, the budget or a broken evaluation. Report an inconclusive result honestly.
+
+The budget includes delegated work, reviews, failed attempts and judging. Report cached input separately where available; a budget that the host cannot enforce is soft, not a guaranteed cap. A run does not need to climb if the goal is already met or a deterministic fix is sufficient.
+
+The skill is composed from [eight pinned upstream sources](../skills/factory-hillclimb/upstream/MANIFEST.md). Their guidance does not override Factory rules or owner decisions. Live before/after value remains unverified; see [acceptance status](ACCEPTANCE.md).
+
 ## Configuration
 
 There is no configuration file. The Factory follows what it finds:
@@ -70,7 +99,7 @@ Production deployment happens only if your release policy allows it for an agent
 
 ## What a run writes
 
-In your project: branches, worktrees beside the checkout, pull requests, and `.factory/` (session records, claims, notes, reports), which it excludes from Git. `.factory/` can contain details of your work; do not publish it.
+In your project: branches, worktrees beside the checkout, pull requests, and `.factory/` (session records, claims, notes, reports and, on `main`, Hillclimb logs in `.factory/hillclimb/`), which it excludes from Git. `.factory/` can contain details of your work; do not publish it.
 
 ## Stopping
 
