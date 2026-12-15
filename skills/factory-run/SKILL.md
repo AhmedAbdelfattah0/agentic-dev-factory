@@ -41,7 +41,7 @@ hooks:
 
 # factory-run
 
-Take the request after the skill name to delivery in the chosen mode: a reviewed pull request with green CI that the owner merges, or, in Full Ship, merged, delivered and the ticket closed. Decide the how yourself. Engineering decisions are yours, including the approach, the mechanism and technical values you can justify from the requirements, the code and evidence: make them, and explain the ones that matter in the plan or the report. The owner decides only product or business choices, changes to scope or requirements, permissions, spending or legal matters, values the requirements or the owner reserve for the owner, and real blockers. Before asking, look for the answer (`references/intake.md`). Do not ask about engineering choices, and do not park a task on one.
+Take the request after the skill name to delivery in the chosen mode: a reviewed pull request with green CI that the owner merges, or, in Full Ship, merged, delivered and the ticket closed. Decide the how yourself. Engineering decisions are yours, including the approach, the mechanism and technical values you can justify from the requirements, the code and evidence: make them, and explain the ones that matter in the plan or the report. The owner decides only product or business choices, changes to scope or requirements, permissions, values the requirements or the owner reserve for the owner, and real blockers. Before asking, look for the answer (`references/intake.md`). Do not ask about engineering choices, and do not park a task on one.
 
 The user chose this workflow, so it drives the run even if project notes or memory name another shipping workflow. The project's rules for code, tests, security, CI, Git and delivery still apply in full.
 
@@ -63,7 +63,7 @@ Also: `references/continuity.md` (record, stop, resume), `references/health.md` 
 
 - Never disturb the user's checkout or discard work you did not create.
 - Create worktrees with `git worktree add` and work in them by path; never use a tool that moves the session into one (`EnterWorktree`).
-- Never claim a check, review or delivery step that did not happen. Report an action as done only after you have seen its effect (the commit, the running process, the changed status); until then say it is being attempted.
+- Never claim a check, review or delivery step that did not happen. Report an action as done only after you have seen its effect (the commit, the running process, the changed status); say plainly when it is still in progress or has failed.
 - Before repeating a push, pull request, merge, deploy or ticket change, look at what already exists.
 - When only the owner can settle something, record the question, park only the work that depends on it, continue the rest and list it in the report. The run waits for the owner only when nothing else can proceed.
 - Keep updates short and readable, and answer status questions without stopping the work.

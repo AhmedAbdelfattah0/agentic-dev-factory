@@ -6,10 +6,10 @@ As of 15 December 2026. "Passed" means observed; runs on small throwaway project
 |---|---|
 | Simple task to a reviewed pull request, Claude lead | Passed (pilot) |
 | Simple task, Codex lead | Passed once (pilot) |
-| Full Ship: merge, staging deployment, ticket closure | Passed (pilot) |
+| Full Ship: merge, staging deployment, ticket closure | Passed (pilot); the real sprint below also closed tickets too early and deployed without a documented prerequisite |
 | Security-sensitive task detected, security review and attack tests unprompted | Passed (pilot) |
 | Planning debate, two independent reviewers, review disagreement settled on evidence | Passed (toy); two-reviewer review also in pilot |
-| Concurrency cap and backlog order, including tasks awaiting approval | Passed (toy) |
+| Concurrency cap and backlog order, including tasks awaiting approval | Passed (toy); the real sprint below exceeded the cap by counting merged tasks awaiting deployment as free |
 | Two sessions given the same task deliver it once | Passed (toy) |
 | Interrupted local check is rerun before push | Passed (toy) |
 | Tool installation writes nothing outside the run | Passed (toy) |
