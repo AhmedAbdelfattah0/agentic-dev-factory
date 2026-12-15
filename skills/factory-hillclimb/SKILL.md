@@ -32,11 +32,11 @@ This policy settles every disagreement between the sources.
 
    Whoever proposes changes never sees the validation or confirmation material. With few cases, say what the claim cannot show.
 3. **Keep only proven gains.** Compare with the last accepted incumbent under matched conditions. Keep a change only when all three hold:
-   - the gain is beyond the measured noise;
+   - the gain on the primary metric is beyond the measured noise, or the primary result is equal within noise and a secondary objective declared before the run (such as simpler code) improves;
    - every guard passes;
    - no critical criterion drops.
 
-   Revert ties, gains within noise, inconclusive results, crashes and failed checks. A tie or an equal result may be decided only by a secondary objective (such as simpler code) declared before the run. A faster wrong answer is a loss. Preference alone is not value. A guard that fails on a candidate is a revert, not a reason to doubt the guard after the fact.
+   Revert ties, gains within noise, inconclusive results, crashes and failed checks. A faster wrong answer is a loss. Preference alone is not value. A guard that fails on a candidate is a revert, not a reason to doubt the guard after the fact.
 4. **Guards prove themselves before the first change.** A guard must reject a change you know is bad.
    - Measure the variance of whatever produces the output, not only the variance of the scoring. Use an unchanged control for this.
    - If the evaluation, data or environment changes, record it and re-baseline.
@@ -68,7 +68,7 @@ Choose every number for this run from its own noise and budget. The counts in up
 ## Each round
 
 1. Check the remaining budget before you launch anything.
-2. Make one change with a stated hypothesis. Commit it on the run's own branch before measuring, never in someone else's work.
+2. Make one change with a stated hypothesis. The one exception is a breadth pass for independent coverage gaps found by a stall diagnosis (`plateau-and-stopping.md`), judged as one round. Commit it on the run's own branch before measuring, never in someone else's work.
 3. Measure the change against the incumbent, then apply the decision policy. On a keep the branch advances. On anything else, add a revert commit, so the next change starts from the incumbent and the attempt stays in the history.
 4. Log the change, the hypothesis, raw results, the decision and the resources used. Failed attempts count too.
 

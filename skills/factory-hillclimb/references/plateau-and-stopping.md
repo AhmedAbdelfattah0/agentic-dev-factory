@@ -33,7 +33,7 @@ Two patterns this surfaces that the per-round analyzer can't:
 ---
 <!-- upstream anthropic-evals:eval-hillclimb.md:281-304 end -->
 
-**Factory note.** "Test score" here is the validation score: the confirmation cases are never used to detect a stall. "Two or three rounds" and "three rounds" are upstream examples. A breadth pass is allowed only for independent coverage gaps; record it as one round and judge it like any change. After a grader fix, the lead decides on the evidence whether earlier rounds stand and records it; the owner decides only if the objective or scope changes. `vN/change.md` is the run log.
+**Factory note.** "Test score" here is the validation score: the confirmation cases are never used to detect a stall. "Two or three rounds" and "three rounds" are upstream examples. A breadth pass is allowed only for independent coverage gaps; record it as one round and judge it like any change. After a grader fix, the lead decides on the evidence whether earlier rounds stand and records it; the owner decides only if the objective, guards or scope change. `vN/change.md` is the run log.
 
 ## Pivoting on a plateau
 

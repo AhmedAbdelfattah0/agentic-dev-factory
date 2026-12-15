@@ -30,18 +30,17 @@ test('every excerpt matches its recorded hash', () => {
 
 test('every marked excerpt is in the manifest, once', () => {
   const listed = new Map(manifest.excerpts.map((e) => [e.id, e.file]));
-  const seen = new Set();
+  const seen = { begin: new Set(), end: new Set() };
   for (const file of fs.readdirSync(path.join(skill, 'references'))) {
     const text = read(path.join('references', file));
     for (const [, id, edge] of text.matchAll(/<!-- upstream (\S+) (begin|end) -->/g)) {
       assert.equal(listed.get(id), `references/${file}`, `${file}: ${id} is not in manifest.json for this file`);
-      if (edge === 'begin') {
-        assert.ok(!seen.has(id), `${id} is marked more than once`);
-        seen.add(id);
-      }
+      assert.ok(!seen[edge].has(id), `${id}: ${edge} marker appears more than once`);
+      seen[edge].add(id);
     }
   }
-  assert.equal(seen.size, listed.size, 'an excerpt in manifest.json has no markers');
+  assert.equal(seen.begin.size, listed.size, 'an excerpt in manifest.json has no begin marker');
+  assert.equal(seen.end.size, listed.size, 'an excerpt in manifest.json has no end marker');
 });
 
 test('every source has its licence and copyright notice', () => {
