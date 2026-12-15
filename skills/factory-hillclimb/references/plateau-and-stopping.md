@@ -33,6 +33,8 @@ Two patterns this surfaces that the per-round analyzer can't:
 ---
 <!-- upstream anthropic-evals:eval-hillclimb.md:281-304 end -->
 
+**Factory note.** "Test score" here is the validation score: the confirmation cases are never used to detect a stall. "Two or three rounds" and "three rounds" are upstream examples. A breadth pass is allowed only for independent coverage gaps; record it as one round and judge it like any change. After a grader fix, the lead decides on the evidence whether earlier rounds stand and records it; the owner decides only if the objective or scope changes. `vN/change.md` is the run log.
+
 ## Pivoting on a plateau
 
 Source: [wjgo `skills/autoresearch/stuck-detection.md` lines 1–42](https://github.com/wjgoarxiv/autoresearch-skill/blob/c4c5948994dd9000eb19d69afcb8d62c05bf0112/skills/autoresearch/stuck-detection.md#L1-L42), MIT (Copyright (c) 2026 wjgoarxiv).
@@ -177,4 +179,4 @@ Source: [anthropic-evals `skills/claude-api/shared/evals/eval-hillclimb.md` line
 - **Treating the budget as a wall (or ignoring it)** - when cost is a guardrail. Recompute cumulative spend from the `results.jsonl` files - plus the billed usage on any `errors.jsonl` failed attempts - and check it against the Step 2 ceiling every round. If you're going to exceed it, ask first. Equally, don't stop cold at the limit while test is clearly still climbing without *offering* to continue.
 <!-- upstream anthropic-evals:eval-hillclimb.md:325-341 end -->
 
-**Factory note.** `--final` is the one use of the confirmation cases. The budget is the run's pre-registered allowance: stop at it and report, offering to continue only to the owner. `_state.json` and `vN/` become the run log and commits.
+**Factory note.** `--final` is the one use of the confirmation cases. "Test" in these failure modes means validation while climbing and confirmation only for the final claim. The budget is the run's pre-registered allowance: stop at it and report, offering to continue only to the owner. `_state.json` and `vN/` become the run log and commits.

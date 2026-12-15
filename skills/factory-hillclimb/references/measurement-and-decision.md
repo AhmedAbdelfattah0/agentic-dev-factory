@@ -28,7 +28,7 @@ Source: [anthropic-evals `skills/claude-api/shared/evals/eval-hillclimb.md` line
 **Baseline.** Run the unmodified app across **the full set** at the chosen rep count, and record it in `baseline/` and in `_state.json`. Record an environment fingerprint with it - repo commit, lockfile hash, local patches or stubs, disabled tools, model id - and re-verify the fingerprint before each round's run: a changed fingerprint means re-baseline, because the comparison is broken either way. If time or an environment change later separates the baseline from a round, score a no-change control alongside the candidate and gate against the control, not the stale baseline number - identical-code drift of a few points between measurement days is common; where a stochastic build sits between the lever and the score, the control must re-run the build, not just the scorer. The control re-run also estimates the same-environment flip rate for free; don't set a keep gate inside that noise floor (Step 2's threshold sizing). (If cost matters and the pinned reps/split push the total above the Step 2 ceiling, mention it before this run.) You can run the report builder (full or lite - Step 4 has the invocation) on the flow directory now if you want a look: with only a single variant on disk (just `baseline/`, or no `_state.json` yet) the full viewer shows only the Evals and Transcripts tabs - the Summary tab auto-hides until there's a second variant to compare.
 <!-- upstream anthropic-evals:eval-hillclimb.md:221-221 end -->
 
-**Factory note.** `baseline/`, `_state.json` and the report builder are upstream runtime; record the fingerprint and baseline in the run log.
+**Factory note.** `baseline/`, `_state.json` and the report builder are upstream runtime; record the fingerprint and baseline in the run log. "The full set" means the development and validation cases; the confirmation cases are scored once, for the baseline and the final candidate together, at the end. "Step 2" is the upstream stopping and budget step: here, the noise, smallest worthwhile gain and budget recorded before the first change.
 
 ## Run one experiment; the decision rule
 
@@ -85,6 +85,21 @@ are not measured improvements under one benchmark.
 
 **Factory note.** `maxRuns`, "three attempts", `METRIC name=number`, the Codex supervisor and the dashboard belong to the upstream runtime. The rules that carry over: check the budget before launching, verify locked files before accepting, a crash or failed check consumes a run and is never a best result, and keep only beyond the noise floor with every check passing. Equal-metric simplification is kept only if it was declared as an objective before the run (this settles the difference with the hills simplicity rule below).
 
+## Decide against the spread
+
+Source: [hills `skills/hills/references/climbing.md` lines 101–106](https://github.com/autolab-ai/hills/blob/26fe93f494278816cd82b242387c654ed801955f/skills/hills/references/climbing.md#L101-L106), MIT (Copyright (c) 2026 Autolab).
+
+<!-- upstream hills:climbing.md:101-106 begin -->
+6. **Decide**, against the spread you measured at the start:
+   - **Better than the baseline by more than the spread**: keep it. The branch
+     advances and the next idea builds on this one.
+   - **Inside the spread, or worse**: discard. The next commit reverts the
+     in-scope files as part of its own change.
+   - **Crashed**: see below.
+<!-- upstream hills:climbing.md:101-106 end -->
+
+**Factory note.** Compare with the last accepted incumbent, which starts as the baseline. In a Factory run the discard is a revert commit (see the Git note in `experiments.md`).
+
 ## Crashes and simplicity
 
 Source: [hills `skills/hills/references/climbing.md` lines 123–148](https://github.com/autolab-ai/hills/blob/26fe93f494278816cd82b242387c654ed801955f/skills/hills/references/climbing.md#L123-L148), MIT (Copyright (c) 2026 Autolab).
@@ -117,6 +132,8 @@ A simplification that holds the number is a real result and belongs in
 `journal.html` as one.
 
 <!-- upstream hills:climbing.md:123-148 end -->
+
+**Factory note.** There is no watchdog: give every run a timeout chosen from its expected duration ("twice" is the upstream example). "No change in the metric but simpler: keep" applies only when simplicity was declared as an objective before the run, as the driveline note above says; otherwise an equal result is a tie and is reverted.
 
 ## Selection: best of attempts is an order statistic
 
@@ -177,7 +194,7 @@ If you are the climbing subagent, you cannot do this: you have not seen the hill
 and are not supposed to. Stop, say what looks wrong, and hand it back.
 <!-- upstream hills:SKILL.md:372-400 end -->
 
-**Factory note.** Map tree hash to the commit and file hashes of the evaluation; `journal.html` to the run log. If you are a worker climbing with no view of the evaluation, stop and hand back; the lead changes it.
+**Factory note.** Map tree hash to the commit and file hashes of the evaluation; `journal.html` to the run log. The lead may fix a broken evaluation and re-baseline without asking; if the fix changes the agreed objective, guards or scope, that is the owner's decision. A worker climbing with no view of the evaluation stops and hands back.
 
 ## Iron rules
 
@@ -223,4 +240,4 @@ uncommitted changes to a hill, will not credit a file that claims a score, and
 will not hide a broken attempts chain.
 <!-- upstream hills:SKILL.md:422-458 end -->
 
-**Factory note.** For "evaluator report", "signed", `hills verify`, `--final` and `~/.autolab` read: the number produced by the frozen evaluation from raw output at a recorded commit; never editing recorded results; one use of the confirmation cases; nothing written outside the run's worktree.
+**Factory note.** "Not negotiable by anything else" holds within the method; owner decisions and Factory rules still come first (`../SKILL.md`). For "evaluator report", "signed", `hills verify`, `--final` and `~/.autolab` read: the number produced by the frozen evaluation from raw output at a recorded commit; never editing recorded results; one use of the confirmation cases; nothing written outside the run's worktree.

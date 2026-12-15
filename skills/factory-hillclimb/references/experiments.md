@@ -82,7 +82,7 @@ Source: [rebase `src/hillclimb/prompts/debug.md` lines 25–25](https://github.c
 Diagnose the root cause in one or two sentences in `notes.md`, then write the repaired `solution.py`.
 <!-- upstream rebase:debug.md:25-25 end -->
 
-**Factory note.** Read `solution.py` as the editable scope and `notes.md` as the run log entry. "3-6 components" is an example. These are briefs to paste into a worker's prompt; the upstream orchestrator is not used.
+**Factory note.** Read `solution.py` as the editable scope, `notes.md` as the run log entry and `{{metric_name}}` as the agreed metric. Where the briefs say "validation", give the worker development results only: the validation and confirmation cases stay with the lead (decision policy, point 2). "3-6 components" is an example. These are briefs to paste into a worker's prompt; the upstream orchestrator is not used.
 
 ## Git operations
 
@@ -108,4 +108,4 @@ best metric, and leave the best code in place when pausing. Do not silently deta
 HEAD or change branches under the Codex supervisor.
 <!-- upstream driveline:SKILL.md:144-160 end -->
 
-**Factory note.** Work on the run's own branch in its own worktree. The `Result: {...}` trailer and the Codex supervisor are upstream runtime; record the result in the run log instead. Never discard work you did not create.
+**Factory note.** Factory order: commit the experiment before measuring it, so every result belongs to a commit; on a keep the branch advances; on a discard, crash or failed check add a revert commit (`git revert`), so the next experiment starts from the incumbent and the history keeps the attempt. The upstream variant (restore files, commit only on keep) is equivalent only when nothing was committed. Work on the run's own branch in its own worktree. The `Result: {...}` trailer and the Codex supervisor are upstream runtime; record the result in the run log. Never discard work you did not create.

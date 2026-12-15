@@ -15,7 +15,10 @@ const sha = (text) => createHash('sha256').update(text, 'utf8').digest('hex');
 
 test('every excerpt matches its recorded hash', () => {
   assert.ok(manifest.excerpts.length > 0);
+  const ids = manifest.excerpts.map((e) => e.id);
+  assert.equal(new Set(ids).size, ids.length, 'an excerpt id is listed twice in manifest.json');
   for (const e of manifest.excerpts) {
+    assert.match(e.original_sha256, /^[0-9a-f]{64}$/, `${e.id}: original_sha256 missing`);
     const text = read(e.file);
     const begin = `<!-- upstream ${e.id} begin -->\n`;
     const start = text.indexOf(begin);
@@ -25,18 +28,26 @@ test('every excerpt matches its recorded hash', () => {
   }
 });
 
-test('every marked excerpt is in the manifest', () => {
-  const ids = new Set(manifest.excerpts.map((e) => e.id));
+test('every marked excerpt is in the manifest, once', () => {
+  const listed = new Map(manifest.excerpts.map((e) => [e.id, e.file]));
+  const seen = new Set();
   for (const file of fs.readdirSync(path.join(skill, 'references'))) {
-    for (const [, id] of read(path.join('references', file)).matchAll(/<!-- upstream (\S+) begin -->/g)) {
-      assert.ok(ids.has(id), `${file}: ${id} is not in manifest.json`);
+    const text = read(path.join('references', file));
+    for (const [, id, edge] of text.matchAll(/<!-- upstream (\S+) (begin|end) -->/g)) {
+      assert.equal(listed.get(id), `references/${file}`, `${file}: ${id} is not in manifest.json for this file`);
+      if (edge === 'begin') {
+        assert.ok(!seen.has(id), `${id} is marked more than once`);
+        seen.add(id);
+      }
     }
   }
+  assert.equal(seen.size, listed.size, 'an excerpt in manifest.json has no markers');
 });
 
 test('every source has its licence and copyright notice', () => {
   for (const [name, s] of Object.entries(manifest.sources)) {
     const licence = read(s.license_file);
+    assert.equal(sha(licence), s.license_sha256, `${name}: licence text differs from upstream`);
     assert.match(licence, s.license === 'MIT' ? /Permission is hereby granted/ : /Apache License/, name);
     assert.ok(licence.includes(s.copyright.replace(/\.$/, '')), `${name}: copyright notice missing`);
     assert.match(s.commit, /^[0-9a-f]{40}$/, `${name}: commit not pinned`);

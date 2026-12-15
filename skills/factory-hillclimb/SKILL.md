@@ -36,12 +36,12 @@ This policy settles every disagreement between the sources.
    - every guard passes;
    - no critical criterion drops.
 
-   Revert ties, gains within noise, inconclusive results, crashes and failed checks. A faster wrong answer is a loss. Preference alone is not value. A guard that fails on a candidate is a revert, not a reason to doubt the guard after the fact.
+   Revert ties, gains within noise, inconclusive results, crashes and failed checks. A tie or an equal result may be decided only by a secondary objective (such as simpler code) declared before the run. A faster wrong answer is a loss. Preference alone is not value. A guard that fails on a candidate is a revert, not a reason to doubt the guard after the fact.
 4. **Guards prove themselves before the first change.** A guard must reject a change you know is bad.
    - Measure the variance of whatever produces the output, not only the variance of the scoring. Use an unchanged control for this.
    - If the evaluation, data or environment changes, record it and re-baseline.
    - Never compare across that change.
-5. **Confirmation is final.** If the confirmation cases do not show the gain, withdraw the claim and restore the last confirmed state. A justified "no improvement" is a valid result. Never manufacture one.
+5. **Confirmation is final, and value decides adoption.** Each kept change only has to clear the noise. Adopting the result needs the confirmed total gain to reach the smallest worthwhile gain from point 1. If the confirmation cases do not show that, withdraw the claim and restore the last confirmed state. A justified "no improvement" is a valid result. Never manufacture one.
 
 ## Before the first change
 
@@ -68,8 +68,8 @@ Choose every number for this run from its own noise and budget. The counts in up
 ## Each round
 
 1. Check the remaining budget before you launch anything.
-2. Make one change with a stated hypothesis. Commit it on the run's own branch, never in someone else's work.
-3. Measure the change against the incumbent, then apply the decision policy.
+2. Make one change with a stated hypothesis. Commit it on the run's own branch before measuring, never in someone else's work.
+3. Measure the change against the incumbent, then apply the decision policy. On a keep the branch advances. On anything else, add a revert commit, so the next change starts from the incumbent and the attempt stays in the history.
 4. Log the change, the hypothesis, raw results, the decision and the resources used. Failed attempts count too.
 
 A fresh worker with only development evidence proposes changes when that helps keep judgement independent (`experiments.md`). Judges are never the author. Use another provider when one is available. Otherwise use fresh contexts and record them as same-provider. A deterministic check, or the owner, is the fallback.

@@ -5,6 +5,7 @@
       "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
       "license": "Apache-2.0",
       "license_file": "upstream/LICENSES/anthropic-evals.txt",
+      "license_sha256": "bc6b3af2f331cbc7fb0da1344efb2cbe5877a31498b4d70dbc7000f3405a1362",
       "copyright": "Copyright 2026 Anthropic, PBC"
     },
     "codex-autoresearch": {
@@ -12,6 +13,7 @@
       "commit": "0089369d803a2f3fa2a804aaf854c194cbc00241",
       "license": "MIT",
       "license_file": "upstream/LICENSES/codex-autoresearch.txt",
+      "license_sha256": "b838ee8ff60300a99748d4375c77b131af4bdf96838c252315b114b9d7c1f211",
       "copyright": "Copyright (c) 2026 LLLLLe"
     },
     "design-hillclimb": {
@@ -19,6 +21,7 @@
       "commit": "b339976333ea47fb85fc8483bb823443a765912c",
       "license": "MIT",
       "license_file": "upstream/LICENSES/design-hillclimb.txt",
+      "license_sha256": "dffe5f1e6f7e1c2ecc0eb684e452c941fe6b71f142196af0d7f1d57604048e64",
       "copyright": "Copyright (c) 2026 Ahmed Mohammed (amElnagdy)"
     },
     "driveline": {
@@ -26,6 +29,7 @@
       "commit": "e05758fa8c07a26c63f370661c9edae39b964da1",
       "license": "MIT",
       "license_file": "upstream/LICENSES/driveline.txt",
+      "license_sha256": "608ef769ecd4d61895be02c77c1d837772b7b3e81b9744a75ef11709e9cdaeef",
       "copyright": "Copyright (c) 2026 Kyle"
     },
     "hills": {
@@ -33,6 +37,7 @@
       "commit": "26fe93f494278816cd82b242387c654ed801955f",
       "license": "MIT",
       "license_file": "upstream/LICENSES/hills.txt",
+      "license_sha256": "4a129245379948853131999f63d42e0fe2a80d7e62d35274e0d0b9bcb1428b0f",
       "copyright": "Copyright (c) 2026 Autolab"
     },
     "rebase": {
@@ -40,6 +45,7 @@
       "commit": "3fdc1f5bbbefb988499668988c4a95e4a797f7a6",
       "license": "MIT",
       "license_file": "upstream/LICENSES/rebase.txt",
+      "license_sha256": "82dd1ac1993360efa14019173e61ba84fa11b0a4484165bd612057d33bc93d6d",
       "copyright": "Copyright (c) 2026 Rebasian Technologies AB"
     },
     "udit": {
@@ -47,6 +53,7 @@
       "commit": "3b18f5e030bb55a46ba4bab3b397e2bf49465cb0",
       "license": "MIT",
       "license_file": "upstream/LICENSES/udit.txt",
+      "license_sha256": "36fe186f404fa529a4c290a5c671e0dd07162be0c3270c02e1cdc831e97bf127",
       "copyright": "Copyright (c) 2026 Udit Goenka"
     },
     "wjgo": {
@@ -54,6 +61,7 @@
       "commit": "c4c5948994dd9000eb19d69afcb8d62c05bf0112",
       "license": "MIT",
       "license_file": "upstream/LICENSES/wjgo.txt",
+      "license_sha256": "8b63387196e2fa43a40bfc4c7b8a367ed72ea9b421954a9f4e5050e43b91026e",
       "copyright": "Copyright (c) 2026 wjgoarxiv"
     }
   },
@@ -74,18 +82,18 @@
       "license": "MIT"
     },
     {
-      "id": "hills:SKILL.md:216-250",
+      "id": "hills:SKILL.md:218-250",
       "file": "references/objective-and-evaluation.md",
       "source": "hills",
       "repo": "https://github.com/autolab-ai/hills",
       "commit": "26fe93f494278816cd82b242387c654ed801955f",
       "path": "skills/hills/SKILL.md",
       "lines": [
-        216,
+        218,
         250
       ],
       "original_sha256": "b49d3a4e2151bc9d11862580e563af20903fb38b3bd27da14211b826aa1f019a",
-      "excerpt_sha256": "68348c295fbfde1145ce37f9acdcaa3303a6aded0bda52ec9d21ee61e64a0a00",
+      "excerpt_sha256": "da58e570cca265d520be8b97c7fc3d4241bfa2c6c07dd7a1a5866c55480ad4b6",
       "license": "MIT"
     },
     {
@@ -191,6 +199,21 @@
       ],
       "original_sha256": "70951fb6f058388b32a4a42431eb5a2198bc7aaae2e9fe6e448fb3f587487009",
       "excerpt_sha256": "aa47f01377134a520bee55d608c832f961211bf0434fcdc43e37c30893c00c40",
+      "license": "MIT"
+    },
+    {
+      "id": "hills:climbing.md:101-106",
+      "file": "references/measurement-and-decision.md",
+      "source": "hills",
+      "repo": "https://github.com/autolab-ai/hills",
+      "commit": "26fe93f494278816cd82b242387c654ed801955f",
+      "path": "skills/hills/references/climbing.md",
+      "lines": [
+        101,
+        106
+      ],
+      "original_sha256": "c4bb254007549b2a3738048db43001b40ae2bb399bdb29731a9b1b5e668b2127",
+      "excerpt_sha256": "50a39a6e0d8eb3e7326a8d37f071edd7b7678afe81bba98f67c74ae670d470a5",
       "license": "MIT"
     },
     {
@@ -389,7 +412,7 @@
       "license": "MIT"
     },
     {
-      "id": "udit:regression.md:31-37",
+      "id": "udit:regression.md:31-43",
       "file": "references/regression.md",
       "source": "udit",
       "repo": "https://github.com/uditgoenka/autoresearch",
@@ -397,10 +420,10 @@
       "path": ".claude/commands/autoresearch/regression.md",
       "lines": [
         31,
-        37
+        43
       ],
       "original_sha256": "1054e5b6565c54c6cb45613bc13168aade29304567e21ee20cd6f9d812527295",
-      "excerpt_sha256": "f1ed6f5b70973e1e4e28347abf61c1c6c9da6f380b5ba2cba9bc37e1e0856a18",
+      "excerpt_sha256": "9d7e034c90ecd9bdb78329e5bd864c7d45f48e9640092bc49ca559a43c4b4b35",
       "license": "MIT"
     },
     {

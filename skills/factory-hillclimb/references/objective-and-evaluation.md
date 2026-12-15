@@ -54,15 +54,13 @@ benchmark other people will run deserves twenty.
 Wait for confirmation or edits. Iterate until they say go.
 <!-- upstream hills:SKILL.md:142-186 end -->
 
-**Factory note.** Read "hill" as the frozen evaluation (commands, data, scorer) and `private/` as held-out material kept out of the proposer's reach. Inside a Factory run these sections go into the one plan approval, not a separate conversation; used alone, ask once. "Until I interrupt" is valid only inside a run the owner authorised to continue unattended. Add one item before the goal: the smallest gain worth having and the behaviour that must not change (decision policy, point 1).
+**Factory note.** Read "hill" as the frozen evaluation (commands, data, scorer) and `private/` as held-out material kept out of the proposer's reach. "Secondary metrics that break ties" apply only when declared before the run (decision policy, point 3). Inside a Factory run these sections go into the one plan approval, not a separate conversation; used alone, ask once. "Until I interrupt" is valid only inside a run the owner authorised to continue unattended. Add one item before the goal: the smallest gain worth having and the behaviour that must not change (decision policy, point 1).
 
-## Try to win without doing the work; measure what the evaluation can resolve
+## Close leaks, try to win without doing the work, measure what the evaluation can resolve
 
-Source: [hills `skills/hills/SKILL.md` lines 216–250](https://github.com/autolab-ai/hills/blob/26fe93f494278816cd82b242387c654ed801955f/skills/hills/SKILL.md#L216-L250), MIT (Copyright (c) 2026 Autolab).
+Source: [hills `skills/hills/SKILL.md` lines 218–250](https://github.com/autolab-ai/hills/blob/26fe93f494278816cd82b242387c654ed801955f/skills/hills/SKILL.md#L218-L250), MIT (Copyright (c) 2026 Autolab).
 
-<!-- upstream hills:SKILL.md:216-250 begin -->
-   `tests/` stops the evaluator drifting. `from hills import run_evaluator` makes
-   a test three lines; turn expensive params down there.
+<!-- upstream hills:SKILL.md:218-250 begin -->
 6. **Close the plumbing leaks.** Each one is either the evaluator trusting a
    number the submission produced, or information travelling outward from
    `private/`. Both have right answers, so close them without asking: compute the
@@ -96,9 +94,9 @@ Source: [hills `skills/hills/SKILL.md` lines 216–250](https://github.com/autol
    "improve" means; the spread is the smallest gain this hill can tell from
    noise. A hill whose spread is wider than the gains anyone expects cannot do
    its job however honest it is, and this is the moment to say so.
-<!-- upstream hills:SKILL.md:216-250 end -->
+<!-- upstream hills:SKILL.md:218-250 end -->
 
-**Factory note.** `details` and the attempts table are the run log. "Twice, three times" is the upstream example; repeat until the spread is stable enough for the decision, within the run's budget.
+**Factory note.** `references/authoring.md` and the evaluator's `details` field belong to hills and are not shipped; record what failed in the run log without echoing held-out content. "Twice, three times" is the upstream example; repeat until the spread is stable enough for the decision, within the run's budget.
 
 ## Prove the evaluation can be climbed
 
@@ -190,7 +188,7 @@ An eval can be correct on every item above and still be useless for the decision
 
 <!-- upstream anthropic-evals:eval-audit.md:141-192 end -->
 
-**Factory note.** "Roughly one in ten", "~90%" and "a few dozen" are upstream heuristics, not Factory thresholds. For judges, prefer another provider when available; otherwise use fresh contexts that never saw the change, record them as same-provider, and never let the author score its own work.
+**Factory note.** "Roughly one in ten", "~90%" and "a few dozen" are upstream heuristics, not Factory thresholds. For judges, prefer another provider when available; never compare across a change of judge or rubric without a new baseline; otherwise use fresh contexts that never saw the change, record them as same-provider, and never let the author score its own work. "Train" and "test" in §5 map to development and validation cases; re-draw a split only before the first change and never by looking at case content or scores of single cases; the confirmation cases are drawn once and stay untouched.
 
 ## One output shape for an evaluator
 
@@ -236,4 +234,4 @@ Source: [wjgo `skills/autoresearch/evaluator-contract.md` lines 45–53](https:/
 | `score` lower than previous best with `score_improvement` policy | Revert and continue |
 <!-- upstream wjgo:evaluator-contract.md:45-53 end -->
 
-**Factory note.** Useful when you write a small evaluator script; it is not required. Choose the timeout from the task, not the upstream `timeout 5m`. "Revert and continue" applies the keep rule; whether to continue is decided by the stopping rules.
+**Factory note.** Useful when you write a small evaluator script; it is not required. Choose any timeout from the task; the upstream contract sets a fixed one elsewhere. A strictly higher score is not enough to keep a change: the gain must also clear the measured noise (decision policy, point 3). "Revert and continue" applies the keep rule; whether to continue is decided by the stopping rules.

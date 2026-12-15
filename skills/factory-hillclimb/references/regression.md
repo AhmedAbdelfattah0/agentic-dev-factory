@@ -74,9 +74,9 @@ Reject these arguments:
 
 ## What counts as a regression
 
-Source: [udit `.claude/commands/autoresearch/regression.md` lines 31–37](https://github.com/uditgoenka/autoresearch/blob/3b18f5e030bb55a46ba4bab3b397e2bf49465cb0/.claude/commands/autoresearch/regression.md#L31-L37), MIT (Copyright (c) 2026 Udit Goenka).
+Source: [udit `.claude/commands/autoresearch/regression.md` lines 31–43](https://github.com/uditgoenka/autoresearch/blob/3b18f5e030bb55a46ba4bab3b397e2bf49465cb0/.claude/commands/autoresearch/regression.md#L31-L43), MIT (Copyright (c) 2026 Udit Goenka).
 
-<!-- upstream udit:regression.md:31-37 begin -->
+<!-- upstream udit:regression.md:31-43 begin -->
 ## Classification Phase (first-class, before any differential)
 
 Establish the baseline green-set per dimension, then tag each unit. Match by **test-id first, then path**.
@@ -84,6 +84,12 @@ Establish the baseline green-set per dimension, then tag each unit. Match by **t
 | State | Meaning | Gated? |
 |---|---|---|
 | `regression-eligible` | green on baseline | YES — only green→red counts |
-<!-- upstream udit:regression.md:31-37 end -->
+| `pre-existing` | red→red (already failing) | no — excluded |
+| `new-coverage` | absent→red (brand-new test) | no — new coverage, ungated |
+| `flaky` | nondeterministic on baseline | no — routed to flakiness SCORE |
+| `baseline-unavailable` | dimension never green | no — advisory only |
+
+**Core invariant: red→red, absent→red, and flake→red are NOT regressions.** Run flakiness N× on **both** baseline and candidate; a candidate failure inside the baseline flake-envelope routes to flakiness SCORE, never to a regression. `5/5 green ≠ non-flaky` — detection probability is `1−(1−p)^n` (≈23% at p=5%, n=5); print it.
+<!-- upstream udit:regression.md:31-43 end -->
 
 **Factory note.** Run the project's own suites; the dimension registry and `--fix` gate upstream are not used. "5/5" is the upstream example for the detection formula.
