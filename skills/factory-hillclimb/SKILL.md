@@ -36,7 +36,7 @@ This policy settles every disagreement between the sources.
    - every guard passes;
    - no critical criterion drops.
 
-   Revert ties, gains within noise, inconclusive results, crashes and failed checks. A faster wrong answer is a loss. Preference alone is not value. A guard that fails on a candidate is a revert, not a reason to doubt the guard after the fact.
+   Otherwise revert: ties and gains within noise (unless the secondary-objective case above applies), inconclusive results, crashes and failed checks. A faster wrong answer is a loss. Preference alone is not value. A guard that fails on a candidate is a revert, not a reason to doubt the guard after the fact.
 4. **Guards prove themselves before the first change.** A guard must reject a change you know is bad.
    - Measure the variance of whatever produces the output, not only the variance of the scoring. Use an unchanged control for this.
    - If the evaluation, data or environment changes, record it and re-baseline.
