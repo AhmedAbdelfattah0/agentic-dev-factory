@@ -86,16 +86,62 @@ The skill is composed from [eight pinned upstream sources](../skills/factory-hil
 
 ## Configuration
 
-There is no configuration file. The Factory follows what it finds:
+No configuration is required. There is one optional profile file, described below. The Factory follows what it finds:
 
 | To control | Say it in |
 |---|---|
 | Delivery mode, scope, concurrency, stop time | the request |
 | Build, test and release commands, branch rules, what may deploy | your project's `CLAUDE.md` / `AGENTS.md`, CI and docs |
-| Which models do what | your own or your project's rules; otherwise [routing.md](../skills/factory-run/references/routing.md) |
+| Which models do what | your own or your project's rules, and the optional model profile and lanes below; otherwise [routing.md](../skills/factory-run/references/routing.md) |
 | Tracker and pull requests | whatever your agent already has: `gh`, an MCP server, or Markdown task files |
 
 Production deployment happens only if your release policy allows it for an agent.
+
+### Model profile (optional)
+
+`~/.agentic-dev-factory/models.md` describes your models in your own words. Claude and Codex leads read the same file. The Factory never writes it, and `cli` install, update and uninstall leave it alone.
+
+Write one section per lane name, or per provider and model. Only the heading is required: add the fields you know and leave out the rest. Nothing parses the file, so plain words are enough. It has no scores, weights or quotas.
+
+```markdown
+## claude opus
+- How: Claude, model `opus`
+- Good at: design, hard root causes, security review
+- Weak at: nothing I have seen yet
+- Suitable for: planning, implementation, review, repair
+- Tools: image input yes; shell yes; read-only yes; web unknown; subagents unknown
+- Cost: on my subscription, use freely
+- Basis: my own runs on this project
+- Reviewed: 2026-12-16
+
+## tests
+- Lane: tests
+- Good at: unit and integration tests
+- Cost: metered, keep it for work that needs it
+```
+
+The values above are examples, not facts about those models.
+
+| Field | Meaning |
+|---|---|
+| `Lane` or `How` | the delegate-setup lane this section describes, or how to start the model (provider, model, effort) |
+| `Good at`, `Weak at`, `Suitable for` | free text; several entries may suit the same work, and that is expected |
+| `Tools` | image input, shell, read-only, web, subagents: each `yes`, `no` or `unknown` |
+| `Cost` | your words; the Factory never estimates a price, quota or balance |
+| `Basis` | where the description comes from: your experience, a measured run, vendor docs, an opinion |
+| `Reviewed` | when you last checked the entry |
+
+For each worker the lead picks the entry that fits the job best. Cost only breaks a tie, and complex or sensitive work never goes to a weaker model to save cost. An entry is a candidate, not a fixed role: both providers stay in use, and the built-in table in `routing.md` stays the default for what the profile does not cover. A field you leave out says nothing either way. A tool you mark `no` or `unknown` is not assumed: the lead takes an entry where it is known to work, or checks it on that route first. Adding a model later needs only a new section here or a new lane.
+
+### Lanes (optional)
+
+If you use [delegate-skills](https://github.com/amElnagdy/delegate-skills) lanes, the Factory reads them and takes each lane's model and effort as your rule for that kind of work. It never writes them: configure lanes with the `delegate-setup` skill. The Factory keeps a pinned copy of it at `~/.factory/vendor/delegate-skills/skills/delegate-setup/` without installing it as a skill, so install it yourself (`npx skills add amElnagdy/delegate-skills --skill delegate-setup`) or ask your agent to follow that folder's `SKILL.md`.
+
+- A section in `models.md` with the same name as a lane describes that lane.
+- A project's `.delegate/config.json` counts only after you have approved it through delegate-setup, in that checkout.
+- With per-orchestrator fleets, a Claude lead uses a fleet named `claude` and a Codex lead one named `codex`, when you have it; otherwise the shared lanes. Set `DELEGATE_ORCHESTRATOR` to choose yourself. A selector that names no fleet is reported and no lanes are used.
+- A lane's `timeout` is not applied: the Factory sets no time limit on a worker.
+- A lane for a CLI other than Claude or Codex is noted and not used.
 
 ## What a run writes
 
