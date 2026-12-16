@@ -36,14 +36,16 @@ This policy settles every disagreement between the sources.
    - every guard passes;
    - no critical criterion drops.
 
-   If necessary judge evidence is missing and nothing decides the outcome yet, the round is **pending**. Preserve the incumbent, candidate and evidence; recover the missing judgement on the same input. Do not advance, charge a loss or revert for absence alone.
+   For judged work also require a strict majority of the full panel and no drop beyond noise in any judge's scores. A tied vote fails.
 
-   A failed guard or decided loss still reverts, even with a missing reply. Revert ties and gains within noise (unless the secondary-objective case above applies), completed but inconclusive results, crashes and failed checks. A faster wrong answer is a loss. Preference alone is not value. A guard that fails on a candidate is a revert, not a reason to doubt the guard after the fact.
+   If necessary judge evidence is missing and nothing decides the outcome yet, the round is **pending**. A judge or relay that exits without a reply leaves evidence missing. Preserve the incumbent, candidate and evidence; recover the missing judgement on the same input. Do not advance, charge a loss or revert for absence alone.
+
+   A failed guard or decided loss still reverts, even with a missing reply. Revert metric ties and gains within noise (unless the secondary-objective case above applies), completed but inconclusive results, crashes of the candidate or evaluation and failed checks. A faster wrong answer is a loss. Preference alone is not value. A guard that fails on a candidate is a revert, not a reason to doubt the guard after the fact.
 4. **Guards prove themselves before the first change.** A guard must reject a change you know is bad.
    - Measure the variance of whatever produces the output, not only the variance of the scoring. Use an unchanged control for this.
-   - If the evaluation, a judge seat, data or environment changes, record it and re-baseline the last accepted incumbent.
+   - If the evaluation, a judge seat, data or environment changes, record it and re-baseline the last accepted incumbent. After any judge-seat or rubric change, score that incumbent twice again before comparing.
    - Never compare across that change.
-5. **Confirmation is final, and value decides adoption.** Each kept change only has to clear the noise. Adopting the result needs the confirmed total gain to reach the smallest worthwhile gain from point 1. If the confirmation cases do not show that, withdraw the claim and restore the last confirmed state. A justified "no improvement" is a valid result. Never manufacture one.
+5. **Confirmation is final, and value decides adoption.** Each kept change only has to clear the noise. Adopting the result needs the confirmed total gain to reach the smallest worthwhile gain from point 1. A missing confirmation reply leaves adoption pending under point 3, not withdrawn. Recover it on the same cases. If completed confirmation falls short, withdraw the claim and restore the last confirmed state. A justified "no improvement" is a valid result. Never manufacture one.
 
 ## Before the first change
 
@@ -90,11 +92,14 @@ Stop and report at any of these:
 - the budget is reached;
 - the evaluation is found broken: stop, then fix it and re-baseline, or hand back.
 
+At any stop with a pending round, restore the last accepted incumbent on the run branch with a revert commit or keep the unaccepted candidate only on a clearly named side branch. This is not a loss.
+
 Never use "never stop" or "keep spending the allowance". Continue unattended only inside a run the owner authorised that way, and still within the budget.
 
 The report covers:
 - the held-out or confirmation delta with its noise;
 - every round, including reverts and crashes;
+- any pending round or confirmation, labelled pending, what evidence is missing and where the candidate is preserved;
 - what is now applied;
 - resource use and its gaps;
 - what you would try next.
