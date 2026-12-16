@@ -101,11 +101,27 @@ mv "$tmp/src/scripts/cli.mjs.bak" "$tmp/src/scripts/cli.mjs"
 git -C "$tmp/src" commit -qm valid -- scripts/cli.mjs
 
 # --- uninstall ------------------------------------------------------------------
+echo mine >"$H/.agents/skills/claude-delegate/personal"
+GIT_TRACE="$tmp/edited.trace" run install >/dev/null 2>&1; code=$?
+check "personal delegate needs no fetch" '[ "$code" = 0 ] && [ -s "$tmp/edited.trace" ] && ! grep -q "git fetch" "$tmp/edited.trace" && [ -f "$H/.agents/skills/claude-delegate/personal" ]'
+rm "$H/.agents/skills/claude-delegate/personal"
+out=$(run install 2>&1); code=$?
+check "unchanged older delegate reconciled" '[ "$code" = 0 ] && [[ "$out" == *"reconciled"* ]]'
 rm "$H/.agents/skills/factory-vapt" && mkdir "$H/.agents/skills/factory-vapt" && echo theirs >"$H/.agents/skills/factory-vapt/SKILL.md"
 run uninstall --agent codex >/dev/null 2>&1
 check "uninstall one agent: claude kept" '[ -L "$H/.claude/skills/factory-run" ] && [ ! -e "$H/.agents/skills/factory-run" ]'
 check "uninstall: a replaced entry is left alone" '[ "$(cat "$H/.agents/skills/factory-vapt/SKILL.md")" = theirs ]'
-run uninstall >/dev/null 2>&1
+cat >"$tmp/after-remove.cjs" <<'EOF'
+const fs = require('node:fs'), remove = fs.rmSync;
+fs.rmSync = function(file, ...args) {
+  remove(file, ...args);
+  if (file.endsWith('/install.json')) process.exit(72);
+};
+EOF
+NODE_OPTIONS="--require=$tmp/after-remove.cjs" run uninstall >/dev/null 2>&1; code=$?
+check "interrupted after uninstall commit" '[ "$code" = 72 ] && [ ! -e "$H/.agentic-dev-factory/install.json" ] && [ -f "$H/.factory/reconcile/claude-delegate.pending.json" ]'
+out=$(run uninstall 2>&1); code=$?
+check "uninstall without manifest finishes committed recovery" '[ "$code" = 0 ] && [[ "$out" == *"finished interrupted transition"* ]] && [ -z "$(ls -A "$H/.factory/reconcile")" ] && diff -r "$tmp/global-before" "$H/.agents/skills/claude-delegate"'
 check "uninstall: links gone, manifest removed" '[ ! -L "$H/.claude/skills/factory-run" ] && [ ! -e "$H/.agentic-dev-factory/install.json" ]'
 check "uninstall: own skill and settings untouched" '[ "$(cat "$H/.claude/skills/my-own/SKILL.md")" = mine ] && [ "$(cat "$H/.claude/settings.json")" = keep ]'
 

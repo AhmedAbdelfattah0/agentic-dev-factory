@@ -194,7 +194,9 @@ function handOver(ctx, source, args, restore) {
   try {
     // The old child only knows about links. Undo our transitions before it runs.
     if (restore && !/^\/\/ adf:delegate-reconciliation-v1$/m.test(fs.readFileSync(script, 'utf8'))) {
-      transition = reconcileDelegates(ctx, undo, true);
+      const prior = stat(ctx.manifestFile);
+      const legacy = { source, commit: git(source, 'rev-parse', 'HEAD'), ino: prior?.ino, mtime: prior?.mtimeMs };
+      transition = reconcileDelegates(ctx, undo, true, false, legacy);
     }
     status = spawnSync(process.execPath, [script, ...args, '--home', ctx.home],
       { stdio: 'inherit', env: { ...process.env, ADF_HANDED_OVER: '1' } }).status;
@@ -207,9 +209,14 @@ function handOver(ctx, source, args, restore) {
   }
   if (status === 0 && transition) {
     // The legacy child cannot include our receipt in its final manifest.
-    const manifest = JSON.parse(fs.readFileSync(ctx.manifestFile, 'utf8'));
-    writeManifest(ctx, { ...manifest, reconciliation: transition.id });
-    finishDelegates(transition);
+    try {
+      const manifest = JSON.parse(fs.readFileSync(ctx.manifestFile, 'utf8'));
+      if (manifest?.source !== source) die('unexpected legacy manifest');
+      writeManifest(ctx, { ...manifest, reconciliation: transition.id });
+      finishDelegates(transition);
+    } catch (e) {
+      console.error(`rollback succeeded; could not record receipt in ${ctx.manifestFile}: ${e.message}; kept pending markers for recovery`);
+    }
   }
   process.exit(status ?? 1);
 }
@@ -345,35 +352,43 @@ function tree(repo, id) {
 
 // Repeated identical trees inside the ancestry are one snapshot, not evidence
 // of an install date. A witness outside the ancestry makes it unsafe to move.
+function skillTrees(repo, skill, ...refs) {
+  const commits = git(repo, '--no-replace-objects', 'rev-list', ...refs).split('\n').filter(Boolean);
+  // Bound argv for Windows. --revs-only stops at the first missing path;
+  // resume after that commit. No child waits for EOF on a Node 18 pipe.
+  const trees = new Set();
+  for (let i = 0; i < commits.length;) {
+    const batch = commits.slice(i, i + 128);
+    const ids = git(repo, '--no-replace-objects', 'rev-parse', '--revs-only', ...batch.map(c => `${c}:${skill}`)).split('\n').filter(Boolean);
+    for (const id of ids) trees.add(id);
+    i += ids.length;
+    if (ids.length < batch.length) i++;
+  }
+  return { trees, commits };
+}
+
 function identify(repo, name, files, entry, pinned, refresh) {
   const skill = `skills/${name}`;
   const current = inventory(repo, files);
   const replacement = tree(repo, pinned);
   if (same(current, replacement)) return null;
-  refresh(repo);
   if (git(repo, 'rev-parse', '--is-shallow-repository') !== 'false') die('missing history (shallow clone)');
-  const commits = git(repo, '--no-replace-objects', 'rev-list', '--all', pin).split('\n');
-  // Bound argv for Windows. --revs-only stops at the first missing path;
-  // resume after that commit. No child waits for EOF on a Node 18 pipe.
-  const trees = new Map();
-  for (let i = 0; i < commits.length;) {
-    const batch = commits.slice(i, i + 128);
-    const ids = git(repo, '--no-replace-objects', 'rev-parse', '--revs-only', ...batch.map(c => `${c}:${skill}`)).split('\n').filter(Boolean);
-    for (const id of ids) trees.set(commits[i++], id);
-    if (ids.length < batch.length) i++;
+  const { trees, commits } = skillTrees(repo, skill, pin);
+  const matches = id => same(current, tree(repo, id));
+  const match = [...trees].find(matches);
+  if (match) refresh(repo);
+  const { trees: other } = skillTrees(repo, skill, '--all', '--not', pin);
+  if (!match) {
+    if ([...other].some(matches)) die('newer or divergent snapshot');
+    die('unknown or mixed snapshot (modified, missing or extra files)');
   }
-  const ancestors = new Set(git(repo, '--no-replace-objects', 'rev-list', pin).split('\n'));
-  const match = [...new Set(trees.values())].find((id) => id && same(current, tree(repo, id)));
-  if (!match) die('unknown or mixed snapshot (modified, missing or extra files)');
-  const witnesses = commits.filter((c) => trees.get(c) === match);
-  if (!witnesses.some((c) => ancestors.has(c))) die('newer or divergent snapshot');
-  if (witnesses.some((c) => !ancestors.has(c))) die('ambiguous snapshot history');
+  if (other.has(match)) die('ambiguous snapshot history');
   if (entry) {
     const expected = { source: 'amElnagdy/delegate-skills', sourceType: 'github', skillPath: `${skill}/SKILL.md` };
     if (Object.entries(expected).some(([k, v]) => k in entry && entry[k] !== v) ||
         ('sourceUrl' in entry && ![delegate.url, `${delegate.url}.git`].includes(entry.sourceUrl))) die('conflicting lock source');
-    if ('commit' in entry && !ancestors.has(entry.commit)) die('newer or unknown lock commit');
-    if ('skillFolderHash' in entry && ![...trees].some(([c, id]) => id && id === entry.skillFolderHash && ancestors.has(c))) {
+    if ('commit' in entry && !commits.includes(entry.commit)) die('newer or unknown lock commit');
+    if ('skillFolderHash' in entry && !trees.has(entry.skillFolderHash)) {
       die('newer or unknown lock tree');
     }
   }
@@ -491,7 +506,7 @@ function planDelegate(ctx, name, lock, record, prepare, restore, refresh) {
       return orphan('target or alias changed');
     }
   }
-  const before = { files: snapshot(target.dir), entry: lock.writable ? entry : null };
+  const before = { files: snapshot(target.dir), entry };
   if (previous && !same(previous.after, before)) return orphan('folder or lock drift');
   const repo = path.join(ctx.vendorDir, delegate.name);
   // A folder already at the old pin needed no transition of its own. In that
@@ -502,6 +517,7 @@ function planDelegate(ctx, name, lock, record, prepare, restore, refresh) {
   const restoring = index >= 0;
   if (restoring) {
     after = history[index].before;
+    if (!lock.writable && !same(after.entry, entry)) return orphan('lock cannot be rewritten safely');
     history.splice(index);
     stage = prepare();
     materialize(stage, after.files);
@@ -511,9 +527,9 @@ function planDelegate(ctx, name, lock, record, prepare, restore, refresh) {
     if (!match) return;
     stage = prepare();
     compatible(ctx, repo, name, match.replacement, stage);
-    const updated = before.entry && { ...entry, skillFolderHash: match.pinned, updatedAt: new Date().toISOString() };
+    const updated = lock.writable && entry && { ...entry, skillFolderHash: match.pinned, updatedAt: new Date().toISOString() };
     if (updated && 'commit' in updated) updated.commit = pin;
-    after = { files: snapshot(stage), entry: updated };
+    after = { files: snapshot(stage), entry: updated || entry };
     history.push({ target, pin, from: match.from, before, after });
     report = `reconciled ${match.from.slice(0, 7)} -> ${pin.slice(0, 7)}${updated ? '' : ' (unmanaged lock)'}`;
   }
@@ -650,7 +666,52 @@ function finishDelegates(transition) {
   }
 }
 
-function reconcileDelegates(ctx, undo, restore = false, removing = false) {
+function reserveHome(ctx, base) {
+  const file = path.join(base, 'install.lock');
+  const owner = { pid: process.pid, host: os.hostname(), started: Date.now() - Math.floor(process.uptime() * 1000) };
+  const create = () => fs.writeFileSync(file, JSON.stringify(owner), { flag: 'wx', mode: 0o600 });
+  const busy = () => die('another Factory install is running; delegates left unchanged');
+  try { create(); } catch (e) {
+    if (e.code !== 'EEXIST') throw e;
+    const prior = readRecord(file);
+    let holder;
+    try { holder = JSON.parse(prior.raw); } catch { busy(); }
+    if (holder?.host !== owner.host || !Number.isSafeInteger(holder.pid) || holder.pid <= 0) busy();
+    try { process.kill(holder.pid, 0); busy(); }
+    catch (error) { if (error.code !== 'ESRCH') busy(); }
+    // Only one contender may retire this particular stale inode.
+    const claim = `${file}.${prior.ino}`;
+    try { fs.linkSync(file, claim); } catch { busy(); }
+    try {
+      if (!same(readRecord(file), prior)) busy();
+      fs.unlinkSync(file);
+      try { create(); } catch (error) { if (error.code === 'EEXIST') busy(); throw error; }
+      console.log(`replaced stale Factory install lock: ${file}`);
+    } finally { fs.unlinkSync(claim); }
+  }
+  const stages = [];
+  ctx.stages = stages;
+  ctx.release = () => {
+    process.off('exit', ctx.release);
+    for (const { pending, work } of stages) if (!lstat(pending)) cleanWork(work);
+    try {
+      if (safeDir(path.dirname(base)) && safeDir(base) && same(JSON.parse(readRecord(file).raw), owner)) fs.unlinkSync(file);
+    } catch (e) { console.error(`could not release ${file}: ${e.message}`); }
+  };
+  process.once('exit', ctx.release);
+}
+
+function legacyPublished(ctx, legacy) {
+  if (!legacy || ctx.manifest?.source !== legacy.source) return false;
+  if (ctx.manifest.commit === legacy.commit) return true;
+  if (ctx.manifest.reconciliation) return false;
+  // Legacy children publish only source and links. The checkout may already
+  // have advanced again by recovery time; the manifest must have changed.
+  const current = stat(ctx.manifestFile);
+  return current.ino !== legacy.ino || current.mtimeMs !== legacy.mtime;
+}
+
+function reconcileDelegates(ctx, undo, restore = false, removing = false, legacy) {
   const base = path.join(ctx.home, '.factory', 'reconcile');
   const file = path.join(ctx.home, '.agents', '.skill-lock.json');
   const names = ['claude-delegate', 'codex-delegate'];
@@ -658,10 +719,13 @@ function reconcileDelegates(ctx, undo, restore = false, removing = false) {
   let unused;
   try {
     safeDir(path.dirname(base));
-    if (safeDir(base)) {
-      unused = new Set(fs.readdirSync(base, { withFileTypes: true })
-        .filter(d => d.isDirectory() && /^\.stage-[a-zA-Z0-9]{6}$/.test(d.name)).map(d => path.join(base, d.name)));
-    } else if (restore) return;
+    if (!safeDir(base)) {
+      if (restore || !names.some(present)) return;
+      fs.mkdirSync(base, { mode: 0o700 });
+    }
+    reserveHome(ctx, base);
+    unused = new Set(fs.readdirSync(base, { withFileTypes: true })
+      .filter(d => d.isDirectory() && /^\.stage-[a-zA-Z0-9]{6}$/.test(d.name)).map(d => path.join(base, d.name)));
   } catch (e) {
     if (names.some(present) || !lstat(path.dirname(base))?.isSymbolicLink()) console.log(`left global delegates: ${e.message}`);
     return;
@@ -677,7 +741,8 @@ function reconcileDelegates(ctx, undo, restore = false, removing = false) {
         if (plan.name !== name || plan.record !== record || plan.pending !== pending || path.dirname(work) !== base ||
             !/^\.stage-\w+$/.test(path.basename(work)) || plan.stage !== path.join(work, name)) die(`invalid marker: ${pending}`);
         unused?.delete(work);
-        const committed = plan.publishing && (plan.removing ? !ctx.manifest : plan.id === ctx.manifest?.reconciliation);
+        const committed = plan.publishing && (plan.removing ? !ctx.manifest :
+          plan.id === ctx.manifest?.reconciliation || legacyPublished(ctx, plan.legacy));
         if (committed) fs.unlinkSync(pending);
         else compensate(ctx, plan, file);
         cleanWork(work);
@@ -690,6 +755,10 @@ function reconcileDelegates(ctx, undo, restore = false, removing = false) {
     }
   }
   for (const work of unused ?? []) cleanWork(work);
+  if (removing && !ctx.manifest) {
+    for (const { record } of ready) console.log(`kept backup: ${record}`);
+    return;
+  }
   if (!ready.length) return;
   let lock, fetched;
   try {
@@ -709,16 +778,16 @@ function reconcileDelegates(ctx, undo, restore = false, removing = false) {
   const plans = [];
   for (const { name, record, pending } of ready) {
     const prepare = () => {
-      if (!safeDir(base)) fs.mkdirSync(base, { mode: 0o700 });
+      safeDir(base);
       const work = fs.mkdtempSync(path.join(base, '.stage-'));
-      process.once('exit', () => { if (!lstat(pending)) cleanWork(work); });
+      ctx.stages.push({ pending, work });
       const stage = path.join(work, name);
       fs.mkdirSync(stage);
       return stage;
     };
     try {
       const plan = planDelegate(ctx, name, lock, record, prepare, restore, refresh);
-      if (plan) plans.push({ ...plan, pending, id, removing, publishing: false });
+      if (plan) plans.push({ ...plan, pending, id, removing, legacy, publishing: false });
     } catch (e) {
       const message = e.message.split('\n')[0];
       console.log(`left global ${name}: ${message}${restore && !message.includes(record) ? `; kept backup: ${record}` : ''}`);
@@ -736,7 +805,7 @@ function reconcileDelegates(ctx, undo, restore = false, removing = false) {
     p.publishing = true;
     writePending(p, readRecord(p.pending));
   }
-  if (plans.some((p) => p.after.entry)) replaceRecord(file, lock.before, lockText(lock.data), true);
+  if (plans.some((p) => !same(p.before.entry, p.after.entry))) replaceRecord(file, lock.before, lockText(lock.data), true);
   else if (!same(readRecord(file), lock.before)) die(`conflict: ${file} changed`);
   for (const p of plans) {
     replaceRecord(p.record, p.saved, p.next);
@@ -913,7 +982,11 @@ function update(ctx) {
 }
 
 function uninstall(ctx) {
-  if (!ctx.manifest) { console.log('nothing installed by this installer'); return; }
+  if (!ctx.manifest) {
+    reconcileDelegates(ctx, [], true, true);
+    console.log('nothing installed by this installer');
+    return;
+  }
   const dirs = agentsOf(ctx.agent).map((a) => path.join(ctx.home, AGENT_DIRS[a]));
   const links = { ...ctx.manifest.links };
   const undo = [];
@@ -991,7 +1064,9 @@ function main() {
   if (!opts.command || opts.command === 'help') { console.log(HELP); return; }
   if (!Object.hasOwn(commands, opts.command)) die(`unknown command: ${opts.command}\n${HELP}`);
   if (spawnSync('git', ['--version'], { stdio: 'ignore' }).status !== 0) die('git is needed and was not found');
-  commands[opts.command](context(opts));
+  const ctx = context(opts);
+  try { commands[opts.command](ctx); }
+  finally { ctx.release?.(); }
 }
 
 try {

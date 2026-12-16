@@ -257,20 +257,30 @@ test('a conflict compensating one delegate does not strand the other folder or l
   assert.deepEqual(readLock(), original);
 });
 
-test('interruption with an empty global is repaired on the next install', { skip: windows }, () => {
+test('a live swap is left alone and a dead installer is recovered on the next install', { skip: windows }, () => {
   const hook = path.join(tmp, 'interrupt.cjs');
   fs.writeFileSync(hook, `const fs = require('node:fs'), rename = fs.renameSync;
     fs.renameSync = function(from, to) {
       rename(from, to);
-      if (to.includes('claude-delegate-old/') && !fs.readdirSync(${JSON.stringify(globalDir(claude))}).length) process.kill(process.pid, 'SIGTERM');
+      if (to.includes('claude-delegate-old/') && !fs.readdirSync(${JSON.stringify(globalDir(claude))}).length) {
+        const second = require('node:child_process').execFileSync(process.execPath, process.argv.slice(1), { encoding: 'utf8' });
+        console.log(second);
+        process.kill(process.pid, 'SIGTERM');
+      }
     };`);
   const failed = spawnSync(process.execPath, ['--require', hook, path.join(clone, 'scripts', 'cli.mjs'), 'install', '--home', home], { env, encoding: 'utf8' });
-  assert.equal(failed.signal, 'SIGTERM');
+  assert.equal(failed.signal, 'SIGTERM', failed.stderr);
+  assert.match(failed.stdout, /another Factory install is running; delegates left unchanged/);
+  const pending = JSON.parse(read(path.join(recovery, `${claude}.pending.json`)));
+  assert.deepEqual(fs.readFileSync(path.join(`${pending.stage}-old`, 'SKILL.md')), blob(claude, 'f36c3db', 'SKILL.md'));
+  assert.equal(fs.readdirSync(recovery).filter(p => p.startsWith('.stage-')).length, 2);
   assert.deepEqual(fs.readdirSync(globalDir(claude)), []);
   const edited = structuredClone(original);
   edited.skills[claude].updatedAt = 'personal';
   writeLock(edited);
-  assert.match(ok(run(clone, 'install')), /recovered interrupted transition/);
+  const restarted = ok(run(clone, 'install'));
+  assert.match(restarted, /replaced stale Factory install lock/);
+  assert.match(restarted, /recovered interrupted transition/);
   checkTree(claude, pin);
   ok(run(clone, 'uninstall'));
   checkTree(claude, 'f36c3db');
@@ -348,6 +358,26 @@ test('compact v3 provenance still vetoes a fork and an unknown commit', () => {
   assert.equal(read(lock), raw);
 });
 
+test('a changed compact entry blocks undo and reports the retained backup', () => {
+  fs.writeFileSync(lock, JSON.stringify(original));
+  ok(run(clone, 'install'));
+  checkTree(codex, pin);
+  const edited = structuredClone(original);
+  edited.skills[codex].commit = 'newer';
+  fs.writeFileSync(lock, JSON.stringify(edited));
+  const output = ok(run(clone, 'uninstall'));
+  const backup = path.join(recovery, `${codex}.json`);
+  assert.match(output, /folder or lock drift/);
+  assert.ok(output.includes(backup) && exists(backup));
+  assert.equal(read(lock), JSON.stringify(edited));
+  checkTree(codex, pin);
+  checkTree(claude, 'f36c3db');
+  fs.writeFileSync(lock, JSON.stringify(original));
+  ok(run(clone, 'install'));
+  ok(run(clone, 'uninstall'));
+  checkTree(codex, '6667ba9');
+});
+
 test('update reconciles both aliases, retains original lock fields and restores on final uninstall only', () => {
   writeLock({ version: 3, skills: { [claude]: { source: 'other' }, [codex]: { source: 'other' } } });
   ok(run(managed, 'install', '--version', 'v0.1.0-beta.1'));
@@ -398,6 +428,33 @@ test('departing installer compensates failed handover and restores before a real
   checkTree(codex, pin);
   assert.deepEqual(readLock(), post);
   fs.rmdirSync(collision);
+  const manifest = path.join(home, '.agentic-dev-factory', 'install.json');
+  const hook = path.join(tmp, 'receipt.cjs');
+  for (const interrupt of [true, false]) {
+    // Only the parent is hooked. Its second manifest read follows child success.
+    fs.writeFileSync(hook, `const fs = require('node:fs'), read = fs.readFileSync;
+      let seen = false;
+      fs.readFileSync = function(file, ...args) {
+        if (file === ${JSON.stringify(manifest)}) {
+          if (seen) { ${interrupt ? 'process.exit(72)' : "throw Error('unreadable child manifest')"}; }
+          seen = true;
+        }
+        return read(file, ...args);
+      };`);
+    const result = spawnSync(process.execPath, ['--require', hook, path.join(managed, 'scripts', 'cli.mjs'),
+      '--home', home, 'update', '--version', 'legacy'], { env, encoding: 'utf8' });
+    assert.equal(result.status, interrupt ? 72 : 0, result.stderr);
+    if (!interrupt) assert.match(result.stderr, /rollback succeeded.*unreadable child manifest/);
+    assert.equal(git(managed, 'rev-parse', 'HEAD'), git(src, 'rev-parse', 'legacy'));
+    assert.ok(exists(path.join(recovery, `${codex}.pending.json`)));
+    const output = ok(run(clone, 'uninstall'));
+    assert.match(output, /finished interrupted transition/);
+    assert.doesNotMatch(output, /recovered interrupted transition|restored original snapshot/);
+    assert.deepEqual(fs.readdirSync(recovery), []);
+    checkTree(codex, '6667ba9');
+    checkTree(claude, 'f36c3db');
+    ok(run(managed, 'install', '--version', 'v0.1.0-beta.1'));
+  }
   ok(run(managed, 'update', '--version', 'legacy'));
   checkTree(codex, '6667ba9');
   checkTree(claude, 'f36c3db');
