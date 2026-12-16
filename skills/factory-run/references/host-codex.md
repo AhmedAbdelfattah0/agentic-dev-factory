@@ -58,6 +58,10 @@ Send a debate point or targeted re-review back to the session of the reviewer wh
 
 If you cannot reach that session, give a suitable independent reviewer in a fresh context the original finding, the review it came from, the fix (if any) and, for a debate point, the counter-evidence. Record the fallback and why.
 
+Isolate a relay reviewer only when `factory-review`, "Isolating a relay reviewer", names a trigger. The relay then runs with `--cd <copy>` instead of the run's worktree, on the first run and on each `--session` resume, once the copy holds the head being reviewed and has been stripped again. The Claude child still loads the copy's `CLAUDE.md` and reads the diff and check-result files you name by path. The result's `touchedFiles` lists the stripped paths as deleted: those deletions are yours. A native Codex subagent runs in this session, and telling it about the copy isolates nothing: if you observe interference with one, give that review to a relay reviewer started in the copy and record the fallback.
+
+`--ignore-user-config` on the `codex-delegate` relay is a different thing. It leaves out the owner's Codex user configuration (the login still works) and strips nothing from the project. Use it only where that user configuration itself interferes with a reviewer, an MCP server it starts for instance, and only after one start and one `--session` resume with it have both returned a usable result on this machine. Pass it again on each resume. It is never a default.
+
 ## Stop check
 
 Whether Codex runs the hook in this skill is not verified; assume it does not. Before ending a turn, apply `health.md` yourself.
