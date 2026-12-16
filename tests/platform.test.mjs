@@ -268,8 +268,9 @@ test('only the creator releases the home lock; handover rewrites only its own re
 
 function checkProcedure(message, mutex) {
   assert.ok(message.includes('Factory cannot prove that no command (including Git it started) is still running. ' +
-    'Wait for any Factory, install or update command you started in any terminal to finish, or restart the machine. ' +
-    `Then delete ${mutex} and run again`), message);
+    'Wait for all Factory commands and their Git subprocesses to finish on every host sharing this home. ' +
+    'If in doubt, restart all affected machines. If you cannot confirm all writers have stopped, leave the lock in place. ' +
+    `Only after confirmation, delete ${mutex} and run again`), message);
   assert.doesNotMatch(message, /git or node|appears alive|listed PIDs not found|delegate-skills|claude-delegate|codex-delegate/);
   assert.ok(!message.includes(vendor), message);
 }

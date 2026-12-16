@@ -794,8 +794,9 @@ function reserveHome(ctx) {
     const started = Number.isSafeInteger(holder?.started) && holder.started >= 0 ? new Date(holder.started).toJSON() : null;
     die(`Factory lock: ${mutex} (host: ${host}, PIDs: ${pids.join(', ') || 'unknown'}, started: ${started ?? 'unknown'}). ` +
       `Factory cannot prove that no command (including Git it started) is still running. ` +
-      `Wait for any Factory, install or update command you started in any terminal to finish, or restart the machine. ` +
-      `Then delete ${mutex} and run again`);
+      `Wait for all Factory commands and their Git subprocesses to finish on every host sharing this home. ` +
+      `If in doubt, restart all affected machines. If you cannot confirm all writers have stopped, leave the lock in place. ` +
+      `Only after confirmation, delete ${mutex} and run again`);
   }
   if (stat(mutex)) return occupied();
   const created = fs.mkdirSync(ctx.base, { recursive: true });

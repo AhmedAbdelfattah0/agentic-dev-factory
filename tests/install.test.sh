@@ -88,7 +88,7 @@ cp "$mutex" "$tmp/owner"
 cp "$H/.agentic-dev-factory/install.json" "$tmp/installed"
 for command in install update uninstall 'update --version v0.1.0-beta.1'; do
   out=$(run $command 2>&1); code=$?
-  check "$command: live child still holds a dead parent's reservation" '[ "$code" = 1 ] && [[ "$out" == *"PIDs: "*", $$,"*"restart the machine. Then delete $mutex"* ]] && cmp "$tmp/owner" "$mutex" && cmp "$tmp/installed" "$H/.agentic-dev-factory/install.json" && [ -L "$H/.claude/skills/factory-run" ]'
+  check "$command: live child still holds a dead parent's reservation" '[ "$code" = 1 ] && [[ "$out" == *"PIDs: "*", $$,"*"every host sharing this home"*"Only after confirmation, delete $mutex"* ]] && cmp "$tmp/owner" "$mutex" && cmp "$tmp/installed" "$H/.agentic-dev-factory/install.json" && [ -L "$H/.claude/skills/factory-run" ]'
 done
 rm "$mutex"
 check "a personal stale-named backup survives acquisition and release" 'run install && [ ! -e "$mutex" ] && [ "$(cat "$mutex.stale-backup")" = personal ]'
