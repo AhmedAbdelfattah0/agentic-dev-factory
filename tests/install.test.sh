@@ -61,9 +61,16 @@ check "list: shows installed" 'run list | grep -q "factory-run .*claude, codex"'
 check "check: quiet when current" '[ -z "$(run check)" ]'
 
 mutex="$H/.agentic-dev-factory/install.lock"
-node -e 'console.log(JSON.stringify({pid: process.ppid, host: require("os").hostname(), started: 1}))' >"$mutex"
-: >"$mutex.stale-leftover"
-check "pre-boot lock with a live pid is replaced and stale debris removed" 'o=$(run install) && [[ "$o" == *"replaced stale Factory install lock"* ]] && [ ! -e "$mutex" ] && [ ! -e "$mutex.stale-leftover" ]'
+echo personal >"$mutex.stale-backup"
+node -e 'console.log(JSON.stringify({pids: [process.pid, process.ppid], host: require("os").hostname(), started: 1}))' >"$mutex"
+cp "$mutex" "$tmp/owner"
+cp "$H/.agentic-dev-factory/install.json" "$tmp/installed"
+for command in install update uninstall 'update --version v0.1.0-beta.1'; do
+  out=$(run $command 2>&1); code=$?
+  check "$command: live child still holds a dead parent's reservation" '[ "$code" = 1 ] && [[ "$out" == *"appears alive: true"* && "$out" != *"delete "* ]] && cmp "$tmp/owner" "$mutex" && cmp "$tmp/installed" "$H/.agentic-dev-factory/install.json" && [ -L "$H/.claude/skills/factory-run" ]'
+done
+rm "$mutex"
+check "a personal stale-named backup survives acquisition and release" 'run install && [ ! -e "$mutex" ] && [ "$(cat "$mutex.stale-backup")" = personal ]'
 
 # --- update and rollback -------------------------------------------------------
 release v0.1.0-beta.2

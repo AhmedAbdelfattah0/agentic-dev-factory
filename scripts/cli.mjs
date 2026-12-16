@@ -7,7 +7,7 @@
 // Future CLIs must keep the next line: departing installers use it at handover.
 // adf:delegate-reconciliation-v1
 
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -188,7 +188,7 @@ function moveManaged(ctx, wanted) {
 }
 
 // Run the installer that belongs to the checked-out version, so its skill list and pins apply.
-function handOver(ctx, source, args, restore) {
+async function handOver(ctx, source, args, restore) {
   const script = path.join(source, 'scripts', 'cli.mjs');
   const undo = [];
   let status;
@@ -202,8 +202,31 @@ function handOver(ctx, source, args, restore) {
         for (const plan of transition.plans) fs.unlinkSync(plan.pending);
       }
     }
-    status = spawnSync(process.execPath, [script, ...args, '--home', ctx.home],
-      { stdio: 'inherit', env: { ...process.env, ADF_HANDED_OVER: '1' } }).status;
+    // Gate even legacy code on publication of its PID. If the parent dies
+    // before sending, IPC closes without importing the installer.
+    const gate = `process.exitCode = 1; process.once('message', () => {
+      process.exitCode = 0;
+      if (process.connected) process.disconnect();
+      import(require('node:url').pathToFileURL(process.argv[1]).href);
+    })`;
+    const child = spawn(process.execPath, ['-e', gate, script, ...args, '--home', ctx.home], {
+      stdio: ['inherit', 'inherit', 'inherit', 'ipc'], env: { ...process.env, ADF_HANDED_OVER: '1' },
+    });
+    ctx.child = child;
+    const exited = new Promise(resolve => child.once('close', resolve));
+    child.on('error', e => console.error(e.message));
+    try {
+      if (child.pid) {
+        ctx.addWriter?.(child.pid);
+        child.send('start');
+      }
+    } catch (e) {
+      if (child.connected) child.disconnect();
+      throw e;
+    } finally {
+      status = await exited;
+      ctx.child = null;
+    }
   } finally {
     if (status !== 0 && restore) {
       unwind(undo);
@@ -454,6 +477,7 @@ function replaceRecord(file, before, raw, watch = false) {
         die(`conflict: restored concurrent edit to ${file}`);
       }
     }
+    return after;
   } finally {
     if (fd !== undefined) fs.closeSync(fd);
     if (!published && raw !== null) fs.unlinkSync(tmp);
@@ -490,8 +514,6 @@ function planDelegate(ctx, name, lock, record, prepare, restore, refresh) {
     throw e;
   }
   if (!target && !previous) return;
-  const entry = lock.skills?.[name] ?? null;
-  if (entry !== null && (typeof entry !== 'object' || Array.isArray(entry))) die('unsupported lock record');
   if (previous) {
     const { dir, aliases } = previous.target;
     // Earlier v1 records included inode numbers. Only the layout persists.
@@ -499,23 +521,25 @@ function planDelegate(ctx, name, lock, record, prepare, restore, refresh) {
       return orphan('target or alias changed');
     }
   }
-  const before = { files: snapshot(target.dir), entry };
-  if (previous && !same(previous.after, before)) return orphan('folder or lock drift');
   const repo = path.join(ctx.vendorDir, delegate.name);
   // A folder already at the old pin needed no transition of its own. In that
   // case the next transition's verified pre-image identifies the rollback.
   const wantedTree = restore ? null : git(repo, '--no-replace-objects', 'rev-parse', `${pin}:skills/${name}`);
   const index = restore ? 0 : history.findIndex((step) => step.from === wantedTree);
-  let after, report, stage;
+  let before, after, report, stage;
   const restoring = index >= 0;
   if (restoring) {
+    before = previous.after;
     after = history[index].before;
-    if (!lock.writable && !same(after.entry, entry)) return orphan('lock cannot be rewritten safely');
     history.splice(index);
     stage = prepare();
     materialize(stage, after.files);
     report = index ? 'restored previous snapshot' : 'restored original snapshot';
   } else {
+    const entry = lock.skills?.[name] ?? null;
+    if (entry !== null && (typeof entry !== 'object' || Array.isArray(entry))) die('unsupported lock record');
+    before = { files: snapshot(target.dir), entry };
+    if (previous && !same(previous.after, before)) return orphan('folder or lock drift');
     const match = identify(repo, name, before.files, entry, wantedTree, refresh);
     if (!match) return;
     stage = prepare();
@@ -526,7 +550,7 @@ function planDelegate(ctx, name, lock, record, prepare, restore, refresh) {
     history.push({ target, pin, from: match.from, before, after });
     report = `reconciled ${match.from.slice(0, 7)} -> ${pin.slice(0, 7)}${updated ? '' : ' (unmanaged lock)'}`;
   }
-  return { name, record, saved, next: history.length ? JSON.stringify(history) : null, target, stage, before, after, report };
+  return { name, record, saved, next: history.length ? JSON.stringify(history) : null, target, stage, before, after, report, restoring };
 }
 
 const top = files => files.map(([p]) => p).filter(p => !p.includes('/'));
@@ -566,63 +590,100 @@ function moveItems(check, src, dest, names) {
   }
 }
 
-// Recover either half of the swap, including interruption of recovery itself.
-// Never move unexpected entries, or discard a changed staged or live subtree.
-function restoreFolder(plan, check) {
-  const { target: { dir }, before, after, stage } = plan;
+// A new transaction (including uninstall/rollback) moves before -> after.
+// Compensation and restart run the same operation in reverse, using the two
+// halves of the journaled swap instead of materializing another snapshot.
+function restoreDelegate(ctx, plan, file, undo, check) {
+  const { name, target: { dir }, record, saved, next, stage, pending } = plan;
   const old = `${stage}-old`;
-  check();
-  const incoming = top(after.files).filter(p => !stat(path.join(stage, p)));
-  const outgoing = top(before.files).filter(p => stat(path.join(old, p)));
-  // A signal can land between rename and fchmod. Repair only that temporary
-  // owner-write bit on directories from the pending images.
-  if (!WINDOWS) {
-    for (const [files, moved, src, dest] of [[before.files, outgoing, dir, old], [after.files, incoming, stage, dir]]) {
-      for (const [item, mode, bytes] of files) {
-        if (bytes !== undefined || (mode & 0o200) || /[\\/:]/.test(item) || item === '.' || item === '..' || !item) continue;
-        const p = path.join(moved.includes(item) ? dest : src, item);
-        const s = stat(p);
-        if (s?.isDirectory() && (s.mode & 0o7777) === (mode | 0o200)) fs.chmodSync(p, mode);
-      }
-    }
-  }
-  if (!same(snapshot(old), subset(before.files, outgoing)) ||
-      !same(subset(snapshot(dir), incoming), subset(after.files, incoming))) die('folder conflict');
-  moveItems(check, dir, stage, incoming);
-  moveItems(check, old, dir, outgoing);
-  check();
-  if (!same(snapshot(stage), after.files) || !same(subset(snapshot(dir), top(before.files)), before.files)) die('folder drift');
-}
-
-function compensate(ctx, plan, file, check) {
-  const { name, record, saved, next, before, after, stage, pending } = plan;
+  const [from, to, source, dest] = undo ? [plan.before, plan.after, stage, old] : [plan.after, plan.before, old, stage];
+  let started = false;
   try {
-    if (!check) {
-      check = bindFolder(ctx, plan);
-      check();
-      if (same(snapshot(plan.target.dir), after.files)) {
-        const entry = readLock(file).skills?.[name] ?? null;
-        if (!same(entry, before.entry) && !same(entry, after.entry)) die(`lock drift; kept backup: ${record}`);
+    check ??= bindFolder(ctx, plan);
+    if (undo) fs.mkdirSync(old);
+    check();
+    const live = snapshot(dir), staged = snapshot(source), displaced = snapshot(dest);
+    const moved = top(displaced);
+    const outgoing = top(from.files).filter(p => !moved.includes(p));
+    const incoming = top(staged);
+    const remaining = top(to.files).filter(p => !incoming.includes(p));
+    const complete = same(live, from.files), original = same(live, to.files);
+    const partial = !undo && !complete && !original;
+    const lock = readLock(file);
+    const entry = lock.skills?.[name] ?? null;
+    // A pending rename may not have published yet, or recovery may itself
+    // have been interrupted after restoring the entry.
+    const atTarget = same(entry, to.entry);
+    const unpublished = !undo && plan.publishing === false;
+    const mayBeRestored = !undo && (!plan.published || plan.reverting);
+    const expected = (!unpublished && same(entry, from.entry)) || (mayBeRestored && atTarget);
+    if (!expected || (!atTarget && !lock.writable)) die('folder or lock drift');
+
+    // An interrupted directory rename can leave its temporary owner-write
+    // bit set. Defer even that repair until all three inventories match.
+    const repairs = [];
+    const matches = (root, actual, expected) => {
+      if (!WINDOWS && partial) {
+        for (const [i, [item, mode, bytes]] of expected.entries()) {
+          if (bytes !== undefined || item.includes('/') || (mode & 0o200)) continue;
+          if (same(actual[i], [item, mode | 0o200])) {
+            repairs.push([path.join(root, item), mode]);
+            actual[i] = [item, mode];
+          }
+        }
       }
+      return same(actual, expected);
+    };
+    // During evacuation an unrelated arriving file can stay in place. It
+    // must never mask a changed or missing item in either recorded image.
+    const extra = partial && !outgoing.length && incoming.length && !remaining.length;
+    const visible = extra ? subset(live, top(to.files)) : live;
+    if ((undo && !complete) || (outgoing.length && remaining.length) ||
+        !matches(dest, displaced, subset(from.files, moved)) ||
+        !matches(source, staged, subset(to.files, incoming)) ||
+        !matches(dir, visible, outgoing.length ? subset(from.files, outgoing) : subset(to.files, remaining))) die('folder or lock drift');
+    if (undo) {
+      writePending(plan, null);
+      started = true;
+      undo.push(() => restoreDelegate(ctx, plan, file, null, check));
     }
-    restoreFolder(plan, check);
-    // Older markers lack a publish flag. Check their actual lock entry too.
-    if (after.entry && plan.publishing !== false) {
-      const lock = readLock(file);
-      if (!same(lock.skills?.[name], before.entry)) {
-        if (!lock.writable || !same(lock.skills[name], after.entry)) die(`lock conflict: ${file}`);
-        lock.skills[name] = before.entry;
-        replaceRecord(file, lock.before, lockText(lock.data), true);
+    for (const [p, mode] of repairs) fs.chmodSync(p, mode);
+    moveItems(check, dir, dest, outgoing);
+    check();
+    if ((!extra && fs.readdirSync(dir).length && !remaining.length) || !same(snapshot(dest), from.files)) die(`${name} changed during swap`);
+    moveItems(check, source, dir, incoming);
+    check();
+    const restored = snapshot(dir);
+    if (!same(extra ? subset(restored, top(to.files)) : restored, to.files) || !same(snapshot(dest), from.files) || fs.readdirSync(source).length) die(`${name} changed during publication`);
+
+    if (undo) plan.publishing = true;
+    else plan.reverting = true;
+    writePending(plan, readRecord(pending));
+    if (!atTarget) {
+      lock.skills[name] = to.entry;
+      replaceRecord(file, lock.before, lockText(lock.data), true);
+    } else if (!same(readRecord(file), lock.before)) die(`conflict: ${file} changed`);
+    if (undo) {
+      plan.published = true;
+      writePending(plan, readRecord(pending));
+      replaceRecord(record, saved, next);
+      console.log(`global ${name}: ${plan.report}`);
+    } else {
+      const current = readRecord(record);
+      const text = current?.raw.toString() ?? null;
+      if (text !== (saved?.raw.toString() ?? null)) {
+        if (text !== next) die(`record conflict: ${record}`);
+        replaceRecord(record, current, saved?.raw ?? null);
       }
+      fs.unlinkSync(pending);
     }
-    const current = readRecord(record);
-    const text = current?.raw.toString() ?? null;
-    if (text !== (saved?.raw.toString() ?? null)) {
-      if (text !== next) die(`record conflict: ${record}`);
-      replaceRecord(record, current, saved?.raw ?? null);
-    }
-    fs.unlinkSync(pending);
-  } catch (e) { die(`${e.message}; recovery: ${pending}, ${stage}-old, ${record}`); }
+    return true;
+  } catch (e) {
+    if (!undo) die(`${e.message}; kept backup: ${pending}, ${old}, ${record}`);
+    if (started || !plan.restoring) throw e;
+    console.log(`left global ${name}: ${e.message}; kept backup: ${record}`);
+    return false;
+  }
 }
 
 function cleanWork(work) {
@@ -636,23 +697,6 @@ function cleanWork(work) {
     if (!WINDOWS) writable(work);
     fs.rmSync(work, { recursive: true, force: true });
   } catch { console.error(`could not clean ${work}`); }
-}
-
-function applyDelegate(ctx, plan, undo, file) {
-  const { name, target: { dir }, stage, before, after, pending } = plan;
-  const old = `${stage}-old`;
-  fs.mkdirSync(old);
-  const check = bindFolder(ctx, plan);
-  writePending(plan, null);
-  undo.push(() => compensate(ctx, plan, file, check));
-  check();
-  if (!same(snapshot(dir), before.files) || !same(snapshot(stage), after.files)) die(`${name} changed during reconciliation`);
-  moveItems(check, dir, old, top(before.files));
-  check();
-  if (fs.readdirSync(dir).length || !same(snapshot(old), before.files)) die(`${name} changed during swap`);
-  moveItems(check, stage, dir, top(after.files));
-  check();
-  if (!same(snapshot(dir), after.files) || !same(snapshot(old), before.files)) die(`${name} changed during publication`);
 }
 
 function writePending(plan, previous) {
@@ -678,55 +722,40 @@ function publishLock(file, text) {
   } finally { fs.unlinkSync(tmp); }
 }
 
-function lockSnapshot(file) {
-  try { return readRecord(file); }
-  catch (e) {
-    const s = stat(file);
-    if (!s?.isFile() || !['EACCES', 'EPERM'].includes(e.code)) throw e;
-    return { ino: s.ino, mtime: s.mtimeMs };
-  }
-}
-
-function staleLock(prior) {
-  const boot = Date.now() - os.uptime() * 1000;
-  let holder;
-  try { holder = JSON.parse(prior.raw); } catch { return prior.mtime < boot; }
-  if (!Number.isFinite(holder?.started) || !holder.host || !Number.isSafeInteger(holder.pid) || holder.pid <= 0) return prior.mtime < boot;
-  if (holder.started < boot) return true;
-  if (holder.host !== os.hostname()) return false;
-  try { process.kill(holder.pid, 0); return false; } catch (e) { return e.code === 'ESRCH'; }
-}
-
 function reserveHome(ctx) {
-  const file = path.join(ctx.base, 'install.lock');
-  const owner = JSON.stringify({ pid: process.pid, host: os.hostname(), started: Date.now() });
-  const busy = () => die(`another Factory install is running (lock: ${file}); if no installer is running, delete that file and run again`);
+  const mutex = path.join(ctx.base, 'install.lock');
+  const owner = { pid: process.pid, pids: [process.pid], host: os.hostname(), started: Date.now() };
   ctx.stages = [];
   process.once('exit', () => {
     for (const { pending, work } of ctx.stages) if (!lstat(pending)) cleanWork(work);
   });
+  function occupied() {
+    let holder;
+    try { holder = JSON.parse(readRecord(mutex).raw); } catch { /* unreadable is still reserved */ }
+    const pids = (Array.isArray(holder?.pids) ? holder.pids : [holder?.pid]).filter(pid => Number.isSafeInteger(pid) && pid > 0);
+    const local = holder?.host === owner.host;
+    if (local && process.env.ADF_HANDED_OVER === '1' && pids[1] === process.pid) return;
+    const alive = local && pids.length ? pids.some(pid => {
+      try { process.kill(pid, 0); return true; } catch (e) { return e.code !== 'ESRCH'; }
+    }) : 'unknown';
+    const details = `host: ${holder?.host ?? 'unknown'}, PIDs: ${pids.join(', ') || 'unknown'}, started: ${holder?.started ?? 'unknown'}, appears alive: ${alive}`;
+    die(`Factory lock: ${mutex} (${details})` + (alive === false ? `; no Factory command appears to be running; if that is right, delete ${mutex} and run again` : ''));
+  }
+  if (stat(mutex)) return occupied();
   fs.mkdirSync(ctx.base, { recursive: true });
-  const prior = lockSnapshot(file);
-  if (prior) {
-    // The synchronous parent keeps ownership while the installed CLI runs.
-    if (process.env.ADF_HANDED_OVER === '1' && prior.raw && JSON.parse(prior.raw).pid === process.ppid) return;
-    if (!staleLock(prior)) busy();
-    const stale = `${file}.stale-${randomUUID()}`;
-    try { fs.renameSync(file, stale); } catch { busy(); }
-    if (!same(lockSnapshot(stale), prior)) {
-      try { fs.linkSync(stale, file); fs.unlinkSync(stale); } finally { busy(); }
-    }
-    fs.unlinkSync(stale);
-  }
-  try { publishLock(file, owner); } catch (e) { if (e.code === 'EEXIST') busy(); throw e; }
-  process.once('exit', () => {
-    try { if (readRecord(file)?.raw.toString() === owner) fs.unlinkSync(file); }
-    catch (e) { console.error(`could not release ${file}: ${e.message}`); }
+  try { publishLock(mutex, JSON.stringify(owner)); }
+  catch (e) { if (e.code === 'EEXIST') return occupied(); throw e; }
+  let owned = readRecord(mutex);
+  if (owned?.raw.toString() !== JSON.stringify(owner)) die(`lost ownership of ${mutex}`);
+  ctx.addWriter = pid => {
+    owner.pids.push(pid);
+    owned = replaceRecord(mutex, owned, JSON.stringify(owner));
+  };
+  process.once('exit', function releaseHome() {
+    if (ctx.child) return;
+    try { if (same(readRecord(mutex), owned)) fs.unlinkSync(mutex); }
+    catch (e) { console.error(`could not release ${mutex}: ${e.message}`); }
   });
-  if (prior) console.log(`replaced stale Factory install lock: ${file}`);
-  for (const name of fs.readdirSync(ctx.base)) {
-    if (name.startsWith('install.lock.stale-')) fs.rmSync(path.join(ctx.base, name), { force: true });
-  }
 }
 
 function reconcileDelegates(ctx, undo, restore = false, removing = false) {
@@ -734,15 +763,12 @@ function reconcileDelegates(ctx, undo, restore = false, removing = false) {
   const file = path.join(ctx.home, '.agents', '.skill-lock.json');
   const names = ['claude-delegate', 'codex-delegate'];
   const present = name => roots.some(root => lstat(path.join(ctx.home, root, 'skills', name)));
-  let unused;
   try {
     safeDir(path.dirname(base));
     if (!safeDir(base)) {
       if (restore || !names.some(present)) return;
       fs.mkdirSync(base, { mode: 0o700 });
     }
-    unused = new Set(fs.readdirSync(base, { withFileTypes: true })
-      .filter(d => d.isDirectory() && /^\.stage-[a-zA-Z0-9]{6}$/.test(d.name)).map(d => path.join(base, d.name)));
   } catch (e) {
     if (names.some(present) || !lstat(path.dirname(base))?.isSymbolicLink()) console.log(`left global delegates: ${e.message}`);
     return;
@@ -757,21 +783,18 @@ function reconcileDelegates(ctx, undo, restore = false, removing = false) {
         const work = path.dirname(plan.stage);
         if (plan.name !== name || plan.record !== record || plan.pending !== pending || path.dirname(work) !== base ||
             !/^\.stage-\w+$/.test(path.basename(work)) || plan.stage !== path.join(work, name)) die(`invalid marker: ${pending}`);
-        unused?.delete(work);
         const committed = plan.publishing && (plan.removing ? !ctx.manifest :
           plan.id === ctx.manifest?.reconciliation);
         if (committed) fs.unlinkSync(pending);
-        else compensate(ctx, plan, file);
+        else restoreDelegate(ctx, plan, file);
         cleanWork(work);
         console.log(`global ${name}: ${committed ? 'finished' : 'recovered'} interrupted transition`);
       }
       if (stat(record) || (!restore && present(name) && layout(ctx.home, name))) ready.push({ name, record, pending });
     } catch (e) {
-      unused = null; // An unreadable marker may still own a staging directory.
       console.log(`left global ${name}: ${e.message}`);
     }
   }
-  for (const work of unused ?? []) cleanWork(work);
   if (removing && !ctx.manifest) {
     for (const { record } of ready) console.log(`kept backup: ${record}`);
     return;
@@ -802,33 +825,18 @@ function reconcileDelegates(ctx, undo, restore = false, removing = false) {
       fs.mkdirSync(stage);
       return stage;
     };
+    let plan;
     try {
-      const plan = planDelegate(ctx, name, lock, record, prepare, restore, refresh);
-      if (plan) plans.push({ ...plan, pending, id, removing, publishing: false });
+      plan = planDelegate(ctx, name, lock, record, prepare, restore, refresh);
     } catch (e) {
       const message = e.message.split('\n')[0];
       console.log(`left global ${name}: ${message}${restore && !message.includes(record) ? `; kept backup: ${record}` : ''}`);
     }
+    if (!plan) continue;
+    Object.assign(plan, { pending, id, removing, publishing: false });
+    if (restoreDelegate(ctx, plan, file, undo)) plans.push(plan);
   }
-  if (!plans.length) return;
-  for (const plan of plans) {
-    applyDelegate(ctx, plan, undo, file);
-    if (plan.after.entry) lock.skills[plan.name] = plan.after.entry;
-  }
-  safeDir(path.dirname(file));
-  // Journal intent before the shared rename: a crash on either side is
-  // distinguishable by comparing each entry with its before/after images.
-  for (const p of plans) {
-    p.publishing = true;
-    writePending(p, readRecord(p.pending));
-  }
-  if (plans.some((p) => !same(p.before.entry, p.after.entry))) replaceRecord(file, lock.before, lockText(lock.data), true);
-  else if (!same(readRecord(file), lock.before)) die(`conflict: ${file} changed`);
-  for (const p of plans) {
-    replaceRecord(p.record, p.saved, p.next);
-    console.log(`global ${p.name}: ${p.report}`);
-  }
-  return { id, plans };
+  if (plans.length) return { id, plans };
 }
 
 // ---- links ------------------------------------------------------------------
@@ -953,7 +961,7 @@ function install(ctx) {
     const keep = ctx.manifest && !ctx.version && isManaged(ctx, ctx.manifest.source);
     const previous = keep ? null : moveManaged(ctx, ctx.version);
     console.log(`using ${describe(ctx.managedDir)}`);
-    handOver(ctx, ctx.managedDir, ['install', ...(ctx.agent ? ['--agent', ctx.agent] : [])],
+    return handOver(ctx, ctx.managedDir, ['install', ...(ctx.agent ? ['--agent', ctx.agent] : [])],
       previous && (() => git(ctx.managedDir, 'checkout', '--quiet', '--detach', '--no-overwrite-ignore', previous)));
   }
   if (!managed && ctx.version) die('this is your own clone: check out the version with git, then run install');
@@ -990,7 +998,7 @@ function update(ctx) {
       const branch = git(source, 'symbolic-ref', '--short', 'HEAD');
       restore = () => git(source, 'checkout', '--quiet', '--no-overwrite-ignore', '-B', branch, previous);
     }
-    handOver(ctx, source, ['update'], restore);
+    return handOver(ctx, source, ['update'], restore);
   }
   link(ctx, source, installedAgents(ctx));
   // Only a cache: failing to clear it must not undo a finished update.
@@ -1029,12 +1037,12 @@ function uninstall(ctx) {
 function asInstalled(ctx, command) {
   const source = ctx.manifest?.source;
   if (process.env.ADF_HANDED_OVER !== '1' && source && source !== ctx.self && fs.existsSync(path.join(source, 'scripts', 'cli.mjs'))) {
-    handOver(ctx, source, [command]);
+    return handOver(ctx, source, [command]);
   }
 }
 
-function list(ctx) {
-  asInstalled(ctx, 'list');
+async function list(ctx) {
+  await asInstalled(ctx, 'list');
   const source = ctx.manifest?.source ?? ctx.self;
   for (const [name, target] of skillSources(ctx, source)) {
     const where = Object.entries(AGENT_DIRS).filter(([, dir]) => linkTarget(path.join(ctx.home, dir, name)) === target).map(([a]) => a);
@@ -1057,9 +1065,9 @@ function check(ctx) {
   if (seen.tag) console.log(`Agentic Dev Factory ${seen.tag} is available (installed: ${describe(source)}). Update when no run is active: node "${path.join(source, 'scripts', 'cli.mjs')}" update`);
 }
 
-function status(ctx) {
+async function status(ctx) {
   if (!ctx.manifest) { console.log('not installed'); return; }
-  asInstalled(ctx, 'status');
+  await asInstalled(ctx, 'status');
   const { source, links } = ctx.manifest;
   console.log(`source:  ${source} (${isManaged(ctx, source) ? 'managed' : 'your clone'})`);
   console.log(`version: ${describe(source)}`);
@@ -1081,11 +1089,11 @@ function main() {
   if (!opts.command || opts.command === 'help') { console.log(HELP); return; }
   if (!Object.hasOwn(commands, opts.command)) die(`unknown command: ${opts.command}\n${HELP}`);
   if (spawnSync('git', ['--version'], { stdio: 'ignore' }).status !== 0) die('git is needed and was not found');
-  commands[opts.command](context(opts));
+  return commands[opts.command](context(opts));
 }
 
 try {
-  main();
+  await main();
 } catch (error) {
   console.error(`agentic-dev-factory: ${error instanceof Fail ? error.message : error.stderr?.toString().trim() || error.message}`);
   process.exit(1);
