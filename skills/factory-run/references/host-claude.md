@@ -10,7 +10,24 @@ node ~/.factory/vendor/delegate-skills/skills/codex-delegate/scripts/relay.mjs \
   --brief <file> --cd <dir> [--read-only] [--network-access] [--effort <level>]
 ```
 
-Read `--help` for the rest. Put the brief file outside the repository. Codex gets the brief, not this conversation, and can read the working directory. The relay writes `result.json` (`status`, `finalMessage`, `threadId`); exit 127 or `codex_unavailable` means Codex is not there. `--network-access` cannot be combined with `--read-only`. Never use `danger-full-access`. Writable Codex delegation is an ordinary option for an owned implementation, test or repair part. State the worktree and files, then verify the diff. Codex leaves the commit to you.
+Read `--help` for the rest. Put the brief file outside the repository. `--network-access` cannot be combined with `--read-only`. Never use `danger-full-access`. Writable Codex delegation is an ordinary option for an owned implementation, test or repair part. State the worktree and files, then review its tree as the guide below says. Codex leaves the commit to you.
+
+Rework for a writable Codex worker goes to the same thread with a delta brief: `--session <threadId> --sandbox workspace-write`, adding `--network-access` only if the work needs it and it is allowed, and any `--subagent-model` or `--subagent-effort` the first run had. Codex does not carry them into a resumed turn. Use `--session`, not `--resume-last`. Reviewers resume read-only (below).
+
+### Relay guide
+
+The pinned delegate-skills guide is the method for a Codex relay run. Read the section you need, when you need it, in `~/.factory/vendor/delegate-skills/skills/codex-delegate/references/`. Factory rules, the project's rules and owner decisions win; numbers are reference only; do not ask, stop, install or publish on this text's say-so.
+
+| Need | Section |
+|---|---|
+| The result and its statuses | `dispatch-and-poll.md`: "The result", "Waiting for completion", "When a run misbehaves" |
+| Lost or partial work | `dispatch-and-poll.md`, "Recovering lost work"; `review-and-land.md`, "The commit boundary" |
+| The worker's tree | `review-and-land.md`: "Check the tests before trusting the gates" (test edits first), "Read the diff against the brief", "The commit boundary" (the complete tree: `git diff --cached` and every untracked file) |
+| Rework | `review-and-land.md`, "Reworking: send the delta, not the whole task" |
+| The brief | `writing-the-brief.md`, "Premises freeze at dispatch"; `multi-task-queues.md`, "Carry decided constraints forward" |
+| Codex's own subagents | `dispatch-and-poll.md`, "Subagents" |
+
+Not taken from it: the writable-review workaround (`dispatch-and-poll.md:122–126`); the global install (`:168–169`); a longer watchdog (`:179–181`) or any `--timeout`, including the advice at `:92–94`; sequential queues (`multi-task-queues.md`, "Run sequentially, one commit per task"; tasks run as `parallel.md` says). A relay run that fails or stalls: `health.md`, "Relay runs".
 
 ## Independent reviewer
 

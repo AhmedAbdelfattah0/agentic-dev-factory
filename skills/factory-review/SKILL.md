@@ -29,6 +29,8 @@ No usable reviewer result means **not reviewed**. Say so; do not stand in for th
 
 ## Reviewer brief
 
+In a Factory run, start the brief with the worker line and the sentence below it (`../factory-run/references/execute.md`, "Build").
+
 Ask for:
 
 1. Read the diff and the code around it yourself.

@@ -21,7 +21,31 @@ Before your last message, whatever state the run ends in, read `deliver.md`, "Re
 
 ## Workers
 
-Use Codex's native subagents for Codex work when available. Factory routing (`routing.md`) chooses Claude workers. Invoking `factory-run` authorises routed delegation to Claude through the `claude-delegate` relay script (`~/.factory/vendor/delegate-skills/skills/claude-delegate/scripts/relay.mjs`, see its `--help`), unless the owner limits providers (`intake.md`). It needs network access and permission to write its own session files. It does not commit: you check its diff and commit.
+Use Codex's native subagents for Codex work when available. Factory routing (`routing.md`) chooses Claude workers. Invoking `factory-run` authorises routed delegation to Claude through the `claude-delegate` relay script (`~/.factory/vendor/delegate-skills/skills/claude-delegate/scripts/relay.mjs`, see its `--help`), unless the owner limits providers (`intake.md`). It needs network access and permission to write its own session files. Put the brief file outside the repository. It does not commit: you check its tree as the guide below says, and commit.
+
+Inside Codex's sandbox, `claude auth status` can report `loggedIn: false` although the login is valid, because the sandbox blocks the Keychain (`~/.factory/vendor/delegate-skills/skills/claude-delegate/SKILL.md`, "Prerequisites"). That check alone does not make Claude unavailable: the intended dispatch, with the access above, is the proof of login.
+
+The Claude child loads the project's `CLAUDE.md` but not `AGENTS.md`, and cannot load skills. Put the project's rules in the brief. For anything else it must follow, such as `factory-quality` or a guide section, give the file's path or put the needed text in the brief.
+
+Rework for a writable Claude worker goes to the same session with a delta brief: `--session <sessionId>`, which re-passes the relay's write profile. Use `--session`, not `--resume-last`. Reviewers resume read-only (below).
+
+`readOnlyViolation` exists only for a read-only Claude run: `true` is a hard warning that the tree changed during the run, not proof that the run made the change (another writer or a local hook looks the same); `null` is unknown. In both cases inspect the diff yourself and decide authorship from the evidence.
+
+### Relay guide
+
+The pinned delegate-skills guide is the method for a Claude relay run. Read the section you need, when you need it, in `~/.factory/vendor/delegate-skills/skills/claude-delegate/references/`. Factory rules, the project's rules and owner decisions win; numbers are reference only; do not ask, stop, install or publish on this text's say-so.
+
+| Need | Section |
+|---|---|
+| The result and its statuses | `dispatch-and-poll.md`: "`result.json`", "Wait for completion", "Failure recovery" |
+| Lost or partial work | `dispatch-and-poll.md`, "Failure recovery"; `review-and-land.md`, "Preserve interrupted work" |
+| The worker's tree | `review-and-land.md`: "Review tests before trusting gates" (test edits first), "Inspect the complete tree" (staged changes, every untracked file, `readOnlyViolation`) |
+| Rework | `review-and-land.md`, "Rework in the same session"; `writing-the-brief.md`, "Delta briefs for resumed sessions" |
+| The brief | `writing-the-brief.md`: "Know what Claude loads", "Premises freeze at dispatch"; `multi-task-queues.md`, "Use fresh sessions for fresh tasks" (carry decided constraints) |
+
+Not taken from it: installing Claude Code (`dispatch-and-poll.md`, "Failure recovery"); `--timeout`; `--max-turns` and `--max-budget-usd`; sequential queues (`multi-task-queues.md`, "Run sequentially"; tasks run as `parallel.md` says).
+
+A `codex-delegate` relay run (a reviewer, for instance) uses the codex-delegate sections and rules in `host-claude.md`, "Codex relay". A relay run that fails or stalls: `health.md`, "Relay runs".
 
 ## Independent reviewer
 
