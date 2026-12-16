@@ -60,6 +60,11 @@ check "status: all links ok" 'run status | grep -q "12 ok, 0 broken"'
 check "list: shows installed" 'run list | grep -q "factory-run .*claude, codex"'
 check "check: quiet when current" '[ -z "$(run check)" ]'
 
+mutex="$H/.agentic-dev-factory/install.lock"
+node -e 'console.log(JSON.stringify({pid: process.ppid, host: require("os").hostname(), started: 1}))' >"$mutex"
+: >"$mutex.stale-leftover"
+check "pre-boot lock with a live pid is replaced and stale debris removed" 'o=$(run install) && [[ "$o" == *"replaced stale Factory install lock"* ]] && [ ! -e "$mutex" ] && [ ! -e "$mutex.stale-leftover" ]'
+
 # --- update and rollback -------------------------------------------------------
 release v0.1.0-beta.2
 rm -f "$H/.agentic-dev-factory/update-check.json"

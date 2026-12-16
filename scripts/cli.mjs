@@ -98,6 +98,7 @@ function context(opts) {
     vendorDir: path.join(opts.home, '.factory', 'vendor'),
     self: real(path.join(path.dirname(fileURLToPath(import.meta.url)), '..')),
   };
+  if (['install', 'update', 'uninstall'].includes(opts.command)) reserveHome(ctx);
   ctx.manifest = null;
   if (linkTarget(ctx.manifestFile) !== null && !fs.existsSync(ctx.manifestFile)) die(`${ctx.manifestFile} is a broken link; move it aside and run again`);
   if (fs.existsSync(ctx.manifestFile)) {
@@ -190,13 +191,16 @@ function moveManaged(ctx, wanted) {
 function handOver(ctx, source, args, restore) {
   const script = path.join(source, 'scripts', 'cli.mjs');
   const undo = [];
-  let status, transition;
+  let status;
   try {
     // The old child only knows about links. Undo our transitions before it runs.
     if (restore && !/^\/\/ adf:delegate-reconciliation-v1$/m.test(fs.readFileSync(script, 'utf8'))) {
-      const prior = stat(ctx.manifestFile);
-      const legacy = { source, commit: git(source, 'rev-parse', 'HEAD'), ino: prior?.ino, mtime: prior?.mtimeMs };
-      transition = reconcileDelegates(ctx, undo, true, false, legacy);
+      const transition = reconcileDelegates(ctx, undo, true);
+      if (transition) {
+        writeManifest(ctx, { ...ctx.manifest, reconciliation: transition.id });
+        undo.length = 0;
+        for (const plan of transition.plans) fs.unlinkSync(plan.pending);
+      }
     }
     status = spawnSync(process.execPath, [script, ...args, '--home', ctx.home],
       { stdio: 'inherit', env: { ...process.env, ADF_HANDED_OVER: '1' } }).status;
@@ -205,17 +209,6 @@ function handOver(ctx, source, args, restore) {
       unwind(undo);
       restore();
       console.error(`agentic-dev-factory: restored ${describe(source)}`);
-    }
-  }
-  if (status === 0 && transition) {
-    // The legacy child cannot include our receipt in its final manifest.
-    try {
-      const manifest = JSON.parse(fs.readFileSync(ctx.manifestFile, 'utf8'));
-      if (manifest?.source !== source) die('unexpected legacy manifest');
-      writeManifest(ctx, { ...manifest, reconciliation: transition.id });
-      finishDelegates(transition);
-    } catch (e) {
-      console.error(`rollback succeeded; could not record receipt in ${ctx.manifestFile}: ${e.message}; kept pending markers for recovery`);
     }
   }
   process.exit(status ?? 1);
@@ -604,7 +597,15 @@ function restoreFolder(plan, check) {
 function compensate(ctx, plan, file, check) {
   const { name, record, saved, next, before, after, stage, pending } = plan;
   try {
-    restoreFolder(plan, check ?? bindFolder(ctx, plan));
+    if (!check) {
+      check = bindFolder(ctx, plan);
+      check();
+      if (same(snapshot(plan.target.dir), after.files)) {
+        const entry = readLock(file).skills?.[name] ?? null;
+        if (!same(entry, before.entry) && !same(entry, after.entry)) die(`lock drift; kept backup: ${record}`);
+      }
+    }
+    restoreFolder(plan, check);
     // Older markers lack a publish flag. Check their actual lock entry too.
     if (after.entry && plan.publishing !== false) {
       const lock = readLock(file);
@@ -666,52 +667,69 @@ function finishDelegates(transition) {
   }
 }
 
-function reserveHome(ctx, base) {
-  const file = path.join(base, 'install.lock');
-  const owner = { pid: process.pid, host: os.hostname(), started: Date.now() - Math.floor(process.uptime() * 1000) };
-  const create = () => fs.writeFileSync(file, JSON.stringify(owner), { flag: 'wx', mode: 0o600 });
-  const busy = () => die('another Factory install is running; delegates left unchanged');
-  try { create(); } catch (e) {
-    if (e.code !== 'EEXIST') throw e;
-    const prior = readRecord(file);
-    let holder;
-    try { holder = JSON.parse(prior.raw); } catch { busy(); }
-    if (holder?.host !== owner.host || !Number.isSafeInteger(holder.pid) || holder.pid <= 0) busy();
-    try { process.kill(holder.pid, 0); busy(); }
-    catch (error) { if (error.code !== 'ESRCH') busy(); }
-    // Only one contender may retire this particular stale inode.
-    const claim = `${file}.${prior.ino}`;
-    try { fs.linkSync(file, claim); } catch { busy(); }
-    try {
-      if (!same(readRecord(file), prior)) busy();
-      fs.unlinkSync(file);
-      try { create(); } catch (error) { if (error.code === 'EEXIST') busy(); throw error; }
-      console.log(`replaced stale Factory install lock: ${file}`);
-    } finally { fs.unlinkSync(claim); }
+function publishLock(file, text) {
+  const tmp = `${file}.tmp-${randomUUID()}`;
+  const options = { flag: 'wx', mode: 0o600 };
+  fs.writeFileSync(tmp, text, options);
+  try { fs.linkSync(tmp, file); }
+  catch (e) {
+    if (!['EPERM', 'ENOTSUP', 'EOPNOTSUPP', 'ENOSYS', 'EXDEV'].includes(e.code)) throw e;
+    fs.writeFileSync(file, text, options);
+  } finally { fs.unlinkSync(tmp); }
+}
+
+function lockSnapshot(file) {
+  try { return readRecord(file); }
+  catch (e) {
+    const s = stat(file);
+    if (!s?.isFile() || !['EACCES', 'EPERM'].includes(e.code)) throw e;
+    return { ino: s.ino, mtime: s.mtimeMs };
   }
-  const stages = [];
-  ctx.stages = stages;
-  ctx.release = () => {
-    process.off('exit', ctx.release);
-    for (const { pending, work } of stages) if (!lstat(pending)) cleanWork(work);
-    try {
-      if (safeDir(path.dirname(base)) && safeDir(base) && same(JSON.parse(readRecord(file).raw), owner)) fs.unlinkSync(file);
-    } catch (e) { console.error(`could not release ${file}: ${e.message}`); }
-  };
-  process.once('exit', ctx.release);
 }
 
-function legacyPublished(ctx, legacy) {
-  if (!legacy || ctx.manifest?.source !== legacy.source) return false;
-  if (ctx.manifest.commit === legacy.commit) return true;
-  if (ctx.manifest.reconciliation) return false;
-  // Legacy children publish only source and links. The checkout may already
-  // have advanced again by recovery time; the manifest must have changed.
-  const current = stat(ctx.manifestFile);
-  return current.ino !== legacy.ino || current.mtimeMs !== legacy.mtime;
+function staleLock(prior) {
+  const boot = Date.now() - os.uptime() * 1000;
+  let holder;
+  try { holder = JSON.parse(prior.raw); } catch { return prior.mtime < boot; }
+  if (!Number.isFinite(holder?.started) || !holder.host || !Number.isSafeInteger(holder.pid) || holder.pid <= 0) return prior.mtime < boot;
+  if (holder.started < boot) return true;
+  if (holder.host !== os.hostname()) return false;
+  try { process.kill(holder.pid, 0); return false; } catch (e) { return e.code === 'ESRCH'; }
 }
 
-function reconcileDelegates(ctx, undo, restore = false, removing = false, legacy) {
+function reserveHome(ctx) {
+  const file = path.join(ctx.base, 'install.lock');
+  const owner = JSON.stringify({ pid: process.pid, host: os.hostname(), started: Date.now() });
+  const busy = () => die(`another Factory install is running (lock: ${file}); if no installer is running, delete that file and run again`);
+  ctx.stages = [];
+  process.once('exit', () => {
+    for (const { pending, work } of ctx.stages) if (!lstat(pending)) cleanWork(work);
+  });
+  fs.mkdirSync(ctx.base, { recursive: true });
+  const prior = lockSnapshot(file);
+  if (prior) {
+    // The synchronous parent keeps ownership while the installed CLI runs.
+    if (process.env.ADF_HANDED_OVER === '1' && prior.raw && JSON.parse(prior.raw).pid === process.ppid) return;
+    if (!staleLock(prior)) busy();
+    const stale = `${file}.stale-${randomUUID()}`;
+    try { fs.renameSync(file, stale); } catch { busy(); }
+    if (!same(lockSnapshot(stale), prior)) {
+      try { fs.linkSync(stale, file); fs.unlinkSync(stale); } finally { busy(); }
+    }
+    fs.unlinkSync(stale);
+  }
+  try { publishLock(file, owner); } catch (e) { if (e.code === 'EEXIST') busy(); throw e; }
+  process.once('exit', () => {
+    try { if (readRecord(file)?.raw.toString() === owner) fs.unlinkSync(file); }
+    catch (e) { console.error(`could not release ${file}: ${e.message}`); }
+  });
+  if (prior) console.log(`replaced stale Factory install lock: ${file}`);
+  for (const name of fs.readdirSync(ctx.base)) {
+    if (name.startsWith('install.lock.stale-')) fs.rmSync(path.join(ctx.base, name), { force: true });
+  }
+}
+
+function reconcileDelegates(ctx, undo, restore = false, removing = false) {
   const base = path.join(ctx.home, '.factory', 'reconcile');
   const file = path.join(ctx.home, '.agents', '.skill-lock.json');
   const names = ['claude-delegate', 'codex-delegate'];
@@ -723,7 +741,6 @@ function reconcileDelegates(ctx, undo, restore = false, removing = false, legacy
       if (restore || !names.some(present)) return;
       fs.mkdirSync(base, { mode: 0o700 });
     }
-    reserveHome(ctx, base);
     unused = new Set(fs.readdirSync(base, { withFileTypes: true })
       .filter(d => d.isDirectory() && /^\.stage-[a-zA-Z0-9]{6}$/.test(d.name)).map(d => path.join(base, d.name)));
   } catch (e) {
@@ -742,7 +759,7 @@ function reconcileDelegates(ctx, undo, restore = false, removing = false, legacy
             !/^\.stage-\w+$/.test(path.basename(work)) || plan.stage !== path.join(work, name)) die(`invalid marker: ${pending}`);
         unused?.delete(work);
         const committed = plan.publishing && (plan.removing ? !ctx.manifest :
-          plan.id === ctx.manifest?.reconciliation || legacyPublished(ctx, plan.legacy));
+          plan.id === ctx.manifest?.reconciliation);
         if (committed) fs.unlinkSync(pending);
         else compensate(ctx, plan, file);
         cleanWork(work);
@@ -787,7 +804,7 @@ function reconcileDelegates(ctx, undo, restore = false, removing = false, legacy
     };
     try {
       const plan = planDelegate(ctx, name, lock, record, prepare, restore, refresh);
-      if (plan) plans.push({ ...plan, pending, id, removing, legacy, publishing: false });
+      if (plan) plans.push({ ...plan, pending, id, removing, publishing: false });
     } catch (e) {
       const message = e.message.split('\n')[0];
       console.log(`left global ${name}: ${message}${restore && !message.includes(record) ? `; kept backup: ${record}` : ''}`);
@@ -1064,9 +1081,7 @@ function main() {
   if (!opts.command || opts.command === 'help') { console.log(HELP); return; }
   if (!Object.hasOwn(commands, opts.command)) die(`unknown command: ${opts.command}\n${HELP}`);
   if (spawnSync('git', ['--version'], { stdio: 'ignore' }).status !== 0) die('git is needed and was not found');
-  const ctx = context(opts);
-  try { commands[opts.command](ctx); }
-  finally { ctx.release?.(); }
+  commands[opts.command](context(opts));
 }
 
 try {

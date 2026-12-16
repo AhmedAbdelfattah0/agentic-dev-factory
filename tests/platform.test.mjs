@@ -263,14 +263,19 @@ test('a live swap is left alone and a dead installer is recovered on the next in
     fs.renameSync = function(from, to) {
       rename(from, to);
       if (to.includes('claude-delegate-old/') && !fs.readdirSync(${JSON.stringify(globalDir(claude))}).length) {
-        const second = require('node:child_process').execFileSync(process.execPath, process.argv.slice(1), { encoding: 'utf8' });
-        console.log(second);
+        const second = require('node:child_process').spawnSync(process.execPath, process.argv.slice(1), { encoding: 'utf8' });
+        require('node:assert/strict').equal(second.status, 1);
+        console.log(second.stderr);
         process.kill(process.pid, 'SIGTERM');
       }
     };`);
   const failed = spawnSync(process.execPath, ['--require', hook, path.join(clone, 'scripts', 'cli.mjs'), 'install', '--home', home], { env, encoding: 'utf8' });
   assert.equal(failed.signal, 'SIGTERM', failed.stderr);
-  assert.match(failed.stdout, /another Factory install is running; delegates left unchanged/);
+  const base = path.dirname(managed);
+  assert.ok(failed.stdout.includes(`another Factory install is running (lock: ${path.join(base, 'install.lock')}); if no installer is running, delete that file and run again`));
+  assert.ok(!exists(path.join(base, 'install.json')));
+  assert.ok(!exists(skill('claude', 'factory-run')));
+  assert.deepEqual(readLock(), original);
   const pending = JSON.parse(read(path.join(recovery, `${claude}.pending.json`)));
   assert.deepEqual(fs.readFileSync(path.join(`${pending.stage}-old`, 'SKILL.md')), blob(claude, 'f36c3db', 'SKILL.md'));
   assert.equal(fs.readdirSync(recovery).filter(p => p.startsWith('.stage-')).length, 2);
@@ -305,6 +310,17 @@ for (const committed of [false, true]) test(`interruption ${committed ? 'between
   assert.equal(failed.status, 72, failed.stderr);
   assert.equal(fs.readdirSync(recovery).filter(p => p.endsWith('.pending.json')).length, committed ? 1 : 2);
   const published = read(lock);
+  if (!committed) {
+    const edited = JSON.parse(published);
+    edited.skills[claude].source = 'personal';
+    fs.writeFileSync(lock, JSON.stringify(edited));
+    const output = ok(run(clone, 'install'));
+    assert.match(output, /lock drift/);
+    assert.ok(output.includes(path.join(recovery, `${claude}.pending.json`)));
+    checkTree(claude, pin);
+    assert.deepEqual(readLock(), edited);
+    fs.writeFileSync(lock, published);
+  }
   // No history refresh is possible on restart: a rollback cannot be masked by a second swap.
   env.GIT_ALLOW_PROTOCOL = 'file';
   let output;
@@ -411,12 +427,18 @@ test('update reconciles both aliases, retains original lock fields and restores 
   checkTree(codex, '6667ba9');
 });
 
-test('departing installer compensates failed handover and restores before a real legacy child', () => {
+test('legacy rollback commits restoration before handover even when the child fails', () => {
+  const before = read(lock);
   ok(run(managed, 'install', '--version', 'v0.1.0-beta.1'));
-  const post = readLock();
   const cli = path.join(src, 'scripts', 'cli.mjs');
   const current = read(cli);
-  fs.writeFileSync(cli, git(repo, 'show', '92941b3:scripts/cli.mjs'));
+  const legacy = git(repo, 'show', '92941b3:scripts/cli.mjs').replace(/^#!.*\n/, '');
+  fs.writeFileSync(cli, `import probe from 'node:fs';
+    if (process.argv.includes('update')) {
+      if (probe.readdirSync(${JSON.stringify(recovery)}).some(p => p.endsWith('.json')) ||
+          probe.readFileSync(${JSON.stringify(lock)}, 'utf8') !== ${JSON.stringify(before)}) throw Error('restore not committed');
+    }
+    ${legacy}`);
   release('legacy');
   git(src, 'push', '-q', origin, 'legacy');
   fs.writeFileSync(cli, current);
@@ -425,36 +447,12 @@ test('departing installer compensates failed handover and restores before a real
   const failed = run(managed, 'update', '--version', 'legacy');
   assert.notEqual(failed.status, 0);
   assert.match(failed.stderr, /factory-extra/);
-  checkTree(codex, pin);
-  assert.deepEqual(readLock(), post);
+  checkTree(codex, '6667ba9');
+  checkTree(claude, 'f36c3db');
+  assert.equal(read(lock), before);
+  assert.deepEqual(fs.readdirSync(recovery), []);
   fs.rmdirSync(collision);
-  const manifest = path.join(home, '.agentic-dev-factory', 'install.json');
-  const hook = path.join(tmp, 'receipt.cjs');
-  for (const interrupt of [true, false]) {
-    // Only the parent is hooked. Its second manifest read follows child success.
-    fs.writeFileSync(hook, `const fs = require('node:fs'), read = fs.readFileSync;
-      let seen = false;
-      fs.readFileSync = function(file, ...args) {
-        if (file === ${JSON.stringify(manifest)}) {
-          if (seen) { ${interrupt ? 'process.exit(72)' : "throw Error('unreadable child manifest')"}; }
-          seen = true;
-        }
-        return read(file, ...args);
-      };`);
-    const result = spawnSync(process.execPath, ['--require', hook, path.join(managed, 'scripts', 'cli.mjs'),
-      '--home', home, 'update', '--version', 'legacy'], { env, encoding: 'utf8' });
-    assert.equal(result.status, interrupt ? 72 : 0, result.stderr);
-    if (!interrupt) assert.match(result.stderr, /rollback succeeded.*unreadable child manifest/);
-    assert.equal(git(managed, 'rev-parse', 'HEAD'), git(src, 'rev-parse', 'legacy'));
-    assert.ok(exists(path.join(recovery, `${codex}.pending.json`)));
-    const output = ok(run(clone, 'uninstall'));
-    assert.match(output, /finished interrupted transition/);
-    assert.doesNotMatch(output, /recovered interrupted transition|restored original snapshot/);
-    assert.deepEqual(fs.readdirSync(recovery), []);
-    checkTree(codex, '6667ba9');
-    checkTree(claude, 'f36c3db');
-    ok(run(managed, 'install', '--version', 'v0.1.0-beta.1'));
-  }
+  assert.match(ok(run(managed, 'install')), /reconciled/);
   ok(run(managed, 'update', '--version', 'legacy'));
   checkTree(codex, '6667ba9');
   checkTree(claude, 'f36c3db');
