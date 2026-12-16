@@ -266,6 +266,48 @@ test('only the creator releases the home lock; handover rewrites only its own re
   assert.deepEqual(code.match(/replaceRecord\(mutex,.*$/gm), ['replaceRecord(mutex, owned, JSON.stringify(owner));']);
 });
 
+test('foreign reservations survive every command and a replacement survives creator exit', () => {
+  const mutex = path.join(path.dirname(managed), 'install.lock');
+  const foreign = JSON.stringify({ host: 'elsewhere', pids: [42], started: 1 });
+  fs.writeFileSync(mutex, foreign, { flag: 'wx' });
+  for (const command of ['install', 'update', 'uninstall', 'status', 'list', 'check']) {
+    const result = run(clone, command);
+    if (['install', 'update', 'uninstall'].includes(command)) {
+      assert.equal(result.status, 1);
+      for (const text of [mutex, 'elsewhere', '1970-01-01T00:00:00.001Z', 'Git subprocesses', 'git or node', vendor,
+        globalDir(claude), globalDir(codex), `delete ${mutex} and run again`]) assert.ok(result.stderr.includes(text), result.stderr);
+    } else ok(result);
+    assert.equal(read(mutex), foreign, command);
+  }
+  fs.unlinkSync(mutex);
+  const hook = path.join(tmp, 'foreign.cjs');
+  fs.writeFileSync(hook, `process.on('exit', () => {
+    const fs = require('node:fs'), file = ${JSON.stringify(mutex)};
+    require('node:assert/strict').equal(JSON.parse(fs.readFileSync(file)).pid, process.pid);
+    fs.writeFileSync(file, ${JSON.stringify(foreign)});
+  });`);
+  ok(spawnSync(process.execPath, ['--require', hook, path.join(clone, 'scripts', 'cli.mjs'), 'uninstall', '--home', home], { env, encoding: 'utf8' }));
+  assert.equal(read(mutex), foreign);
+  fs.unlinkSync(mutex);
+  ok(run(clone, 'uninstall'));
+  assert.ok(!exists(mutex));
+});
+
+test('only unreferenced generated staging directories are swept', () => {
+  const isolated = path.join(tmp, 'orphan');
+  const base = path.join(isolated, '.factory', 'reconcile');
+  fs.mkdirSync(base, { recursive: true });
+  const orphan = fs.mkdtempSync(path.join(base, '.stage-'));
+  const kept = fs.mkdtempSync(path.join(base, '.stage-'));
+  fs.writeFileSync(path.join(base, 'other.pending.json'), JSON.stringify({ stage: path.join(kept, claude) }));
+  fs.mkdirSync(path.join(base, '.stage-abcdefg'));
+  fs.writeFileSync(path.join(base, '.stage-123456'), 'mine');
+  fs.symlinkSync(kept, path.join(base, '.stage-abcdef'), windows ? 'junction' : 'dir');
+  const before = fs.readdirSync(base).filter(p => p !== path.basename(orphan));
+  assert.ok(ok(run(clone, 'uninstall', '--home', isolated)).includes(orphan));
+  assert.deepEqual(fs.readdirSync(base), before);
+});
+
 test('a live swap is protected and a dead reservation needs explicit removal before recovery', { skip: windows }, () => {
   const hook = path.join(tmp, 'interrupt.cjs');
   fs.writeFileSync(hook, `const fs = require('node:fs'), rename = fs.renameSync;
@@ -285,10 +327,11 @@ test('a live swap is protected and a dead reservation needs explicit removal bef
   const owner = JSON.parse(read(mutex));
   assert.deepEqual(owner.pids, [failed.pid]);
   assert.equal(owner.host, os.hostname());
-  assert.ok(failed.stdout.includes(`host: ${owner.host}, PIDs: ${failed.pid}, started: ${owner.started}, appears alive: true`));
+  assert.ok(failed.stdout.includes(`host: ${owner.host}, PIDs: ${failed.pid}, started: ${new Date(owner.started).toISOString()}; a PID appears alive`));
   const refused = run(clone, 'install');
   assert.equal(refused.status, 1);
-  assert.ok(refused.stderr.includes(`no Factory command appears to be running; if that is right, delete ${mutex} and run again`));
+  assert.match(refused.stderr, /listed PIDs not found.*Git subprocesses.*git or node/);
+  assert.ok(refused.stderr.includes(`Only if none are running, delete ${mutex} and run again`));
   assert.deepEqual(JSON.parse(read(mutex)), owner);
   assert.ok(!exists(path.join(base, 'install.json')));
   assert.ok(!exists(skill('claude', 'factory-run')));
@@ -457,10 +500,11 @@ test('every restore path preserves drift and repairs clean and interrupted swaps
   writeLock(baseline);
   const bytes = read(lock);
   for (const route of ['compensation', 'restart', 'uninstall', 'handover']) {
-    for (const scenario of ['lock', 'folder', 'partial', 'clean']) {
+    for (const scenario of ['lock', 'late', 'folder', 'partial', 'clean']) {
       const label = `${route}: ${scenario}`;
       const pending = route === 'compensation' || route === 'restart' || scenario === 'partial';
-      const drift = scenario === 'lock' || scenario === 'folder';
+      const late = scenario === 'late';
+      const drift = scenario === 'lock' || late || scenario === 'folder';
       // Establish a manifest without reconciling, then interrupt the next
       // install either during evacuation or immediately before its receipt.
       env.GIT_ALLOW_PROTOCOL = 'file';
@@ -468,45 +512,65 @@ test('every restore path preserves drift and repairs clean and interrupted swaps
       finally { delete env.GIT_ALLOW_PROTOCOL; }
       fs.writeFileSync(hook, `const fs = require('node:fs'), rename = fs.renameSync;
         const lock = ${JSON.stringify(lock)}, folder = ${JSON.stringify(globalDir(claude))};
+        function editEntry() {
+          const data = JSON.parse(fs.readFileSync(lock));
+          data.skills['claude-delegate'].source = 'personal';
+          fs.writeFileSync(lock, JSON.stringify(data, null, 2) + '\\n');
+        }
+        function duringRestore(from, to) {
+          if (require('node:path').dirname(from) === folder) {
+            fs.renameSync = rename;
+            editEntry();
+          }
+          rename(from, to);
+        }
         fs.renameSync = function(from, to) {
           const partial = ${scenario === 'partial'};
           if (partial) rename(from, to);
           if (partial ? to.includes('claude-delegate-old') && !fs.readdirSync(folder).length : to === ${JSON.stringify(manifest)}) {
-            fs.renameSync = rename;
-            if (${scenario === 'lock'}) {
-              const data = JSON.parse(fs.readFileSync(lock));
-              data.skills['claude-delegate'].source = 'personal';
-              fs.writeFileSync(lock, JSON.stringify(data, null, 2) + '\\n');
-            }
+            fs.renameSync = ${late} ? duringRestore : rename;
+            if (${scenario === 'lock'}) editEntry();
             if (${scenario === 'folder'}) fs.appendFileSync(${JSON.stringify(relay(claude))}, 'personal');
             if (${route === 'compensation'}) throw Error('matrix failure');
             if (${pending}) process.exit(72);
           }
           if (!partial) rename(from, to);
-        };`);
+        };
+        if (process.env.MATRIX_RESTORE) fs.renameSync = duringRestore;`);
       env.NODE_OPTIONS = `--require="${hook.replaceAll('\\', '/')}"`;
       let result;
       try { result = run(managed, 'install'); } finally { delete env.NODE_OPTIONS; }
       assert.equal(result.status, route === 'compensation' ? 1 : pending ? 72 : 0, label + result.stderr);
       if (route === 'compensation') assert.match(result.stderr, /matrix failure/);
+      const restore = (...args) => {
+        if (!late) return run(managed, ...args);
+        env.NODE_OPTIONS = `--require="${hook.replaceAll('\\', '/')}"`;
+        env.MATRIX_RESTORE = '1';
+        try { return run(managed, ...args); } finally { delete env.NODE_OPTIONS; delete env.MATRIX_RESTORE; }
+      };
       if (route === 'restart') {
         env.GIT_ALLOW_PROTOCOL = 'file';
-        try { result = run(managed, 'install'); } finally { delete env.GIT_ALLOW_PROTOCOL; }
+        try { result = restore('install'); } finally { delete env.GIT_ALLOW_PROTOCOL; }
         ok(result);
       } else if (route === 'uninstall') {
-        result = run(managed, 'uninstall');
-        ok(result);
+        result = restore('uninstall');
+        assert.equal(result.status, late ? 1 : 0, label + result.stderr);
       } else if (route === 'handover') {
-        result = run(managed, 'update', '--version', 'matrix-legacy');
-        assert.equal(result.status, 73, label + result.stderr);
-        assert.match(result.stdout, /legacy entered/);
+        result = restore('update', '--version', 'matrix-legacy');
+        assert.equal(result.status, late ? 1 : 73, label + result.stderr);
+        assert.equal(result.stdout.includes('legacy entered'), !late);
       }
       if (drift) {
+        if (late) {
+          assert.ok(exists(marker), label);
+          assert.ok(exists(path.dirname(JSON.parse(read(marker)).stage)), label);
+          checkTree(claude, pin);
+        }
         assert.ok((result.stdout + result.stderr).includes(pending ? marker : record), label);
         const post = JSON.parse(read(record)).at(-1).after;
         const expected = structuredClone(baseline);
         expected.skills[claude] = structuredClone(post.entry);
-        if (scenario === 'lock') expected.skills[claude].source = 'personal';
+        if (scenario === 'lock' || late) expected.skills[claude].source = 'personal';
         assert.equal(read(lock), JSON.stringify(expected, null, 2) + '\n', label);
         const pinned = blob(claude, pin, 'scripts/relay.mjs');
         assert.equal(read(relay(claude)), pinned.toString() + (scenario === 'folder' ? 'personal' : ''), label);
@@ -553,6 +617,19 @@ test('legacy rollback commits restoration before handover even when the child fa
   assert.deepEqual(fs.readdirSync(recovery), []);
   fs.rmdirSync(collision);
   assert.match(ok(run(managed, 'install')), /reconciled/);
+  const edit = path.join(globalDir(claude), 'personal');
+  fs.writeFileSync(edit, 'keep');
+  ok(run(managed, 'uninstall'));
+  fs.unlinkSync(edit);
+  fs.mkdirSync(collision);
+  const noManifest = run(managed, 'install', '--version', 'legacy');
+  assert.match(noManifest.stderr, /factory-extra/);
+  assert.equal(noManifest.status, 1);
+  checkTree(claude, 'f36c3db');
+  assert.ok(!exists(path.join(path.dirname(managed), 'install.json')));
+  assert.match(ok(run(managed, 'status')), /not installed/);
+  fs.rmdirSync(collision);
+  ok(run(managed, 'install', '--version', 'v0.1.0-beta.1'));
   ok(run(managed, 'update', '--version', 'legacy'));
   checkTree(codex, '6667ba9');
   checkTree(claude, 'f36c3db');

@@ -89,7 +89,8 @@ function parse(argv) {
 
 function context(opts) {
   opts.home = canonical(opts.home);
-  const base = path.join(opts.home, '.agentic-dev-factory');
+  const location = path.join(opts.home, '.agentic-dev-factory');
+  const base = fs.existsSync(location) ? real(location) : location;
   const ctx = {
     ...opts,
     base,
@@ -197,7 +198,7 @@ async function handOver(ctx, source, args, restore) {
     if (restore && !/^\/\/ adf:delegate-reconciliation-v1$/m.test(fs.readFileSync(script, 'utf8'))) {
       const transition = reconcileDelegates(ctx, undo, true);
       if (transition) {
-        writeManifest(ctx, { ...ctx.manifest, reconciliation: transition.id });
+        if (ctx.manifest) writeManifest(ctx, { ...ctx.manifest, reconciliation: transition.id });
         undo.length = 0;
         for (const plan of transition.plans) fs.unlinkSync(plan.pending);
       }
@@ -213,8 +214,15 @@ async function handOver(ctx, source, args, restore) {
       stdio: ['inherit', 'inherit', 'inherit', 'ipc'], env: { ...process.env, ADF_HANDED_OVER: '1' },
     });
     ctx.child = child;
-    const exited = new Promise(resolve => child.once('close', resolve));
-    child.on('error', e => console.error(e.message));
+    // Disconnecting the unopened gate can suppress 'close'. Track the process
+    // itself; a failed spawn has no process and emits only 'error'.
+    const exited = new Promise(resolve => {
+      child.once('exit', resolve);
+      child.on('error', e => {
+        console.error(e.message);
+        if (!child.pid) resolve(1);
+      });
+    });
     try {
       if (child.pid) {
         ctx.addWriter?.(child.pid);
@@ -659,10 +667,21 @@ function restoreDelegate(ctx, plan, file, undo, check) {
     if (undo) plan.publishing = true;
     else plan.reverting = true;
     writePending(plan, readRecord(pending));
-    if (!atTarget) {
-      lock.skills[name] = to.entry;
-      replaceRecord(file, lock.before, lockText(lock.data), true);
-    } else if (!same(readRecord(file), lock.before)) die(`conflict: ${file} changed`);
+    try {
+      if (!atTarget) {
+        lock.skills[name] = to.entry;
+        replaceRecord(file, lock.before, lockText(lock.data), true);
+      } else if (!same(readRecord(file), lock.before)) die(`conflict: ${file} changed`);
+    } catch (e) {
+      // Publication compares the full file. If another writer changed this
+      // entry during the swap, reverse only this call's moves, even on undo.
+      if (!same(readLock(file).skills?.[name] ?? null, entry)) {
+        moveItems(check, dir, source, incoming);
+        moveItems(check, dest, dir, outgoing);
+        die(`folder or lock drift: ${e.message}; kept backup: ${pending}, ${record}`);
+      }
+      throw e;
+    }
     if (undo) {
       plan.published = true;
       writePending(plan, readRecord(pending));
@@ -696,6 +715,7 @@ function cleanWork(work) {
     };
     if (!WINDOWS) writable(work);
     fs.rmSync(work, { recursive: true, force: true });
+    return true;
   } catch { console.error(`could not clean ${work}`); }
 }
 
@@ -724,7 +744,7 @@ function publishLock(file, text) {
 
 function reserveHome(ctx) {
   const mutex = path.join(ctx.base, 'install.lock');
-  const owner = { pid: process.pid, pids: [process.pid], host: os.hostname(), started: Date.now() };
+  const owner = { pid: process.pid, pids: [process.pid], host: os.hostname(), started: Date.now(), untrackedGitPossible: true };
   ctx.stages = [];
   process.once('exit', () => {
     for (const { pending, work } of ctx.stages) if (!lstat(pending)) cleanWork(work);
@@ -738,11 +758,17 @@ function reserveHome(ctx) {
     const alive = local && pids.length ? pids.some(pid => {
       try { process.kill(pid, 0); return true; } catch (e) { return e.code !== 'ESRCH'; }
     }) : 'unknown';
-    const details = `host: ${holder?.host ?? 'unknown'}, PIDs: ${pids.join(', ') || 'unknown'}, started: ${holder?.started ?? 'unknown'}, appears alive: ${alive}`;
-    die(`Factory lock: ${mutex} (${details})` + (alive === false ? `; no Factory command appears to be running; if that is right, delete ${mutex} and run again` : ''));
+    const started = new Date(holder?.started ?? NaN).toJSON() ?? 'unknown';
+    const state = alive === true ? 'a PID appears alive (a reused PID can look alive)' :
+      alive === false ? 'listed PIDs not found' : 'PID status unknown';
+    const paths = [ctx.base, ctx.vendorDir, ...roots.flatMap(root =>
+      ['claude-delegate', 'codex-delegate'].map(name => path.join(ctx.home, root, 'skills', name)))];
+    die(`Factory lock: ${mutex} (host: ${holder?.host ?? 'unknown'}, PIDs: ${pids.join(', ') || 'unknown'}, started: ${started}; ${state}). ` +
+      `The Factory command may still have Git subprocesses running. Check all hosts sharing this home for running git or node processes whose arguments include: ${paths.join(', ')}. ` +
+      `Only if none are running, delete ${mutex} and run again`);
   }
   if (stat(mutex)) return occupied();
-  fs.mkdirSync(ctx.base, { recursive: true });
+  const created = fs.mkdirSync(ctx.base, { recursive: true });
   try { publishLock(mutex, JSON.stringify(owner)); }
   catch (e) { if (e.code === 'EEXIST') return occupied(); throw e; }
   let owned = readRecord(mutex);
@@ -755,7 +781,31 @@ function reserveHome(ctx) {
     if (ctx.child) return;
     try { if (same(readRecord(mutex), owned)) fs.unlinkSync(mutex); }
     catch (e) { console.error(`could not release ${mutex}: ${e.message}`); }
+    if (created && ctx.command === 'uninstall') {
+      try { fs.rmdirSync(ctx.base); } catch (e) {
+        if (!['ENOTEMPTY', 'EEXIST', 'ENOENT'].includes(e.code)) console.error(e.message);
+      }
+    }
   });
+}
+
+const stageName = /^\.stage-[A-Za-z0-9]{6}$/;
+
+function sweepStages(base) {
+  const items = fs.readdirSync(base, { withFileTypes: true });
+  const referenced = new Set();
+  for (const item of items) {
+    if (!item.name.endsWith('.pending.json')) continue;
+    // If a marker cannot be understood, no stage is known to be orphaned.
+    const { stage } = JSON.parse(readRecord(path.join(base, item.name)).raw);
+    referenced.add(path.dirname(stage));
+  }
+  for (const item of items) {
+    const work = path.join(base, item.name);
+    if (item.isDirectory() && stageName.test(item.name) && !referenced.has(work) && cleanWork(work)) {
+      console.log(`removed orphan staging directory: ${work}`);
+    }
+  }
 }
 
 function reconcileDelegates(ctx, undo, restore = false, removing = false) {
@@ -773,6 +823,7 @@ function reconcileDelegates(ctx, undo, restore = false, removing = false) {
     if (names.some(present) || !lstat(path.dirname(base))?.isSymbolicLink()) console.log(`left global delegates: ${e.message}`);
     return;
   }
+  try { sweepStages(base); } catch (e) { console.log(`left staging directories: ${e.message}`); }
   const ready = [];
   for (const name of names) {
     const record = path.join(base, `${name}.json`), pending = path.join(base, `${name}.pending.json`);
@@ -782,7 +833,7 @@ function reconcileDelegates(ctx, undo, restore = false, removing = false) {
         const plan = JSON.parse(marker.raw);
         const work = path.dirname(plan.stage);
         if (plan.name !== name || plan.record !== record || plan.pending !== pending || path.dirname(work) !== base ||
-            !/^\.stage-\w+$/.test(path.basename(work)) || plan.stage !== path.join(work, name)) die(`invalid marker: ${pending}`);
+            !stageName.test(path.basename(work)) || plan.stage !== path.join(work, name)) die(`invalid marker: ${pending}`);
         const committed = plan.publishing && (plan.removing ? !ctx.manifest :
           plan.id === ctx.manifest?.reconciliation);
         if (committed) fs.unlinkSync(pending);

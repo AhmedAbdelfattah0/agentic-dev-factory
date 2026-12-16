@@ -45,6 +45,13 @@ pins() {
 }
 
 # --- one-line install ---------------------------------------------------------
+check "uninstall on a fresh home leaves no managed folder" 'HOME="$H" node "$repo/scripts/cli.mjs" uninstall && [ ! -e "$H/.agentic-dev-factory" ]'
+mkdir "$H/.agentic-dev-factory"
+mutex="$H/.agentic-dev-factory/install.lock"
+: >"$mutex"
+out=$(HOME="$H" bash "$repo/install.sh" 2>&1); code=$?
+check "bootstrap refuses an empty reservation before cloning the app" '[ "$code" = 1 ] && [[ "$out" == *"PIDs: unknown"*"delete $mutex and run again"* ]] && [ -f "$mutex" ] && [ ! -e "$H/.agentic-dev-factory/app" ]'
+rm "$mutex"
 out=$(HOME="$H" bash "$repo/install.sh" 2>&1); code=$?
 check "curl method: exits 0" '[ "$code" = 0 ]'
 [ "$code" = 0 ] || echo "$out"
@@ -60,20 +67,28 @@ check "status: all links ok" 'run status | grep -q "12 ok, 0 broken"'
 check "list: shows installed" 'run list | grep -q "factory-run .*claude, codex"'
 check "check: quiet when current" '[ -z "$(run check)" ]'
 
-mutex="$H/.agentic-dev-factory/install.lock"
 echo personal >"$mutex.stale-backup"
 node -e 'console.log(JSON.stringify({pids: [process.pid, process.ppid], host: require("os").hostname(), started: 1}))' >"$mutex"
 cp "$mutex" "$tmp/owner"
 cp "$H/.agentic-dev-factory/install.json" "$tmp/installed"
 for command in install update uninstall 'update --version v0.1.0-beta.1'; do
   out=$(run $command 2>&1); code=$?
-  check "$command: live child still holds a dead parent's reservation" '[ "$code" = 1 ] && [[ "$out" == *"appears alive: true"* && "$out" != *"delete "* ]] && cmp "$tmp/owner" "$mutex" && cmp "$tmp/installed" "$H/.agentic-dev-factory/install.json" && [ -L "$H/.claude/skills/factory-run" ]'
+  check "$command: live child still holds a dead parent's reservation" '[ "$code" = 1 ] && [[ "$out" == *"appears alive (a reused PID can look alive)"*"Only if none are running, delete $mutex"* ]] && cmp "$tmp/owner" "$mutex" && cmp "$tmp/installed" "$H/.agentic-dev-factory/install.json" && [ -L "$H/.claude/skills/factory-run" ]'
 done
 rm "$mutex"
 check "a personal stale-named backup survives acquisition and release" 'run install && [ ! -e "$mutex" ] && [ "$(cat "$mutex.stale-backup")" = personal ]'
 
 # --- update and rollback -------------------------------------------------------
 release v0.1.0-beta.2
+cat >"$tmp/gate.cjs" <<'EOF'
+const fs = require('node:fs'), rename = fs.renameSync;
+fs.renameSync = function(from, to) {
+  if (to.endsWith('/install.lock')) throw Error('PID publication failed');
+  return rename(from, to);
+};
+EOF
+out=$(NODE_OPTIONS="--require=$tmp/gate.cjs" run update 2>&1); code=$?
+check "failed PID publication reports the error, restores the app and releases the lock" '[ "$code" = 1 ] && [[ "$out" == *"PID publication failed"* ]] && [ ! -e "$mutex" ] && [ "$(git -C "$H/.agentic-dev-factory/app" describe --tags)" = v0.1.0-beta.1 ] && cmp "$tmp/installed" "$H/.agentic-dev-factory/install.json" && [ ! -L "$H/.claude/skills/factory-extra" ]'
 rm -f "$H/.agentic-dev-factory/update-check.json"
 check "check: reports the newer release" 'run check | grep -q "v0.1.0-beta.2 is available"'
 check "check: does not update by itself" '[ ! -e "$H/.claude/skills/factory-extra" ]'
@@ -143,8 +158,9 @@ out=$(HOME="$H" bash "$repo/install.sh" 2>&1); code=$?
 check "collision: refused and named" '[ "$code" != 0 ] && printf %s "$out" | grep -q "factory-review"'
 check "collision: nothing linked, theirs intact" '[ ! -e "$H/.claude/skills/factory-run" ] && [ "$(cat "$H/.claude/skills/factory-review/SKILL.md")" = theirs ]'
 H="$tmp/home3"; mkdir -p "$H"
+mkdir "$tmp/linked-base" && ln -s "$tmp/linked-base" "$H/.agentic-dev-factory"
 HOME="$H" bash "$repo/install.sh" --agent codex >/dev/null 2>&1
-check "codex only" '[ -L "$H/.agents/skills/factory-run" ] && [ ! -e "$H/.claude" ]'
+check "codex only through a linked managed base" '[ -L "$H/.agents/skills/factory-run" ] && [ ! -e "$H/.claude" ] && [ ! -e "$tmp/linked-base/install.lock" ]'
 
 # --- clone method: links follow the working copy -----------------------------------
 H="$tmp/home4"; mkdir -p "$H"
