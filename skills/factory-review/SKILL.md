@@ -105,6 +105,7 @@ try {
     fs.writeFileSync(path.join(copy, ".git", "factory-copy.json"), JSON.stringify({...rec, head, stripped}));
   }
   left = [...m.presentAgentConfig(copy), ...extra()];
+  if (init && left.length) throw new Error("agent configuration left after stripping: " + JSON.stringify(left));
   console.log(JSON.stringify({copy, token: rec.token, head, stripped, left}));
 } catch (failure) {
   if (init && copy) { fs.rmSync(copy, {recursive: true, force: true}); console.error("--init failed, so it removed the directory it had just made: " + copy); }
