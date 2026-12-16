@@ -266,6 +266,32 @@ test('only the creator releases the home lock; handover rewrites only its own re
   assert.deepEqual(code.match(/replaceRecord\(mutex,.*$/gm), ['replaceRecord(mutex, owned, JSON.stringify(owner));']);
 });
 
+function checkProcedure(message, mutex) {
+  assert.ok(message.includes('Factory cannot prove that no command (including Git it started) is still running. ' +
+    'Wait for any Factory, install or update command you started in any terminal to finish, or restart the machine. ' +
+    `Then delete ${mutex} and run again`), message);
+  assert.doesNotMatch(message, /git or node|appears alive|listed PIDs not found|delegate-skills|claude-delegate|codex-delegate/);
+  assert.ok(!message.includes(vendor), message);
+}
+
+test('unreadable or malformed holders still give the same safe recovery procedure', () => {
+  const isolated = path.join(tmp, 'diagnostics');
+  const mutex = path.join(isolated, '.agentic-dev-factory', 'install.lock');
+  fs.mkdirSync(path.dirname(mutex), { recursive: true });
+  const invalid = { toString: null, valueOf: null };
+  for (const raw of ['', '{', JSON.stringify({ host: invalid, pids: [invalid], started: invalid }),
+    JSON.stringify({ host: 42, pids: ['1'], started: '2026-01-01' })]) {
+    fs.writeFileSync(mutex, raw);
+    for (const command of ['install', 'update', 'uninstall']) {
+      const result = run(clone, command, '--home', isolated);
+      assert.equal(result.status, 1);
+      assert.match(result.stderr, /host: unknown, PIDs: unknown, started: unknown/);
+      checkProcedure(result.stderr, mutex);
+      assert.equal(read(mutex), raw);
+    }
+  }
+});
+
 test('foreign reservations survive every command and a replacement survives creator exit', () => {
   const mutex = path.join(path.dirname(managed), 'install.lock');
   const foreign = JSON.stringify({ host: 'elsewhere', pids: [42], started: 1 });
@@ -274,8 +300,8 @@ test('foreign reservations survive every command and a replacement survives crea
     const result = run(clone, command);
     if (['install', 'update', 'uninstall'].includes(command)) {
       assert.equal(result.status, 1);
-      for (const text of [mutex, 'elsewhere', '1970-01-01T00:00:00.001Z', 'Git subprocesses', 'git or node', vendor,
-        globalDir(claude), globalDir(codex), `delete ${mutex} and run again`]) assert.ok(result.stderr.includes(text), result.stderr);
+      assert.match(result.stderr, /host: elsewhere, PIDs: 42, started: 1970-01-01T00:00:00\.001Z/);
+      checkProcedure(result.stderr, mutex);
     } else ok(result);
     assert.equal(read(mutex), foreign, command);
   }
@@ -327,11 +353,11 @@ test('a live swap is protected and a dead reservation needs explicit removal bef
   const owner = JSON.parse(read(mutex));
   assert.deepEqual(owner.pids, [failed.pid]);
   assert.equal(owner.host, os.hostname());
-  assert.ok(failed.stdout.includes(`host: ${owner.host}, PIDs: ${failed.pid}, started: ${new Date(owner.started).toISOString()}; a PID appears alive`));
+  assert.ok(failed.stdout.includes(`host: ${owner.host}, PIDs: ${failed.pid}, started: ${new Date(owner.started).toISOString()}`));
+  checkProcedure(failed.stdout, mutex);
   const refused = run(clone, 'install');
   assert.equal(refused.status, 1);
-  assert.match(refused.stderr, /listed PIDs not found.*Git subprocesses.*git or node/);
-  assert.ok(refused.stderr.includes(`Only if none are running, delete ${mutex} and run again`));
+  checkProcedure(refused.stderr, mutex);
   assert.deepEqual(JSON.parse(read(mutex)), owner);
   assert.ok(!exists(path.join(base, 'install.json')));
   assert.ok(!exists(skill('claude', 'factory-run')));
@@ -484,6 +510,124 @@ test('update reconciles both aliases, retains original lock fields and restores 
   checkTree(codex, '6667ba9');
 });
 
+// Change the real lock on the first outgoing rename, after the preflight read.
+// An atomic replacement here is before publication, not inside the final rename.
+const conflicts = ['unrelated', 'target', 'replacement'];
+function concurrentWriter(scenario) {
+  return `const fs = require('node:fs'), rename = fs.renameSync;
+    const lock = ${JSON.stringify(lock)}, folder = ${JSON.stringify(globalDir(claude))};
+    function editEntry() {
+      const data = JSON.parse(fs.readFileSync(lock));
+      data.skills[${JSON.stringify(scenario === 'unrelated' ? 'personal' : claude)}].source = 'personal';
+      fs.writeFileSync(lock, JSON.stringify(data, null, 2) + '\\n');
+    }
+    function duringRestore(from, to) {
+      if (require('node:path').dirname(from) === folder) {
+        fs.renameSync = rename;
+        if (${scenario === 'replacement'}) {
+          fs.copyFileSync(lock, lock + '.external');
+          rename(lock + '.external', lock);
+        } else editEntry();
+        fs.writeFileSync(lock + '.writer', String(fs.statSync(lock).ino));
+      }
+      rename(from, to);
+    }`;
+}
+
+function checkRefusal(result, scenario, before, label) {
+  const expected = structuredClone(before);
+  if (scenario !== 'replacement') expected.skills[scenario === 'target' ? claude : 'personal'].source = 'personal';
+  assert.equal(read(lock), JSON.stringify(expected, null, 2) + '\n', label);
+  assert.equal(String(fs.statSync(lock).ino), read(lock + '.writer'), label);
+  fs.unlinkSync(lock + '.writer');
+  assert.match(result.stdout + result.stderr, /conflict/, label);
+  checkBackup(result, label);
+}
+
+function checkBackup(result, label) {
+  assert.equal(result.status, 1, label + result.stderr);
+  const marker = path.join(recovery, `${claude}.pending.json`);
+  const { stage } = JSON.parse(read(marker));
+  const message = result.stdout + result.stderr;
+  assert.match(message, /kept backup:/, label);
+  for (const file of [marker, `${stage}-old`, path.join(recovery, `${claude}.json`)]) assert.ok(message.includes(file), message);
+  assert.ok(exists(stage) && exists(`${stage}-old`), label);
+}
+
+test('refused forward publication and reverse restart preserve the prior tree and concurrent lock', () => {
+  const before = read(lock), baseline = readLock();
+  baseline.skills[codex] = { source: 'independent' };
+  const hook = path.join(tmp, 'publication.cjs');
+  const manifest = path.join(path.dirname(managed), 'install.json');
+  const hooked = command => spawnSync(process.execPath, ['--require', hook, path.join(clone, 'scripts', 'cli.mjs'), command, '--home', home], { env, encoding: 'utf8' });
+  for (const route of ['reverse restart', 'forward']) {
+    for (const scenario of conflicts) {
+      const label = `${route}: ${scenario}`;
+      writeLock(baseline);
+      if (route === 'reverse restart') {
+        ok(run(managed, 'install', '--version', 'v0.1.0-beta.1'));
+        checkTree(claude, pin);
+        // Interrupt a real uninstall after restoring the original folder and
+        // lock, before removing its manifest. Restart must undo that restore.
+        fs.writeFileSync(hook, `const fs = require('node:fs'), remove = fs.rmSync;
+          fs.rmSync = function(file, ...args) {
+            if (file === ${JSON.stringify(manifest)}) process.exit(72);
+            return remove(file, ...args);
+          };`);
+        assert.equal(hooked('uninstall').status, 72, label);
+        assert.ok(exists(manifest));
+        assert.deepEqual(readLock(), baseline);
+      }
+      checkTree(claude, 'f36c3db');
+      fs.writeFileSync(hook, concurrentWriter(scenario) + '\nfs.renameSync = duringRestore;');
+      const result = hooked(route === 'forward' ? 'install' : 'uninstall');
+      assert.ok(exists(lock + '.writer'), label + result.stdout + result.stderr);
+      checkTree(claude, 'f36c3db');
+      checkRefusal(result, scenario, baseline, label);
+      writeLock(baseline);
+      assert.match(ok(run(managed, 'uninstall')), /recovered interrupted transition/);
+      assert.deepEqual(fs.readdirSync(recovery), [], label);
+      checkTree(claude, 'f36c3db');
+      assert.deepEqual(readLock(), baseline);
+    }
+  }
+  fs.writeFileSync(lock, before);
+});
+
+test('a lock rename error reverses the tree only when publication was definitely refused', () => {
+  const hook = path.join(tmp, 'rename-error.cjs');
+  const before = read(lock);
+  for (const phase of ['before', 'after', 'published edit']) {
+    fs.writeFileSync(hook, `const fs = require('node:fs'), rename = fs.renameSync;
+      fs.renameSync = function(from, to) {
+        if (to !== ${JSON.stringify(lock)}) return rename(from, to);
+        fs.renameSync = rename;
+        if (${phase !== 'before'}) rename(from, to);
+        if (${phase === 'published edit'}) {
+          const data = JSON.parse(fs.readFileSync(to));
+          data.skills.personal.source = 'personal';
+          fs.writeFileSync(to, JSON.stringify(data, null, 2) + '\\n');
+        } else throw Error('lock rename failed ${phase}');
+      };`);
+    const result = spawnSync(process.execPath, ['--require', hook, path.join(clone, 'scripts', 'cli.mjs'), 'install', '--home', home], { env, encoding: 'utf8' });
+    checkBackup(result, phase);
+    assert.match(result.stderr, phase === 'published edit' ? /conflict/ : /lock rename failed/);
+    checkTree(claude, phase === 'before' ? 'f36c3db' : pin);
+    const expected = JSON.parse(before);
+    if (phase === 'published edit') expected.skills.personal.source = 'personal';
+    if (phase === 'before') assert.equal(read(lock), before);
+    else {
+      assert.equal(readLock().skills[claude].skillFolderHash, git(delegates, 'rev-parse', `${pin}:skills/${claude}`));
+      assert.deepEqual(readLock().skills.personal, expected.skills.personal);
+    }
+    assert.match(ok(run(clone, 'uninstall')), /recovered interrupted transition/);
+    assert.deepEqual(readLock(), expected);
+    checkTree(claude, 'f36c3db');
+    assert.deepEqual(fs.readdirSync(recovery), []);
+  }
+  fs.writeFileSync(lock, before);
+});
+
 test('every restore path preserves drift and repairs clean and interrupted swaps exactly', () => {
   const cli = path.join(src, 'scripts', 'cli.mjs'), current = read(cli);
   fs.writeFileSync(cli, `console.log('legacy entered'); process.exit(73);`);
@@ -500,30 +644,17 @@ test('every restore path preserves drift and repairs clean and interrupted swaps
   writeLock(baseline);
   const bytes = read(lock);
   for (const route of ['compensation', 'restart', 'uninstall', 'handover']) {
-    for (const scenario of ['lock', 'late', 'folder', 'partial', 'clean']) {
+    for (const scenario of ['lock', ...conflicts, 'folder', 'partial', 'clean']) {
       const label = `${route}: ${scenario}`;
       const pending = route === 'compensation' || route === 'restart' || scenario === 'partial';
-      const late = scenario === 'late';
+      const late = conflicts.includes(scenario);
       const drift = scenario === 'lock' || late || scenario === 'folder';
       // Establish a manifest without reconciling, then interrupt the next
       // install either during evacuation or immediately before its receipt.
       env.GIT_ALLOW_PROTOCOL = 'file';
       try { ok(run(managed, 'install', '--version', 'v0.1.0-beta.1')); }
       finally { delete env.GIT_ALLOW_PROTOCOL; }
-      fs.writeFileSync(hook, `const fs = require('node:fs'), rename = fs.renameSync;
-        const lock = ${JSON.stringify(lock)}, folder = ${JSON.stringify(globalDir(claude))};
-        function editEntry() {
-          const data = JSON.parse(fs.readFileSync(lock));
-          data.skills['claude-delegate'].source = 'personal';
-          fs.writeFileSync(lock, JSON.stringify(data, null, 2) + '\\n');
-        }
-        function duringRestore(from, to) {
-          if (require('node:path').dirname(from) === folder) {
-            fs.renameSync = rename;
-            editEntry();
-          }
-          rename(from, to);
-        }
+      fs.writeFileSync(hook, `${concurrentWriter(scenario)}
         fs.renameSync = function(from, to) {
           const partial = ${scenario === 'partial'};
           if (partial) rename(from, to);
@@ -551,7 +682,7 @@ test('every restore path preserves drift and repairs clean and interrupted swaps
       if (route === 'restart') {
         env.GIT_ALLOW_PROTOCOL = 'file';
         try { result = restore('install'); } finally { delete env.GIT_ALLOW_PROTOCOL; }
-        ok(result);
+        assert.equal(result.status, late ? 1 : 0, label + result.stderr);
       } else if (route === 'uninstall') {
         result = restore('uninstall');
         assert.equal(result.status, late ? 1 : 0, label + result.stderr);
@@ -561,21 +692,17 @@ test('every restore path preserves drift and repairs clean and interrupted swaps
         assert.equal(result.stdout.includes('legacy entered'), !late);
       }
       if (drift) {
-        if (late) {
-          assert.ok(exists(marker), label);
-          assert.ok(exists(path.dirname(JSON.parse(read(marker)).stage)), label);
-          checkTree(claude, pin);
-        }
         assert.ok((result.stdout + result.stderr).includes(pending ? marker : record), label);
         const post = JSON.parse(read(record)).at(-1).after;
         const expected = structuredClone(baseline);
         expected.skills[claude] = structuredClone(post.entry);
-        if (scenario === 'lock' || late) expected.skills[claude].source = 'personal';
-        assert.equal(read(lock), JSON.stringify(expected, null, 2) + '\n', label);
+        if (scenario === 'lock') expected.skills[claude].source = 'personal';
+        if (late) checkRefusal(result, scenario, expected, label);
+        else assert.equal(read(lock), JSON.stringify(expected, null, 2) + '\n', label);
         const pinned = blob(claude, pin, 'scripts/relay.mjs');
         assert.equal(read(relay(claude)), pinned.toString() + (scenario === 'folder' ? 'personal' : ''), label);
         // Resolve the edit and let normal recovery consume the kept backup.
-        fs.writeFileSync(relay(claude), pinned);
+        if (scenario === 'folder') fs.writeFileSync(relay(claude), pinned);
         checkTree(claude, pin);
         writeLock({ ...baseline, skills: { ...baseline.skills, [claude]: post.entry } });
         if (route === 'uninstall') ok(run(managed, 'install', '--version', 'v0.1.0-beta.1'));

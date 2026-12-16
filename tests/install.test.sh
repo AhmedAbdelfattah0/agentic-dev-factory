@@ -46,12 +46,27 @@ pins() {
 
 # --- one-line install ---------------------------------------------------------
 check "uninstall on a fresh home leaves no managed folder" 'HOME="$H" node "$repo/scripts/cli.mjs" uninstall && [ ! -e "$H/.agentic-dev-factory" ]'
-mkdir "$H/.agentic-dev-factory"
+for branch in fresh current legacy; do
+  occupied="$tmp/$branch"
+  app="$occupied/.agentic-dev-factory/app"
+  mutex="$occupied/.agentic-dev-factory/install.lock"
+  mkdir -p "${app%/*}" "$occupied/.agents/skills/claude-delegate"
+  : >"$mutex"
+  echo personal >"$occupied/.agents/skills/claude-delegate/SKILL.md"
+  if [ "$branch" != fresh ]; then
+    git clone -q "$ADF_REPO_URL" "$app" || exit 1
+    if [ "$branch" = legacy ]; then
+      # A matching older checkout must not be dispatched before reservation.
+      echo 'import fs from "node:fs"; fs.writeFileSync(process.env.HOME + "/entered", "legacy");' >"$app/scripts/cli.mjs"
+      git -C "$app" commit -qm legacy -- scripts/cli.mjs || exit 1
+    fi
+  fi
+  cp -R "$occupied" "$occupied-before" || exit 1
+  out=$(HOME="$occupied" bash "$repo/install.sh" 2>&1); code=$?
+  check "bootstrap refuses an empty reservation before changing a $branch home" \
+    '[ "$code" = 1 ] && [[ "$out" == *"PIDs: unknown"*"delete $mutex and run again"* ]] && diff -r "$occupied-before" "$occupied"'
+done
 mutex="$H/.agentic-dev-factory/install.lock"
-: >"$mutex"
-out=$(HOME="$H" bash "$repo/install.sh" 2>&1); code=$?
-check "bootstrap refuses an empty reservation before cloning the app" '[ "$code" = 1 ] && [[ "$out" == *"PIDs: unknown"*"delete $mutex and run again"* ]] && [ -f "$mutex" ] && [ ! -e "$H/.agentic-dev-factory/app" ]'
-rm "$mutex"
 out=$(HOME="$H" bash "$repo/install.sh" 2>&1); code=$?
 check "curl method: exits 0" '[ "$code" = 0 ]'
 [ "$code" = 0 ] || echo "$out"
@@ -73,7 +88,7 @@ cp "$mutex" "$tmp/owner"
 cp "$H/.agentic-dev-factory/install.json" "$tmp/installed"
 for command in install update uninstall 'update --version v0.1.0-beta.1'; do
   out=$(run $command 2>&1); code=$?
-  check "$command: live child still holds a dead parent's reservation" '[ "$code" = 1 ] && [[ "$out" == *"appears alive (a reused PID can look alive)"*"Only if none are running, delete $mutex"* ]] && cmp "$tmp/owner" "$mutex" && cmp "$tmp/installed" "$H/.agentic-dev-factory/install.json" && [ -L "$H/.claude/skills/factory-run" ]'
+  check "$command: live child still holds a dead parent's reservation" '[ "$code" = 1 ] && [[ "$out" == *"PIDs: "*", $$,"*"restart the machine. Then delete $mutex"* ]] && cmp "$tmp/owner" "$mutex" && cmp "$tmp/installed" "$H/.agentic-dev-factory/install.json" && [ -L "$H/.claude/skills/factory-run" ]'
 done
 rm "$mutex"
 check "a personal stale-named backup survives acquisition and release" 'run install && [ ! -e "$mutex" ] && [ "$(cat "$mutex.stale-backup")" = personal ]'

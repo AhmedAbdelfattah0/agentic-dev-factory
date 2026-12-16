@@ -161,7 +161,14 @@ function newerRelease(dir) {
 
 function ensureManagedClone(ctx) {
   if (linkTarget(ctx.managedDir) !== null) die(`${ctx.managedDir} is a link to another folder, not a clone this installer made; nothing changed`);
-  if (lstat(path.join(ctx.managedDir, '.git'))) return;
+  const metadata = lstat(path.join(ctx.managedDir, '.git'));
+  if (metadata) {
+    if (process.env.ADF_BOOTSTRAP === '1') {
+      if (!metadata.isDirectory()) die(`${ctx.managedDir} exists and is not a git clone; nothing changed`);
+      if (git(ctx.managedDir, 'remote', 'get-url', 'origin') !== REPO) die(`${ctx.managedDir} is a clone of another repository; nothing changed`);
+    }
+    return;
+  }
   if (lstat(ctx.managedDir)) die(`${ctx.managedDir} exists and is not a git clone; nothing changed`);
   fs.mkdirSync(ctx.base, { recursive: true });
   console.log(`cloning ${REPO} into ${ctx.managedDir}`);
@@ -460,35 +467,50 @@ function readRecord(file) {
   } finally { fs.closeSync(fd); }
 }
 
-function replaceRecord(file, before, raw, watch = false) {
+function replaceRecord(file, before, raw, publication) {
   safeDir(path.dirname(file));
   const tmp = `${file}.${process.pid}`;
-  let fd, published = false;
+  let fd, after, published = false;
   if (raw !== null) fs.writeFileSync(tmp, raw, { flag: 'wx', mode: 0o600 });
   try {
     if (!WINDOWS && before && raw !== null) fs.chmodSync(tmp, before.mode);
-    const after = raw === null ? null : readRecord(tmp);
+    after = raw === null ? null : readRecord(tmp);
     // Keep the displaced inode open to catch in-place writes during rename.
     // This cannot serialize another process independently replacing the path.
-    if (watch) fd = fs.openSync(file, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW ?? 0));
+    if (publication) fd = fs.openSync(file, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW ?? 0));
     safeDir(path.dirname(file));
     if (!same(readRecord(file), before)) die(`conflict: ${file} changed; not overwriting`);
+    // Once rename starts, a thrown error need not prove the old path survived.
+    if (publication) publication.state = 'uncertain';
     if (raw === null) fs.unlinkSync(file);
     else fs.renameSync(tmp, file);
     published = true;
+    if (publication) publication.state = 'published';
     safeDir(path.dirname(file));
     if (!same(readRecord(file), after)) die(`conflict after replacing ${file}`);
-    if (watch) {
+    if (publication) {
       const displaced = fs.readFileSync(fd);
       if (!displaced.equals(before.raw)) {
+        publication.state = 'uncertain';
         replaceRecord(file, after, displaced);
+        publication.state = 'refused';
         die(`conflict: restored concurrent edit to ${file}`);
       }
     }
     return after;
+  } catch (error) {
+    if (!published && publication?.state === 'uncertain') {
+      // A failed rename is a refusal only when both original inodes and
+      // contents survived. Otherwise retain the evidence and the first error.
+      try {
+        safeDir(path.dirname(file));
+        if (same(readRecord(tmp), after) && same(readRecord(file), before)) publication.state = 'refused';
+      } catch { /* inconclusive */ }
+    }
+    throw error;
   } finally {
     if (fd !== undefined) fs.closeSync(fd);
-    if (!published && raw !== null) fs.unlinkSync(tmp);
+    if (!published && raw !== null && publication?.state !== 'uncertain' && stat(tmp)) fs.unlinkSync(tmp);
   }
 }
 
@@ -598,6 +620,8 @@ function moveItems(check, src, dest, names) {
   }
 }
 
+class PublicationFailure extends Fail {}
+
 // A new transaction (including uninstall/rollback) moves before -> after.
 // Compensation and restart run the same operation in reverse, using the two
 // halves of the journaled swap instead of materializing another snapshot.
@@ -664,23 +688,33 @@ function restoreDelegate(ctx, plan, file, undo, check) {
     const restored = snapshot(dir);
     if (!same(extra ? subset(restored, top(to.files)) : restored, to.files) || !same(snapshot(dest), from.files) || fs.readdirSync(source).length) die(`${name} changed during publication`);
 
-    if (undo) plan.publishing = true;
-    else plan.reverting = true;
-    writePending(plan, readRecord(pending));
+    const publication = { state: 'refused' };
+    const phase = undo ? 'publishing' : 'reverting';
+    const previous = plan[phase];
+    let marker;
     try {
+      plan[phase] = true;
+      marker = writePending(plan, readRecord(pending));
       if (!atTarget) {
         lock.skills[name] = to.entry;
-        replaceRecord(file, lock.before, lockText(lock.data), true);
+        replaceRecord(file, lock.before, lockText(lock.data), publication);
       } else if (!same(readRecord(file), lock.before)) die(`conflict: ${file} changed`);
     } catch (e) {
-      // Publication compares the full file. If another writer changed this
-      // entry during the swap, reverse only this call's moves, even on undo.
-      if (!same(readLock(file).skills?.[name] ?? null, entry)) {
-        moveItems(check, dir, source, incoming);
-        moveItems(check, dest, dir, outgoing);
-        die(`folder or lock drift: ${e.message}; kept backup: ${pending}, ${record}`);
+      // The full lock file is the commit point in either direction. Never
+      // let outer compensation retry this step or consume its evidence.
+      if (undo) undo.pop();
+      let reason = `lock publication ${publication.state}: ${e.message}`;
+      if (publication.state === 'refused') {
+        try {
+          check();
+          if (!same(snapshot(dir), restored) || !same(snapshot(dest), from.files) || fs.readdirSync(source).length) die('folder changed');
+          moveItems(check, dir, source, incoming);
+          moveItems(check, dest, dir, outgoing);
+          plan[phase] = previous;
+          if (marker) writePending(plan, marker);
+        } catch (reverse) { reason += `; could not finish reversal: ${reverse.message}`; }
       }
-      throw e;
+      throw new PublicationFailure(`${reason}; kept backup: ${pending}, ${old}, ${record}`);
     }
     if (undo) {
       plan.published = true;
@@ -698,6 +732,7 @@ function restoreDelegate(ctx, plan, file, undo, check) {
     }
     return true;
   } catch (e) {
+    if (e instanceof PublicationFailure) throw e;
     if (!undo) die(`${e.message}; kept backup: ${pending}, ${old}, ${record}`);
     if (started || !plan.restoring) throw e;
     console.log(`left global ${name}: ${e.message}; kept backup: ${record}`);
@@ -721,7 +756,7 @@ function cleanWork(work) {
 
 function writePending(plan, previous) {
   const saved = plan.saved && { raw: plan.saved.raw.toString() };
-  replaceRecord(plan.pending, previous, JSON.stringify({ ...plan, saved }));
+  return replaceRecord(plan.pending, previous, JSON.stringify({ ...plan, saved }));
 }
 
 function finishDelegates(transition) {
@@ -752,20 +787,15 @@ function reserveHome(ctx) {
   function occupied() {
     let holder;
     try { holder = JSON.parse(readRecord(mutex).raw); } catch { /* unreadable is still reserved */ }
-    const pids = (Array.isArray(holder?.pids) ? holder.pids : [holder?.pid]).filter(pid => Number.isSafeInteger(pid) && pid > 0);
-    const local = holder?.host === owner.host;
-    if (local && process.env.ADF_HANDED_OVER === '1' && pids[1] === process.pid) return;
-    const alive = local && pids.length ? pids.some(pid => {
-      try { process.kill(pid, 0); return true; } catch (e) { return e.code !== 'ESRCH'; }
-    }) : 'unknown';
-    const started = new Date(holder?.started ?? NaN).toJSON() ?? 'unknown';
-    const state = alive === true ? 'a PID appears alive (a reused PID can look alive)' :
-      alive === false ? 'listed PIDs not found' : 'PID status unknown';
-    const paths = [ctx.base, ctx.vendorDir, ...roots.flatMap(root =>
-      ['claude-delegate', 'codex-delegate'].map(name => path.join(ctx.home, root, 'skills', name)))];
-    die(`Factory lock: ${mutex} (host: ${holder?.host ?? 'unknown'}, PIDs: ${pids.join(', ') || 'unknown'}, started: ${started}; ${state}). ` +
-      `The Factory command may still have Git subprocesses running. Check all hosts sharing this home for running git or node processes whose arguments include: ${paths.join(', ')}. ` +
-      `Only if none are running, delete ${mutex} and run again`);
+    const listed = holder?.pids === undefined ? [holder?.pid] : holder.pids;
+    const pids = Array.isArray(listed) && listed.every(pid => Number.isSafeInteger(pid) && pid > 0) ? listed : [];
+    if (holder?.host === owner.host && process.env.ADF_HANDED_OVER === '1' && pids[1] === process.pid) return;
+    const host = typeof holder?.host === 'string' && /^\S+$/.test(holder.host) ? holder.host : 'unknown';
+    const started = Number.isSafeInteger(holder?.started) && holder.started >= 0 ? new Date(holder.started).toJSON() : null;
+    die(`Factory lock: ${mutex} (host: ${host}, PIDs: ${pids.join(', ') || 'unknown'}, started: ${started ?? 'unknown'}). ` +
+      `Factory cannot prove that no command (including Git it started) is still running. ` +
+      `Wait for any Factory, install or update command you started in any terminal to finish, or restart the machine. ` +
+      `Then delete ${mutex} and run again`);
   }
   if (stat(mutex)) return occupied();
   const created = fs.mkdirSync(ctx.base, { recursive: true });
@@ -843,6 +873,7 @@ function reconcileDelegates(ctx, undo, restore = false, removing = false) {
       }
       if (stat(record) || (!restore && present(name) && layout(ctx.home, name))) ready.push({ name, record, pending });
     } catch (e) {
+      if (e instanceof PublicationFailure) throw e;
       console.log(`left global ${name}: ${e.message}`);
     }
   }
