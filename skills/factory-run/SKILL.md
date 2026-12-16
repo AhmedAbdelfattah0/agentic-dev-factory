@@ -65,8 +65,9 @@ Also: `references/continuity.md` (record, stop, resume), `references/health.md` 
 - Create worktrees with `git worktree add` and work in them by path; never use a tool that moves the session into one (`EnterWorktree`).
 - Never claim a check, review or delivery step that did not happen. Report an action as done only after you have seen its effect (the commit, the running process, the changed status); say plainly when it is still in progress or has failed.
 - Before repeating a push, pull request, merge, deploy or ticket change, look at what already exists.
+- Before saying that only the owner can give something (a permission, an approval, access), read its current state and try the authorised tools and permissions you have, and record what you checked. Never get around an approval the owner or the project requires.
 - When only the owner can settle something, record the question, park only the work that depends on it, continue the rest and list it in the report. The run waits for the owner only when nothing else can proceed.
-- Keep updates short and readable, and answer status questions without stopping the work.
+- While a run is active, give a short status when work changes state or a wait continues, without stopping work. Keep updates short and readable, and answer status questions without stopping the work.
 - Before ending any turn while the run is active, follow `references/health.md`, "Keeping a run alive".
 
 ## Run state line

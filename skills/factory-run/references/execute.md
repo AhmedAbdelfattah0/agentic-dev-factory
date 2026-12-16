@@ -12,7 +12,9 @@ The new worktree has no untracked files: install dependencies the project's way,
 
 ## Build
 
-Work yourself, or give independent parts to workers (`routing.md`). Start every worker brief with the line `factory-run worker: <task> <part>`, so project guards can tell a Factory worker apart. Each writer owns its files; two writers never share a file at once. A worker gets the goal, criteria, relevant context (the ticket's comments, linked tickets and recorded decisions included, `intake.md`), project rules, commands and boundaries, and does not push. Read its diff and re-run its checks: its report is not evidence.
+Work yourself, or give independent parts to workers (`routing.md`). When parts of the task can proceed independently and doing them at once helps, give them to concurrent workers, with no fixed number; start none for a part you can do faster yourself. Start every worker brief with the line `factory-run worker: <task> <part>`, so project guards can tell a Factory worker apart. Each writer owns its files; two writers never share a file at once. A worker gets the goal, criteria, relevant context (the ticket's comments, linked tickets and recorded decisions included, `intake.md`), project rules, commands and boundaries, and does not push. A worker brief, and any reviewer or confirmation brief you write, sets no word, line or size limit on the report or findings. Read its diff and re-run its checks: its report is not evidence.
+
+Every worker brief names the files it owns and where it writes: this run's worktree or, for research, clones and downloads, a temporary scratch directory you created outside the main checkout. Before dispatching a worker that can write, check that the path is this run's worktree or such a directory, never the main checkout. After it returns, check that the main checkout is unchanged.
 
 If a project hook blocks a worker, do not disguise the prompt to get past it (for example by adding a marker it looks for that is not true). Do the work another permitted way, and report the hook as something for the owner to change.
 

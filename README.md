@@ -137,6 +137,7 @@ See [Hillclimb usage](docs/USAGE.md#hillclimb-unreleased) and the [upstream meth
 - A crashed interactive lead is resumed by you.
 - Visual verification of UI changes has passed in toy runs, and been seen once on a pilot ticket.
 - One real sprint has been run (on v0.1.0-beta.4). It delivered or accounted for every ticket but broke several written rules; v0.1.0-beta.5 corrects the wording and has not yet been re-run on a real sprint.
+- After the v0.1.0-beta.5 release candidate, the instructions were corrected for root cause analysis (RCA), planning debate, review debate and targeted re-review, multi-provider work, removal of quantitative restrictions, checking before asking the owner, periodic status, Night-Mode-only plan pre-authorisation, active refresh and provider return, workspace protection, project discovery, parallel workers and existing-defect tracking. None of these corrections has yet been shown on a real run.
 - Hillclimb on `main` has source-parity tests, test-install evidence and decision-scenario checks. A live optimisation has not yet demonstrated an improvement (BR-135 remains pending).
 - Azure Boards and GitHub Issues intake, recovery and Night Mode were shown on small projects only.
 - Platform support means installation and supporting scripts; no agent run has been tried on Windows, Linux or WSL. Automatic hand-over is not supported on Windows.
