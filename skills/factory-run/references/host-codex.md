@@ -29,7 +29,7 @@ The Claude child loads the project's `CLAUDE.md` but not `AGENTS.md`, and cannot
 
 Rework for a writable Claude worker goes to the same session with a delta brief: `--session <sessionId>`, which re-passes the relay's write profile. Use `--session`, not `--resume-last`. Reviewers resume read-only (below).
 
-`readOnlyViolation` exists only for a read-only Claude run: `true` is a hard warning that the run changed the tree, `null` is unknown, and in both cases you compare the tree yourself.
+`readOnlyViolation` exists only for a read-only Claude run: `true` is a hard warning that the tree changed during the run, not proof that the run made the change (another writer or a local hook looks the same); `null` is unknown. In both cases inspect the diff yourself and decide authorship from the evidence.
 
 ### Relay guide
 
