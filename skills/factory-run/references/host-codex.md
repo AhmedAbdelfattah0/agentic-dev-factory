@@ -21,21 +21,29 @@ Before your last message, whatever state the run ends in, read `deliver.md`, "Re
 
 ## Workers
 
-Use Codex's native subagents when available. Claude workers, if Claude is installed: `~/.factory/vendor/delegate-skills/skills/claude-delegate` (read its SKILL.md and `--help`). It needs network access and permission to write its own session files.
+Use Codex's native subagents for Codex work when available. Factory routing (`routing.md`) chooses Claude workers. Invoking `factory-run` authorises routed delegation to Claude through the `claude-delegate` relay script (`~/.factory/vendor/delegate-skills/skills/claude-delegate/scripts/relay.mjs`, see its `--help`), unless the owner limits providers (`intake.md`). It needs network access and permission to write its own session files.
 
 ## Independent reviewer
 
 1. Claude, through the `claude-delegate` relay in its read-only mode. That mode has no shell, so save the diff (`git diff <base>...<head>`) and your check results to files the reviewer can read, and name them in the brief.
 2. If unavailable, a fresh Codex session: the `codex-delegate` relay with `--read-only`, or a new native subagent without this conversation. Record it as `same-provider review (Codex)` and why.
-3. When `factory-review` needs two reviewers, run both 1 and 2; if one of them gives no usable review, run the other twice in separate fresh contexts.
+3. When `factory-review` needs two reviewers, run both 1 and 2. If one gives no usable review, keep the valid review and ask the provider that gave it for the missing review in a fresh context. Record it as a same-provider review where applicable.
 4. If neither works, the task is not reviewed: keep the work, open no pull request, report it.
+
+Send a debate point or targeted re-review back to the session of the reviewer who raised the finding. Message the same native Codex subagent where the host allows it. For a relay reviewer, use that review's `result.json` and the same relay with `--read-only` and `--session <id>` (`sessionId` for `claude-delegate`, `threadId` for `codex-delegate`).
+
+If you cannot reach that session, give a suitable independent reviewer in a fresh context the original finding, the review it came from and the fix, if any. Record the fallback and why.
 
 ## Stop check
 
 Whether Codex runs the hook in this skill is not verified; assume it does not. Before ending a turn, apply `health.md` yourself.
 
+Codex has no scheduled wake-up. While the run is active, stay in the foreground for what you can await. Use tool calls to refresh each wait (CI checks, the deploy record, a lock, another session's note) and retry unavailable models or providers. Act on changes and return waiting work as soon as its provider is back. Do not end the turn while you can keep checking.
+
+If your process must end with the run active, record what you are waiting for. Tell the owner plainly that a Codex lead does not wake by itself and how to resume (`continuity.md`, "Resume").
+
 ## Taking over from Claude
 
 `../../scripts/handover.sh` (beside the skills folder of the Factory repository this skill links to) starts you as `codex exec` on a thread that holds the Claude lead's conversation; `<record>.handover/` names your thread, so you lead even though the record's `Lead:` line still names Claude. Resume as `continuity.md`, "Resume", says, and check `<record>.stop` before each step. Claude's provider has just failed, so expect Claude workers and the Claude reviewer to fail too; use the fallbacks above and record them.
 
-Never rewrite the `Lead:` line: the `.handover/` directory names you. Set `State:` truthfully before your process ends. You have no scheduled check and your process ends with your turn, so finish or wait in the foreground for what can be awaited (CI, a deploy). If you cannot go on, write why in the record; set `State: waiting for owner` only when what is missing is something only the owner can give, and leave it `active` for an external wait; only the owner returns the lead.
+Never rewrite the `Lead:` line: the `.handover/` directory names you. Your process ends with your turn. Set `State:` truthfully before your process ends. If you cannot go on, write why in the record; set `State: waiting for owner` only when what is missing is something only the owner can give, and leave it `active` for an external wait; only the owner returns the lead.
