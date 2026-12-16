@@ -99,6 +99,7 @@ const claude = 'claude-delegate', codex = 'codex-delegate';
 const globalDir = (name) => skill('codex', name);
 const alias = (name) => skill('claude', name);
 const lock = path.join(home, '.agents', '.skill-lock.json');
+const recovery = path.join(home, '.factory', 'reconcile');
 const original = { version: 3, other: true, skills: {
   [claude]: { source: 'amElnagdy/delegate-skills', sourceType: 'github', installedAt: 'before', custom: 1 },
   [codex]: { skillFolderHash: '1c4155493ca40d019d332ef9af324ca8e4f0a13b', commit: '6f26ee4d394293df0a29c66a3e613906c69bf685' },
@@ -135,7 +136,6 @@ function checkTree(name, rev, modes = {}, extras = []) {
 }
 
 test('linked roots and a personal recovery path do not block ordinary link management', () => {
-  const recovery = path.join(home, '.factory', 'reconcile');
   fs.writeFileSync(recovery, 'personal');
   assert.match(ok(run(managed, 'update', '--version', 'v0.1.0-beta.1')), /reconcile/);
   ok(run(managed, 'uninstall'));
@@ -145,7 +145,7 @@ test('linked roots and a personal recovery path do not block ordinary link manag
     const p = path.join(home, root), actual = path.join(tmp, 'dotfiles');
     fs.renameSync(p, actual);
     fs.symlinkSync(actual, p, 'junction');
-    ok(run(managed, 'install', '--version', 'v0.1.0-beta.1'));
+    assert.doesNotMatch(ok(run(managed, 'install', '--version', 'v0.1.0-beta.1')), /left global/);
     points(skill('claude', 'factory-run'), path.join(managed, 'skills', 'factory-run'));
     ok(run(managed, 'uninstall'));
     assert.ok(!exists(skill('claude', 'factory-run')));
@@ -245,10 +245,16 @@ test('a conflict compensating one delegate does not strand the other folder or l
   assert.match(failed.stderr, /codex-delegate-old/);
   assert.match(read(relay(codex)), /personal$/);
   checkTree(claude, 'f36c3db');
-  assert.deepEqual(readLock(), original);
+  const record = path.join(recovery, `${codex}.json`);
+  assert.ok(failed.stderr.includes(record));
+  const post = JSON.parse(read(record)).at(-1).after.entry;
+  assert.equal(post.commit, pin);
+  assert.equal(post.skillFolderHash, git(delegates, 'rev-parse', `${pin}:skills/${codex}`));
+  assert.deepEqual(readLock(), { ...original, skills: { ...original.skills, [codex]: post } });
   fs.writeFileSync(relay(codex), blob(codex, pin, 'scripts/relay.mjs'));
   assert.match(ok(run(managed, 'uninstall')), /recovered interrupted transition/);
   checkTree(codex, '6667ba9');
+  assert.deepEqual(readLock(), original);
 });
 
 test('interruption with an empty global is repaired on the next install', { skip: windows }, () => {
@@ -261,10 +267,45 @@ test('interruption with an empty global is repaired on the next install', { skip
   const failed = spawnSync(process.execPath, ['--require', hook, path.join(clone, 'scripts', 'cli.mjs'), 'install', '--home', home], { env, encoding: 'utf8' });
   assert.equal(failed.signal, 'SIGTERM');
   assert.deepEqual(fs.readdirSync(globalDir(claude)), []);
+  const edited = structuredClone(original);
+  edited.skills[claude].updatedAt = 'personal';
+  writeLock(edited);
   assert.match(ok(run(clone, 'install')), /recovered interrupted transition/);
   checkTree(claude, pin);
   ok(run(clone, 'uninstall'));
   checkTree(claude, 'f36c3db');
+  assert.deepEqual(readLock(), edited);
+  assert.deepEqual(fs.readdirSync(recovery), []);
+  writeLock(original);
+});
+
+for (const committed of [false, true]) test(`interruption ${committed ? 'between marker removals' : 'before manifest publication'} respects the enclosing commit`, () => {
+  // Start with a complete prior manifest and no global transitions.
+  env.GIT_ALLOW_PROTOCOL = 'file';
+  try { assert.match(ok(run(clone, 'install')), /could not refresh delegate history; left unchanged/); }
+  finally { delete env.GIT_ALLOW_PROTOCOL; }
+  const hook = path.join(tmp, 'boundary.cjs');
+  fs.writeFileSync(hook, `const fs = require('node:fs'), method = '${committed ? 'unlinkSync' : 'renameSync'}', original = fs[method];
+    fs[method] = function(from, to) {
+      if (to === ${JSON.stringify(path.join(home, '.agentic-dev-factory', 'install.json'))}) process.exit(72);
+      original(from, to);
+      if (from.endsWith('.pending.json')) process.exit(72);
+    };`);
+  const failed = spawnSync(process.execPath, ['--require', hook, path.join(clone, 'scripts', 'cli.mjs'), 'install', '--home', home], { env, encoding: 'utf8' });
+  assert.equal(failed.status, 72, failed.stderr);
+  assert.equal(fs.readdirSync(recovery).filter(p => p.endsWith('.pending.json')).length, committed ? 1 : 2);
+  const published = read(lock);
+  // No history refresh is possible on restart: a rollback cannot be masked by a second swap.
+  env.GIT_ALLOW_PROTOCOL = 'file';
+  let output;
+  try { output = ok(run(clone, 'install')); } finally { delete env.GIT_ALLOW_PROTOCOL; }
+  if (committed) assert.doesNotMatch(output, /could not refresh|recovered interrupted/);
+  else assert.match(output, /could not refresh delegate history; left unchanged/);
+  checkTree(claude, committed ? pin : 'f36c3db');
+  checkTree(codex, committed ? pin : '6667ba9');
+  assert.equal(read(lock), committed ? published : JSON.stringify(original, null, 2) + '\n');
+  ok(run(clone, 'uninstall'));
+  assert.deepEqual(fs.readdirSync(recovery), []);
   assert.deepEqual(readLock(), original);
 });
 
@@ -286,12 +327,23 @@ test('group-writable files match Git and read-only directories regain their mode
   }
 });
 
-test('non-round-trippable lock entries are not rewritten or fabricated', () => {
-  const raw = JSON.stringify(original, null, 2).replace('true', '9007199254740993') + '\n';
+for (const value of ['large integer', 'invalid UTF-8']) test(`a lock with ${value} stays byte-identical`, () => {
+  const raw = Buffer.from(JSON.stringify(original, null, 2).replace('true', value === 'large integer' ? '9007199254740993' : '"@"') + '\n');
+  if (value === 'invalid UTF-8') raw[raw.indexOf('@')] = 0xff;
   fs.writeFileSync(lock, raw);
   assert.match(ok(run(clone, 'install')), /unmanaged lock/);
   checkTree(claude, pin);
-  assert.equal(read(lock), raw);
+  assert.deepEqual(fs.readFileSync(lock), raw);
+  ok(run(clone, 'uninstall'));
+  assert.deepEqual(fs.readFileSync(lock), raw);
+});
+
+test('compact v3 provenance still vetoes a fork and an unknown commit', () => {
+  const raw = JSON.stringify({ version: 3, skills: { [claude]: { source: 'someone/fork' }, [codex]: { commit: 'unknown' } } });
+  fs.writeFileSync(lock, raw);
+  ok(run(clone, 'install'));
+  checkTree(claude, 'f36c3db');
+  checkTree(codex, '6667ba9');
   ok(run(clone, 'uninstall'));
   assert.equal(read(lock), raw);
 });
@@ -418,7 +470,10 @@ test('changed alias and changed lock each prevent restore until the original pos
   edited.skills[codex].custom = 'personal';
   writeLock(edited);
   fs.renameSync(alias(claude), path.join(tmp, 'alias'));
-  assert.match(ok(run(clone, 'uninstall')), /target or alias changed/);
+  assert.match(ok(run(clone, 'install')), /target or alias changed/);
+  assert.doesNotMatch(ok(run(clone, 'install')), /target or alias changed|folder or lock drift/);
+  const kept = ok(run(clone, 'uninstall'));
+  for (const name of [claude, codex]) assert.ok(kept.includes(path.join(recovery, `${name}.json`)), kept);
   assert.doesNotMatch(ok(run(clone, 'install')), /target or alias changed|folder or lock drift/);
   checkTree(claude, pin);
   checkTree(codex, pin);
