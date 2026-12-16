@@ -28,7 +28,8 @@ Keep `State:` the same as the run state line. Update the rest when something mat
 - for each underlying cause, a short id, the findings it covers, which are open, and each round's fix and re-review result;
 - for each root cause analysis, the evidence, why each fix failed, the root cause, the materially different approach and how to verify the cause is resolved;
 - resources created and used, external actions started (push, pull request, merge, deploy, ticket);
-- parked decisions: the question and the work waiting on it;
+- unavailable models or providers and the work waiting on them;
+- parked decisions and owner-only requests: the question, the state you checked and the authorised tools you tried first, and the work waiting on it;
 - failures met and how they were recovered.
 
 It is a note, not a log. Git, the pull request and the tracker are the truth about what happened.
@@ -48,7 +49,7 @@ When the owner says stop, to any session: first create `<record>.stop`, then wri
 
 ## Resume
 
-The owner resumes with the host's own resume, then invokes `factory-run` again; this reloads the skill and its stop check. Read the record and the files in "Lead". If the owner asked, the session they resumed and re-invoked the skill in writes its own id on the `Lead:` line. Restore the scheduled check (`health.md`). Then compare the record with Git, the pull request, the tracker and the deployment record, and continue from reality:
+The owner resumes with the host's own resume, then invokes `factory-run` again; this reloads the skill and its stop check. Read the record and the files in "Lead". If the owner asked, the session they resumed and re-invoked the skill in writes its own id on the `Lead:` line. A Claude lead restores the scheduled check (`health.md`). A Codex lead has none and follows `host-codex.md`, "Stop check", instead. Then compare the record with Git, the pull request, the tracker and the deployment record, and continue from reality:
 
 - an external action recorded as started but not confirmed (push, merge, deploy, ticket change) is checked first and never simply repeated;
 - work, checks and reviews still valid for the current commit are kept; only what a later change affects is redone;

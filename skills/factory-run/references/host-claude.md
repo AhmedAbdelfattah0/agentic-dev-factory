@@ -14,14 +14,14 @@ Read `--help` for the rest. Put the brief file outside the repository. Codex get
 
 ## Independent reviewer
 
-1. Codex, unless the owner or the record rules it out, through the relay with `--read-only`, `--cd` the run's worktree.
-2. If that gives no usable review (missing, login, quota, error, empty), a fresh `Agent` (general-purpose, strong model, never a fork) with the same brief. Record it as `same-provider review (Claude)` and why.
+1. Use the provider that did not implement the change, unless the owner or the record rules it out (`intake.md`). For Codex, use the relay with `--read-only`, `--cd` the run's worktree. For Claude, use a fresh `Agent` (general-purpose, strong model, never a fork).
+2. If no such provider is available or allowed, or it gives no usable review (missing, login, quota, error, empty), give the same brief to the other provider in a fresh context. Record it as `same-provider review (<provider>)` and why.
 3. When `factory-review` needs two reviewers, run both 1 and 2. If one gives no usable review, keep the valid review and ask the provider that gave it for the missing review in a fresh context. Record it as a same-provider review where applicable.
 4. If neither works, the task is not reviewed: keep the work, open no pull request, report it.
 
 Send a debate point or targeted re-review back to the session of the reviewer who raised the finding. For Codex, take `threadId` from that review's `result.json` and use the relay with `--session <threadId> --read-only`. For a Claude `Agent`, use `SendMessage` to that agent where available.
 
-If you cannot reach that session, give a suitable independent reviewer in a fresh context the original finding, the review it came from and the fix, if any. Record the fallback and why.
+If you cannot reach that session, give a suitable independent reviewer in a fresh context the original finding, the review it came from, the fix (if any) and, for a debate point, the counter-evidence. Record the fallback and why.
 
 The reviewer may be unable to run tests; give it your check results.
 

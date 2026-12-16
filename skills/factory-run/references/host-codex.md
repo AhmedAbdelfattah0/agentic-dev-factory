@@ -21,18 +21,18 @@ Before your last message, whatever state the run ends in, read `deliver.md`, "Re
 
 ## Workers
 
-Use Codex's native subagents for Codex work when available. Factory routing (`routing.md`) chooses Claude workers. Invoking `factory-run` authorises routed delegation to Claude through the `claude-delegate` relay script (`~/.factory/vendor/delegate-skills/skills/claude-delegate/scripts/relay.mjs`, see its `--help`), unless the owner limits providers (`intake.md`). It needs network access and permission to write its own session files.
+Use Codex's native subagents for Codex work when available. Factory routing (`routing.md`) chooses Claude workers. Invoking `factory-run` authorises routed delegation to Claude through the `claude-delegate` relay script (`~/.factory/vendor/delegate-skills/skills/claude-delegate/scripts/relay.mjs`, see its `--help`), unless the owner limits providers (`intake.md`). It needs network access and permission to write its own session files. It does not commit: you check its diff and commit.
 
 ## Independent reviewer
 
-1. Claude, through the `claude-delegate` relay in its read-only mode. That mode has no shell, so save the diff (`git diff <base>...<head>`) and your check results to files the reviewer can read, and name them in the brief.
-2. If unavailable, a fresh Codex session: the `codex-delegate` relay with `--read-only`, or a new native subagent without this conversation. Record it as `same-provider review (Codex)` and why.
+1. Use the provider that did not implement the change, unless the owner or the record rules it out (`intake.md`). For Claude, use the `claude-delegate` relay in its read-only mode. That mode has no shell, so save the diff (`git diff <base>...<head>`) and your check results to files the reviewer can read, and name them in the brief. For Codex, use the `codex-delegate` relay with `--read-only`, `--cd` the run's worktree, or a new native subagent without this conversation.
+2. If no such provider is available or allowed, or it gives no usable review (missing, login, quota, error, empty), give the same brief to the other provider in a fresh context. Record it as `same-provider review (<provider>)` and why.
 3. When `factory-review` needs two reviewers, run both 1 and 2. If one gives no usable review, keep the valid review and ask the provider that gave it for the missing review in a fresh context. Record it as a same-provider review where applicable.
 4. If neither works, the task is not reviewed: keep the work, open no pull request, report it.
 
 Send a debate point or targeted re-review back to the session of the reviewer who raised the finding. Message the same native Codex subagent where the host allows it. For a relay reviewer, use that review's `result.json` and the same relay with `--read-only` and `--session <id>` (`sessionId` for `claude-delegate`, `threadId` for `codex-delegate`).
 
-If you cannot reach that session, give a suitable independent reviewer in a fresh context the original finding, the review it came from and the fix, if any. Record the fallback and why.
+If you cannot reach that session, give a suitable independent reviewer in a fresh context the original finding, the review it came from, the fix (if any) and, for a debate point, the counter-evidence. Record the fallback and why.
 
 ## Stop check
 
@@ -40,7 +40,7 @@ Whether Codex runs the hook in this skill is not verified; assume it does not. B
 
 Codex has no scheduled wake-up. While the run is active, stay in the foreground for what you can await. Use tool calls to refresh each wait (CI checks, the deploy record, a lock, another session's note) and retry unavailable models or providers. Act on changes and return waiting work as soon as its provider is back. Do not end the turn while you can keep checking.
 
-If your process must end with the run active, record what you are waiting for. Tell the owner plainly that a Codex lead does not wake by itself and how to resume (`continuity.md`, "Resume").
+If your turn must end anyway with the run still active, record what you are waiting for. Tell the owner plainly that a Codex lead does not wake by itself and how to resume (`continuity.md`, "Resume").
 
 ## Taking over from Claude
 

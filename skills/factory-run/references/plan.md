@@ -5,8 +5,8 @@ Start analysis and planning at once; they need no approval.
 ## How much
 
 - Very simple and low risk: no plan and no approval.
-- Complex or sensitive: always write and debate the plan before asking for approval and before code, even if no design question is apparent.
-- Other work that needs a plan: write it. Debate is optional. Skip it if there is no real design question.
+- Complex or sensitive: always write and debate the plan before asking for approval and before code (before more code, when a task is reclassified as complex or sensitive later), even if no design question is apparent.
+- Other work that needs a plan: write it and ask for approval. Debate is optional. Skip it if there is no real design question.
 
 ## The plan
 

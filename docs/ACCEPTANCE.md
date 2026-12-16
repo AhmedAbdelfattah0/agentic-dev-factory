@@ -1,6 +1,6 @@
 # Acceptance status
 
-As of 15 December 2026. "Passed" means observed; runs on small throwaway projects are marked *toy*. Pilot evidence comes from a private project and is summarised, not published.
+As of 16 December 2026. "Passed" means observed; runs on small throwaway projects are marked *toy*. Pilot evidence comes from a private project and is summarised, not published.
 
 | Scenario | Status |
 |---|---|

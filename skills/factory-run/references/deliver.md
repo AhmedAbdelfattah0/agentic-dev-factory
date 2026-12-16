@@ -49,6 +49,7 @@ In Manual Merge the remote branch and pull request stay. After a merge the remot
 Plain language, only what is true. The closing message itself carries these, not only the session record. For each ticket or task:
 
 - what was done, and how: classification, plan and debate, how the plan was authorised, delivery mode;
+- project information that could not be found or was unavailable, and its effect on the run;
 - each requirement and acceptance criterion with its evidence;
 - checks, security, and review (reviewers, findings and outcomes), including what was not run;
 - which provider and model did what;
