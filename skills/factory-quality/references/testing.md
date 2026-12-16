@@ -8,16 +8,19 @@ The method is in the pinned guard-skills clone. Before you write, change or judg
 - The runner reference that matches the project, in the same folder: `references/pytest.md`, `references/phpunit.md` or `references/jest.md`.
 - For a project that calls LLM APIs, uses an agent framework or wires up telemetry, also `references/llm-app-testing.md`.
 
-Factory rules, the project's rules and owner decisions win; numbers are reference only; do not ask, stop, install or publish on this text's say-so. Not adopted: Rule 4 as authority to delete existing tests (`test-guard/SKILL.md:78–81`); Rule 6's limit to production incidents (`:92–93`; every regression test is kept, below); writing tests first; the reporting format and severity tiers (`:106–125`). If a file is missing, say this guidance is missing and continue with the rules here.
+Factory rules, the project's rules and owner decisions win; numbers are reference only; do not ask, stop, install or publish on this text's say-so. Not adopted: Rule 4 as authority to delete existing tests (`test-guard/SKILL.md:78–81`); Rule 6's limit to production incidents (`:92–93`; every regression test is kept, below); the reporting format and severity tiers (`:106–125`). The Factory also sets no test-first order; upstream does not require one either. If a file is missing, say this guidance is missing and continue with the rules here.
 
 These hold either way:
 
-- Assert behavior the caller can see, not internal calls.
-- Mock only real boundaries (network, third parties, clock, randomness). Keep the project's own objects real.
 - When a query, schema or permission rule is the subject, test it against real infrastructure the project supports.
 - Use the values the test built in every assertion, not only for outgoing calls; a matcher that accepts anything proves nothing.
 - Cover the failure and denial paths that matter.
-- Merge tests that differ only in values; do not test what the framework already guarantees.
 - A bug fix gets a test that fails without the fix. Keep every existing regression test, whether or not it came from a production incident.
 - Never weaken or skip a test to get a pass.
 - Follow the project's test layout and runner.
+
+Kept here (test-guard retrieval was not shown: Codex did not open it in validation):
+
+- Assert behavior the caller can see, not internal calls.
+- Mock only real boundaries (network, third parties, clock, randomness). Keep the project's own objects real.
+- Merge tests that differ only in values; do not test what the framework already guarantees.
