@@ -42,13 +42,14 @@ Never chain cleanup to a push. Push on its own, confirm the remote head matches 
 - delete this run's local branch with `git branch -d`. After a squash or rebase merge it may refuse: use `-D` only when the host shows the pull request merged and its head is this branch's tip;
 - remove temporary files this run created, and Docker resources as in `parallel.md`, "Shared resources". Delete by literal full paths: a recursive delete built from variables is held by the host's safety check and stalls an unattended run.
 
-In Manual Merge the remote branch and pull request stay. After a merge the remote branch follows the project's convention. When a removal of something this run created fails, find why, clear a cause that is this run's own (without force, and touching nothing else), and try once more, again before the closing report. If something still refuses or is in doubt, leave it and report it.
+In Manual Merge the remote branch and pull request stay. After a merge the remote branch follows the project's convention. When a removal of something this run created fails, find why, clear a cause that is this run's own (without force, and touching nothing else), and continue safe corrective steps while they make progress, before the closing report. If something still refuses or is in doubt, keep it and report it.
 
 ## Report
 
 Plain language, only what is true. The closing message itself carries these, not only the session record. For each ticket or task:
 
 - what was done, and how: classification, plan and debate, how the plan was authorised, delivery mode;
+- project information that could not be found or was unavailable, and its effect on the run;
 - each requirement and acceptance criterion with its evidence;
 - checks, security, and review (reviewers, findings and outcomes), including what was not run;
 - which provider and model did what;

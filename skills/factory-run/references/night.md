@@ -16,7 +16,7 @@ Write in the session record: Night Mode, the owner's words, scope, priorities, s
 
 ## What it delegates
 
-- **Plan approval:** the owner delegates approval of engineering plans inside the authorised scope, with the wording and limits in `plan.md`, "Approval". It is pre-authorisation, never recorded as the owner's approval of a plan. It replaces only the approval: every task `plan.md` says needs a plan, including each complex or sensitive one, still gets its plan file and any debate before code.
+- **Plan approval:** the owner delegates approval of engineering plans inside the authorised scope, with the wording and limits in `plan.md`, "Approval". It is pre-authorisation, never recorded as the owner's approval of a plan. It replaces only the approval. Before code, save each required plan and debate each complex or sensitive task's plan separately.
 - **Next work:** this is the one exception to the fixed set (`intake.md`, `parallel.md`). When tasks finish, read the tracker afresh and take the next tickets or wave from the authorised scope, by the owner's priorities, then the project's. Each goes through the normal run, and its own acceptance criteria stay fixed once taken. Tickets this run creates, and anything outside the scope, are not authorised work.
 
 ## While it runs
@@ -27,7 +27,7 @@ A decision only the owner can make is parked (`SKILL.md`, "Always") and the rest
 
 The run ends at the owner's time or condition, or when no useful authorised work is left, or all that is left is parked for the owner. However it ends, an owner stop apart, read the tracker again in a step of its own, then write the final report from what that read returned: list the items still ready, or that none are, with the time of the read. If ready work remains and time allows, the run is not over. Work waiting on CI, a deploy, a provider or another session is not the end: the run stays active (`health.md`). Owner stop works as usual (`continuity.md`, "Stop").
 
-At the end, start no new task, merge or deployment. Bring a step already started to a safe, verified point. A push after the stop time is allowed only to finish a step already started: that step is finished safely, nothing new starts, and unfinished work stays unpushed. A task that cannot complete its plan, checks and review in time is unfinished: keep it, do not push it or mark it ready, record it, and give up its claims (`parallel.md`). Then write the report, set the state to `complete` (also when questions remain parked: they are listed, not waited on) and end the scheduled check (`health.md`).
+At the end, start no new task, merge or deployment. Bring a step already started to a safe, verified point. A push after the stop time is allowed only to finish a step already started: that step is finished safely, nothing new starts, and unfinished work stays unpushed. A task that cannot complete its plan, checks and review in time is unfinished: keep it, do not push it or mark it ready, record it, and give up its claims (`parallel.md`). Then write the report, set the state to `complete` (also when questions remain parked: they are listed, not waited on) and end the scheduled check (`health.md`) if there is one.
 
 The delegation ends with the run. Later work in this or any other session is a normal run: nothing is pre-authorised and the set is fixed. Only a new explicit activation starts Night Mode again.
 

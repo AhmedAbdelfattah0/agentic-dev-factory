@@ -19,7 +19,7 @@ For several tasks, a wave or a sprint: `parallel.md`.
 
 ## The project
 
-Find the instruction files (CLAUDE.md, AGENTS.md and what they point to), build, lint, test and security commands, CI, branch, commit and pull request conventions, base branch and tracker workflow. No setup is required from the owner. Intake's output includes `<main-checkout>/.factory/project.md`: read it first if it exists, re-check it against its sources, and write or correct what is useful, with where each item came from.
+Find the technology stack, the instruction files (CLAUDE.md, AGENTS.md and what they point to), the architecture (main parts and how they connect), integrations (external services, deployment targets, the tracker), security tooling and policies, build, lint, test and security commands, CI, branch, commit and pull request conventions, base branch and tracker workflow. No setup is required from the owner. Intake's output includes `<main-checkout>/.factory/project.md`: read it first if it exists, re-check it against its sources, and write or correct what is useful, with where each item came from. Record what cannot be found or is unavailable as unknown, with its effect on the run, instead of guessing. Include the unknowns and their effect on the run in the report (`deliver.md`, "Report").
 
 ## Classify
 
@@ -30,7 +30,7 @@ Judge two things from context, not from the size of the text or diff:
 
 A change to how money or permissions are computed or decided (a total or a sum included) is sensitive, however small.
 
-Record both with one line of reason. Very simple and low risk: implement directly. Complex or sensitive: plan. In between: plan when a plan would change what you build. Reclassify as soon as the facts change, and adjust planning, model choice, checks and review depth to match, keeping the work already done; if goal and scope are the same, continue without a new approval.
+Record both with the reason. Very simple and low risk: implement directly. Complex or sensitive: plan. In between: plan when a plan would change what you build. Reclassify as soon as the facts change, and adjust planning, model choice, checks and review depth to match, keeping the work already done; if goal and scope are the same, continue without a new approval.
 
 ## Delivery mode
 
