@@ -18,14 +18,16 @@ The three install methods are in the [README](../README.md#install). `cli` below
 | `cli check` | one line when a newer release exists, at most one lookup a day |
 | `cli update` | move to the newest release and relink |
 | `cli update --version v0.1.0-beta.4` | go to, or back to, a given release |
-| `cli uninstall [--agent ...]` | remove only the links the installer made |
+| `cli uninstall [--agent ...]` | remove the installer’s links; on final removal, restore unchanged delegates as described below |
 
 - **Notifications:** `factory-run` runs `cli check` when a run starts and mentions a newer release in its report. Nothing is ever updated automatically.
 - **When to update:** while no run is active. Skills are linked, so an update changes what running sessions read next.
 - **Your own clone:** `update` does a fast-forward pull and refuses if you have local changes; choose versions with git.
 - **Rerunning** an installer keeps the installed version and agents; only `update` or `--version` changes the version.
 - **A failed update** puts the previous version back.
-- **Dependencies:** pinned clones in `~/.factory/vendor`, kept on uninstall. The installer moves a clone it made to a new pin, and stops if you changed it or it made none.
+- **Dependencies:** five required clones in `~/.factory/vendor/`: `delegate-skills`, `security-audit-skill`, `review-skills`, `guard-skills` and `design-hillclimb`. Only the security skill gets an agent link (`factory-security-audit`). Uninstall keeps the clones. A pin change requires a clean clone made by the installer.
+- **Global delegates:** install and update can refresh existing `claude-delegate` and `codex-delegate` folders under `.agents/skills`, `.claude/skills` or `.codex/skills` in the selected home. The entire folder must match a verified older upstream snapshot. The installer keeps aliases and updates matching version-3 entries in `.agents/.skill-lock.json`; it creates no missing entries. Avoid concurrent skills updates. `npx skills update` still owns later freshness.
+- **Restore:** backups in `~/.factory/reconcile/` survive repeat installs and partial uninstall. Final uninstall or rollback to a release predating reconciliation restores the original folders and affected lock entries. If the folder, alias or entry has changed, the installer reports it and keeps the change and backup instead.
 - **Files:** `~/.agentic-dev-factory/install.json` records the links. `--home DIR` is for testing `scripts/cli.mjs` only (with `install.sh`, set `HOME`): at run time the skills look in your real home.
 
 On Windows use `npx` or a clone; `install.sh` is for macOS, Linux and WSL. In PowerShell, `cli` is `node "$HOME/.agentic-dev-factory/app/scripts/cli.mjs"` after an npx install, and `node scripts/cli.mjs` in your clone. The first release for Windows is `v0.1.0-beta.2`.

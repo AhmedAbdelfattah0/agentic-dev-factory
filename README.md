@@ -83,7 +83,7 @@ cd agentic-dev-factory
 node scripts/cli.mjs install
 ```
 
-The installer only creates links (symlinks; directory junctions on Windows), never replaces something it did not create, and never touches your settings, permissions or MCP servers. Nothing updates by itself. Updating, rollback and uninstall: [docs/USAGE.md](docs/USAGE.md).
+The installer links Factory skills (directory junctions on Windows) without taking over existing names. Install and update can also back up and refresh verified older copies of `claude-delegate` and `codex-delegate` and their skills lock entries. Nothing updates by itself. Updating, rollback and restoration: [docs/USAGE.md](docs/USAGE.md).
 
 ## Supported agents and platforms
 

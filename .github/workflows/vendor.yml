@@ -1,0 +1,42 @@
+name: Pinned dependencies
+on:
+  pull_request:
+    paths: [scripts/cli.mjs, .github/workflows/vendor.yml]
+  push:
+    paths: [scripts/cli.mjs, .github/workflows/vendor.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  vendor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: Install and verify all five pins
+        run: |
+          jq --version
+          node scripts/cli.mjs install --home "$RUNNER_TEMP/h"
+          cd "$RUNNER_TEMP/h/.factory/vendor"
+          test "$(git -C delegate-skills rev-parse HEAD)" = b61f641b8a84a8be7659de9818cabefbb0e2eefb
+          test "$(git -C security-audit-skill rev-parse HEAD)" = b76cf16b6b6b9d386f37ca15dbc8b4d292c9a7f6
+          test "$(git -C review-skills rev-parse HEAD)" = 092f8a83cbb781bc35dc43e26fe69841d529b8c5
+          test "$(git -C guard-skills rev-parse HEAD)" = 95a54f2e366aafa0c2fd5fb7ee7e9c18e6779bee
+          test "$(git -C design-hillclimb rev-parse HEAD)" = b339976333ea47fb85fc8483bb823443a765912c
+      - name: Delegate relays
+        run: |
+          cd "$RUNNER_TEMP/h/.factory/vendor/delegate-skills"
+          node test/relay-smoke.mjs --only codex,claude,delegate-setup
+          node test/relay-parity.mjs
+      - name: Review skills
+        run: |
+          cd "$RUNNER_TEMP/h/.factory/vendor/review-skills"
+          node --test test/*.test.mjs
+      - name: Design hillclimb
+        run: |
+          cd "$RUNNER_TEMP/h/.factory/vendor/design-hillclimb"
+          node --test test/*.test.mjs

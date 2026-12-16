@@ -1,6 +1,6 @@
 // Installer checks that run on Linux, macOS and Windows: node --test tests/platform.test.mjs
 // Uses a local copy of this repository as the remote and a throwaway home.
-// Needs network access for the two pinned dependencies.
+// Needs network access for the five pinned dependencies.
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -10,7 +10,8 @@ import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const repo = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const tmp = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'adf-')));
+const windows = process.platform === 'win32';
+const tmp = fs.realpathSync.native(fs.mkdtempSync(path.join(windows ? process.env.RUNNER_TEMP || os.tmpdir() : '/tmp', 'a-')));
 after(() => fs.rmSync(tmp, { recursive: true, force: true }));
 
 const identity = { GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@example.invalid', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@example.invalid' };
@@ -30,17 +31,29 @@ release('v0.1.0-beta.1');
 execFileSync('git', ['init', '-q', '--bare', '-b', 'main', origin]);
 git(src, 'push', '-q', origin, 'main', 'v0.1.0-beta.1');
 
-const home = path.join(tmp, 'home');
+const home = path.join(tmp, 'h');
 const managed = path.join(home, '.agentic-dev-factory', 'app');
 const clone = path.join(tmp, 'clone');
 git(tmp, 'clone', '-q', origin, clone);
 // os.homedir() reads HOME on Linux and macOS, USERPROFILE on Windows.
 const env = { ...process.env, ...identity, HOME: home, USERPROFILE: home, ADF_REPO_URL: origin };
-const run = (script, ...args) => spawnSync(process.execPath, [path.join(script, 'scripts', 'cli.mjs'), ...args], { env, encoding: 'utf8' });
+const run = (script, ...args) => spawnSync(process.execPath, [path.join(script, 'scripts', 'cli.mjs'), '--home', home, ...args], { env, encoding: 'utf8' });
 const ok = (result) => { assert.equal(result.status, 0, result.stdout + result.stderr); return result.stdout; };
 const skill = (agent, name) => path.join(home, agent === 'claude' ? '.claude' : '.agents', 'skills', name);
 const points = (link, target) => assert.equal(fs.realpathSync.native(link).toLowerCase(), fs.realpathSync.native(target).toLowerCase());
 const exists = (p) => { try { fs.lstatSync(p); return true; } catch { return false; } };
+const vendor = path.join(home, '.factory', 'vendor');
+const delegates = path.join(vendor, 'delegate-skills');
+const pin = 'b61f641b8a84a8be7659de9818cabefbb0e2eefb';
+function checkPins(expected = pin) {
+  for (const [name, sha] of Object.entries({
+    'delegate-skills': expected,
+    'security-audit-skill': 'b76cf16b6b6b9d386f37ca15dbc8b4d292c9a7f6',
+    'review-skills': '092f8a83cbb781bc35dc43e26fe69841d529b8c5',
+    'guard-skills': '95a54f2e366aafa0c2fd5fb7ee7e9c18e6779bee',
+    'design-hillclimb': 'b339976333ea47fb85fc8483bb823443a765912c',
+  })) assert.equal(git(path.join(vendor, name), 'rev-parse', 'HEAD'), sha, name);
+}
 
 const own = path.join(home, '.claude', 'skills', 'my-own', 'SKILL.md');
 fs.mkdirSync(path.dirname(own), { recursive: true });
@@ -50,6 +63,8 @@ test('install from a package copy links into the managed clone', () => {
   const pkg = path.join(tmp, 'pkg');
   fs.cpSync(src, pkg, { recursive: true, filter: (p) => path.basename(p) !== '.git' });
   ok(run(pkg, 'install'));
+  checkPins();
+  assert.ok(!exists(skill('codex', 'claude-delegate')));
   fs.rmSync(pkg, { recursive: true, force: true });
   for (const agent of ['claude', 'codex']) {
     points(skill(agent, 'factory-run'), path.join(managed, 'skills', 'factory-run'));
@@ -64,14 +79,280 @@ test('repeat install, status and list', () => {
 });
 
 test('update, then rollback, remove only their own links', () => {
+  const cli = path.join(src, 'scripts', 'cli.mjs');
+  const other = git(delegates, 'rev-parse', 'HEAD~1');
+  fs.writeFileSync(cli, fs.readFileSync(cli, 'utf8').replace(pin, other));
   fs.mkdirSync(path.join(src, 'skills', 'factory-extra'));
   fs.writeFileSync(path.join(src, 'skills', 'factory-extra', 'SKILL.md'), '---\nname: factory-extra\ndescription: t\n---\n');
   release('v0.1.0-beta.2');
   git(src, 'push', '-q', origin, 'main', 'v0.1.0-beta.2');
   ok(run(managed, 'update'));
+  checkPins(other);
   assert.ok(fs.existsSync(path.join(skill('claude', 'factory-extra'), 'SKILL.md')));
   ok(run(managed, 'update', '--version', 'v0.1.0-beta.1'));
+  checkPins();
   assert.ok(!exists(skill('claude', 'factory-extra')));
+});
+
+const claude = 'claude-delegate', codex = 'codex-delegate';
+const globalDir = (name) => skill('codex', name);
+const alias = (name) => skill('claude', name);
+const lock = path.join(home, '.agents', '.skill-lock.json');
+const original = { version: 3, other: true, skills: {
+  [claude]: { source: 'amElnagdy/delegate-skills', sourceType: 'github', installedAt: 'before', custom: 1 },
+  [codex]: { skillFolderHash: '1c4155493ca40d019d332ef9af324ca8e4f0a13b', commit: '6f26ee4d394293df0a29c66a3e613906c69bf685' },
+  personal: { untouched: true },
+} };
+const read = (p) => fs.readFileSync(p, 'utf8');
+const writeLock = (data) => fs.writeFileSync(lock, JSON.stringify(data), { mode: 0o600 });
+const readLock = () => JSON.parse(read(lock));
+const relay = (name) => path.join(globalDir(name), 'scripts', 'relay.mjs');
+const blob = (name, rev, file) => execFileSync('git', ['-C', delegates, 'show', `${rev}:skills/${name}/${file}`]);
+function fixture(name, rev) {
+  for (const file of git(delegates, 'ls-tree', '-r', '--name-only', `${rev}:skills/${name}`).split('\n')) {
+    const dest = path.join(globalDir(name), file);
+    fs.mkdirSync(path.dirname(dest), { recursive: true });
+    fs.writeFileSync(dest, blob(name, rev, file));
+    if (!windows) fs.chmodSync(dest, 0o644);
+  }
+}
+function checkTree(name, rev) {
+  const files = git(delegates, 'ls-tree', '-r', '--name-only', `${rev}:skills/${name}`).split('\n');
+  for (const file of files) assert.deepEqual(fs.readFileSync(path.join(globalDir(name), file)), blob(name, rev, file), file);
+}
+
+test('a lock conflict after a pin move and folder change unwinds the install, not the concurrent edit', () => {
+  for (const [name, rev] of [[claude, 'f36c3db'], [codex, '6667ba9']]) {
+    fixture(name, rev);
+    fs.symlinkSync(windows ? globalDir(name) : `../../.agents/skills/${name}`, alias(name), windows ? 'junction' : 'dir');
+  }
+  writeLock(original);
+  const manifest = path.join(home, '.agentic-dev-factory', 'install.json');
+  const before = read(manifest);
+  const concurrent = { ...original, personalChange: true };
+  const hook = path.join(tmp, 'writer.cjs');
+  fs.writeFileSync(hook, `const fs = require('node:fs'), write = fs.writeFileSync;
+    fs.writeFileSync = function(file, ...args) {
+      const result = write(file, ...args);
+      if (String(file).startsWith(${JSON.stringify(lock + '.')})) {
+        write(${JSON.stringify(lock)}, JSON.stringify(${JSON.stringify(concurrent)}));
+      }
+      return result;
+    };`);
+  env.NODE_OPTIONS = `--require="${hook.replaceAll('\\', '/')}"`;
+  let result;
+  try { result = run(managed, 'update'); } finally { delete env.NODE_OPTIONS; }
+  assert.notEqual(result.status, 0);
+  assert.match(result.stdout, /moved delegate-skills/);
+  assert.match(result.stderr, /conflict/);
+  checkPins();
+  assert.equal(read(manifest), before);
+  for (const [p, dest] of Object.entries(JSON.parse(before).links)) points(p, dest);
+  assert.deepEqual(readLock(), concurrent);
+  checkTree(claude, 'f36c3db');
+  checkTree(codex, '6667ba9');
+  writeLock(original);
+});
+
+test('failure publishing the manifest restores both folders and the lock byte for byte', () => {
+  const manifest = path.join(home, '.agentic-dev-factory', 'install.json');
+  const before = read(lock), installed = read(manifest);
+  const hook = path.join(tmp, 'fail-save.cjs');
+  fs.writeFileSync(hook, `const fs = require('node:fs'), rename = fs.renameSync;
+    fs.renameSync = function(from, to) {
+      if (to === ${JSON.stringify(manifest)} && fs.readFileSync(${JSON.stringify(lock)}, 'utf8') !== ${JSON.stringify(before)}) {
+        fs.renameSync = rename;
+        throw Error('manifest write failed after lock change');
+      }
+      return rename(from, to);
+    };`);
+  const result = spawnSync(process.execPath, ['--require', hook, path.join(clone, 'scripts', 'cli.mjs'), 'install', '--home', home], { env, encoding: 'utf8' });
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /manifest write failed after lock change/);
+  assert.equal(read(lock), before);
+  assert.equal(read(manifest), installed);
+  checkTree(claude, 'f36c3db');
+  checkTree(codex, '6667ba9');
+});
+
+test('update reconciles both aliases, retains original lock fields and restores on final uninstall only', () => {
+  const ino = fs.statSync(globalDir(claude)).ino;
+  const link = fs.readlinkSync(alias(claude));
+  ok(run(managed, 'update', '--version', 'v0.1.0-beta.1'));
+  const updated = readLock();
+  for (const name of [claude, codex]) {
+    checkTree(name, pin);
+    points(alias(name), globalDir(name));
+    assert.equal(updated.skills[name].skillFolderHash, git(delegates, 'rev-parse', `${pin}:skills/${name}`));
+    assert.ok(updated.skills[name].updatedAt);
+  }
+  assert.equal(updated.skills[codex].commit, pin);
+  assert.ok(!('commit' in updated.skills[claude]));
+  assert.equal(updated.skills[claude].custom, 1);
+  assert.equal(fs.statSync(globalDir(claude)).ino, ino);
+  assert.equal(fs.readlinkSync(alias(claude)), link);
+  if (!windows) assert.equal(fs.statSync(lock).mode & 0o777, 0o600);
+  ok(run(managed, 'install'));
+  assert.deepEqual(readLock(), updated);
+  ok(run(managed, 'uninstall', '--agent', 'claude'));
+  checkTree(claude, pin);
+  writeLock({ ...updated, newField: true });
+  ok(run(managed, 'uninstall'));
+  assert.deepEqual(readLock(), { ...original, newField: true });
+  checkTree(claude, 'f36c3db');
+  checkTree(codex, '6667ba9');
+});
+
+test('departing installer compensates failed handover and restores before a real legacy child', () => {
+  ok(run(managed, 'install', '--version', 'v0.1.0-beta.1'));
+  const post = readLock();
+  const cli = path.join(src, 'scripts', 'cli.mjs');
+  const current = read(cli);
+  fs.writeFileSync(cli, git(repo, 'show', '92941b3:scripts/cli.mjs'));
+  release('legacy');
+  git(src, 'push', '-q', origin, 'legacy');
+  fs.writeFileSync(cli, current);
+  const collision = skill('claude', 'factory-extra');
+  fs.mkdirSync(collision);
+  const failed = run(managed, 'update', '--version', 'legacy');
+  assert.notEqual(failed.status, 0);
+  assert.match(failed.stderr, /factory-extra/);
+  checkTree(codex, pin);
+  assert.deepEqual(readLock(), post);
+  fs.rmdirSync(collision);
+  ok(run(managed, 'update', '--version', 'legacy'));
+  checkTree(codex, '6667ba9');
+  checkTree(claude, 'f36c3db');
+  assert.deepEqual(readLock(), { ...original, newField: true });
+  ok(run(managed, 'uninstall'));
+});
+
+test('rollback restores a previously pinned global but never downgrades an independent newer one', () => {
+  const cli = path.join(src, 'scripts', 'cli.mjs');
+  const current = read(cli);
+  const old = git(delegates, 'rev-parse', 'f36c3db');
+  fs.writeFileSync(cli, current.replace(git(delegates, 'rev-parse', `${pin}~1`), old));
+  release('prior');
+  git(src, 'push', '-q', origin, 'prior');
+  fs.writeFileSync(cli, current);
+  fixture(codex, pin);
+  writeLock(original);
+  ok(run(managed, 'install', '--version', 'prior'));
+  checkPins(old);
+  checkTree(claude, old);
+  checkTree(codex, pin);
+  assert.deepEqual(readLock(), original);
+  ok(run(managed, 'update', '--version', 'v0.1.0-beta.1'));
+  checkTree(claude, pin);
+  ok(run(managed, 'update', '--version', 'prior'));
+  checkPins(old);
+  checkTree(claude, old);
+  checkTree(codex, pin);
+  assert.deepEqual(readLock(), original);
+  ok(run(managed, 'uninstall'));
+  fixture(codex, '6667ba9');
+});
+
+test('unsafe links, conflicting sources and executable-mode changes do not authorize replacement', () => {
+  const outside = path.join(tmp, 'outside');
+  fs.mkdirSync(outside);
+  fs.renameSync(alias(claude), path.join(tmp, 'alias'));
+  fs.symlinkSync(outside, alias(claude), 'junction');
+  writeLock({ version: 3, skills: { [codex]: { source: 'another/project' } } });
+  ok(run(clone, 'install'));
+  checkTree(claude, 'f36c3db');
+  checkTree(codex, '6667ba9');
+  points(alias(claude), outside);
+  fs.unlinkSync(alias(claude));
+  fs.renameSync(path.join(tmp, 'alias'), alias(claude));
+  fs.unlinkSync(lock);
+  fs.symlinkSync(outside, lock, 'junction');
+  ok(run(clone, 'install'));
+  points(lock, outside);
+  checkTree(claude, 'f36c3db');
+  fs.unlinkSync(lock);
+  fs.symlinkSync(outside, path.join(globalDir(codex), 'nested'), 'junction');
+  if (!windows) fs.chmodSync(relay(claude), 0o755);
+  ok(run(clone, 'install'));
+  checkTree(codex, '6667ba9');
+  if (!windows) {
+    checkTree(claude, 'f36c3db');
+    fs.chmodSync(relay(claude), 0o644);
+  }
+  fs.unlinkSync(path.join(globalDir(codex), 'nested'));
+  ok(run(clone, 'uninstall'));
+});
+
+test('changed alias and changed lock each prevent restore until the original post-image returns', () => {
+  writeLock(original);
+  ok(run(clone, 'install'));
+  const post = readLock();
+  const edited = structuredClone(post);
+  edited.skills[codex].custom = 'personal';
+  writeLock(edited);
+  fs.renameSync(alias(claude), path.join(tmp, 'alias'));
+  ok(run(clone, 'uninstall'));
+  checkTree(claude, pin);
+  checkTree(codex, pin);
+  assert.deepEqual(readLock(), edited);
+  fs.renameSync(path.join(tmp, 'alias'), alias(claude));
+  writeLock(post);
+  ok(run(clone, 'install'));
+  ok(run(clone, 'uninstall'));
+  checkTree(claude, 'f36c3db');
+  checkTree(codex, '6667ba9');
+  assert.deepEqual(readLock(), original);
+});
+
+test('absent and unsupported locks stay unmanaged; later local edits survive reinstall and removal', () => {
+  fs.unlinkSync(lock);
+  ok(run(clone, 'install'));
+  checkTree(claude, pin);
+  assert.ok(!exists(lock));
+  ok(run(clone, 'uninstall'));
+  checkTree(claude, 'f36c3db');
+  writeLock({ version: 2, custom: true });
+  ok(run(clone, 'install'));
+  checkTree(claude, pin);
+  fs.appendFileSync(relay(claude), 'personal');
+  ok(run(clone, 'install'));
+  ok(run(clone, 'uninstall'));
+  assert.match(read(relay(claude)), /personal$/);
+  assert.deepEqual(readLock(), { version: 2, custom: true });
+  checkTree(codex, '6667ba9');
+});
+
+test('extra and modified files, independent newer and ambiguous snapshots are preserved', () => {
+  const extra = path.join(globalDir(codex), 'personal');
+  fs.writeFileSync(extra, 'mine');
+  ok(run(clone, 'install'));
+  assert.equal(read(extra), 'mine');
+  checkTree(codex, '6667ba9');
+  fs.unlinkSync(extra);
+  fs.appendFileSync(relay(codex), 'modified');
+  ok(run(clone, 'install'));
+  assert.match(read(relay(codex)), /modified$/);
+  // Independent descendants in the real clone without changing its checkout.
+  const commit = (tree) => git(delegates, 'commit-tree', tree, '-p', pin, '-m', 'later');
+  const ref = 'refs/heads/fixture';
+  const ambiguous = commit(git(delegates, 'rev-parse', '6667ba9^{tree}'));
+  git(delegates, 'update-ref', ref, ambiguous);
+  fixture(codex, '6667ba9');
+  assert.match(ok(run(clone, 'install')), /ambiguous/);
+  checkTree(codex, '6667ba9');
+  const later = path.join(tmp, 'later');
+  git(delegates, 'worktree', 'add', '-q', '--detach', later, pin);
+  const file = `skills/${codex}/SKILL.md`;
+  fs.appendFileSync(path.join(later, file), 'newer');
+  git(later, 'commit', '-qm', 'newer', '--', file);
+  const newer = git(later, 'rev-parse', 'HEAD');
+  git(delegates, 'update-ref', ref, newer);
+  fixture(codex, newer);
+  assert.match(ok(run(clone, 'install')), /newer or divergent/);
+  checkTree(codex, newer);
+  ok(run(clone, 'uninstall'));
+  checkTree(codex, newer);
+  ok(run(managed, 'install', '--version', 'v0.1.0-beta.1'));
 });
 
 test('switching to a clone replaces the links, and edits show through', () => {

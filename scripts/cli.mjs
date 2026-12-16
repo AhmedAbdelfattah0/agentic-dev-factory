@@ -3,19 +3,23 @@
 // Used by all three install methods. No dependencies. Run with --help.
 //
 // It creates symlinks and records them in ~/.agentic-dev-factory/install.json.
-// It never replaces or removes anything that is not one of those links, and it
-// never updates unless you run `update` or `install --version`.
+// Verified older delegate snapshots have separate reversible records.
+// adf:delegate-reconciliation-v1
 
 import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isDeepStrictEqual as same } from 'node:util';
 
 const REPO = process.env.ADF_REPO_URL || 'https://github.com/AhmedAbdelfattah0/agentic-dev-factory.git';
 const VENDOR = [
   { name: 'delegate-skills', url: 'https://github.com/amElnagdy/delegate-skills', commit: 'b61f641b8a84a8be7659de9818cabefbb0e2eefb' },
   { name: 'security-audit-skill', url: 'https://github.com/cloudflare/security-audit-skill', commit: 'b76cf16b6b6b9d386f37ca15dbc8b4d292c9a7f6' },
+  { name: 'review-skills', url: 'https://github.com/amElnagdy/review-skills', commit: '092f8a83cbb781bc35dc43e26fe69841d529b8c5' },
+  { name: 'guard-skills', url: 'https://github.com/amElnagdy/guard-skills', commit: '95a54f2e366aafa0c2fd5fb7ee7e9c18e6779bee' },
+  { name: 'design-hillclimb', url: 'https://github.com/amElnagdy/design-hillclimb', commit: 'b339976333ea47fb85fc8483bb823443a765912c' },
 ];
 // Marker inside a dependency clone this installer made.
 const OWNED = 'agentic-dev-factory';
@@ -173,23 +177,36 @@ function moveManaged(ctx, wanted) {
 
 // Run the installer that belongs to the checked-out version, so its skill list and pins apply.
 function handOver(ctx, source, args, restore) {
-  const result = spawnSync(process.execPath, [path.join(source, 'scripts', 'cli.mjs'), ...args, '--home', ctx.home],
-    { stdio: 'inherit', env: { ...process.env, ADF_HANDED_OVER: '1' } });
-  if (result.status !== 0 && restore) {
-    restore();
-    console.error(`agentic-dev-factory: restored ${describe(source)}`);
+  const script = path.join(source, 'scripts', 'cli.mjs');
+  const undo = [];
+  let status;
+  try {
+    // The old child only knows about links. Undo our transitions before it runs.
+    if (restore && !/^\/\/ adf:delegate-reconciliation-v1$/m.test(fs.readFileSync(script, 'utf8'))) {
+      reconcileDelegates(ctx, undo, true);
+    }
+    status = spawnSync(process.execPath, [script, ...args, '--home', ctx.home],
+      { stdio: 'inherit', env: { ...process.env, ADF_HANDED_OVER: '1' } }).status;
+  } finally {
+    if (status !== 0 && restore) {
+      unwind(undo);
+      restore();
+      console.error(`agentic-dev-factory: restored ${describe(source)}`);
+    }
   }
-  process.exit(result.status ?? 1);
+  process.exit(status ?? 1);
 }
 
 // ---- dependencies -----------------------------------------------------------
 
 // Every change it makes is added to `undo`.
 function ensureVendor(ctx, undo) {
+  safeDir(path.dirname(ctx.vendorDir));
+  safeDir(ctx.vendorDir);
   const missing = [], move = [];
   for (const v of VENDOR) {
     const dir = path.join(ctx.vendorDir, v.name);
-    if (!lstat(dir)) { missing.push(v); continue; }
+    if (!safeDir(dir)) { missing.push(v); continue; }
     if (!lstat(path.join(dir, '.git'))) die(`${dir} exists and is not a git clone; nothing changed`);
     if (git(dir, 'rev-parse', 'HEAD') === v.commit) {
       if (git(dir, 'status', '--porcelain')) die(`${dir} has local changes; nothing changed`);
@@ -229,6 +246,287 @@ function ensureVendor(ctx, undo) {
     undo.push(() => git(dir, 'checkout', '--quiet', '--detach', '--no-overwrite-ignore', previous));
     console.log(`moved ${v.name} to ${v.commit.slice(0, 7)}`);
   }
+}
+
+// ---- global delegates -------------------------------------------------------
+
+const delegate = VENDOR.find((v) => v.name === 'delegate-skills');
+const pin = delegate.commit;
+const roots = ['.agents', '.claude', '.codex'];
+
+function unwind(undo) {
+  for (const step of undo.reverse()) {
+    try { step(); } catch (e) { console.error(`agentic-dev-factory: could not undo a step: ${e.message}`); }
+  }
+}
+
+function stat(p) {
+  try { return fs.lstatSync(p); } catch (e) { if (e.code !== 'ENOENT') throw e; }
+}
+
+function safeDir(p) {
+  const s = stat(p);
+  if (s && !s.isDirectory()) die(`unsafe link or non-directory: ${p}`);
+  return s;
+}
+
+// Never use a resolved link as the destination. Only accept direct aliases to
+// one real, same-name directory, through real host directories.
+function layout(home, name) {
+  const aliases = [];
+  let target;
+  for (const root of roots) {
+    const host = path.join(home, root);
+    if (!safeDir(host) || !safeDir(path.join(host, 'skills'))) continue;
+    const p = path.join(host, 'skills', name);
+    const s = stat(p);
+    if (!s) continue;
+    if (s.isSymbolicLink()) aliases.push([p, fs.readlinkSync(p), s.ino]);
+    else if (!s.isDirectory() || target) die('ambiguous or unsafe delegate directories');
+    else target = { dir: p, dev: s.dev, ino: s.ino, aliases };
+  }
+  for (const [p, link] of aliases) {
+    if (!target || ![target.dir, path.relative(path.dirname(p), target.dir)].includes(normalised(link)) || real(p) !== real(target.dir)) {
+      die(`unsafe alias: ${p}`);
+    }
+  }
+  return target;
+}
+
+// Include empty directories, permissions and raw bytes in both images. A link
+// or special file anywhere in the tree disqualifies the whole snapshot.
+function snapshot(dir, prefix = '') {
+  return fs.readdirSync(dir).sort().flatMap((name) => {
+    const p = path.join(dir, name), file = prefix + name;
+    const s = fs.lstatSync(p), mode = s.mode & 0o7777;
+    if (s.isDirectory()) return [[file, mode], ...snapshot(p, `${file}/`)];
+    if (!s.isFile()) die(`unsafe link or special file: ${file}`);
+    return [[file, mode, fs.readFileSync(p, 'base64')]];
+  });
+}
+
+function object(repo, args, input) {
+  return execFileSync('git', ['--no-replace-objects', '-C', repo, ...args], { input, stdio: ['pipe', 'pipe', 'pipe'] });
+}
+
+function inventory(repo, files) {
+  return new Map(files.map(([file, mode, bytes]) => {
+    if (bytes === undefined) return [file, '040000'];
+    const id = object(repo, ['hash-object', '--no-filters', '--stdin'], Buffer.from(bytes, 'base64')).toString().trim();
+    return [file, `${WINDOWS ? '100644' : (0o100000 | mode).toString(8)} ${id}`];
+  }));
+}
+
+function tree(repo, id) {
+  const entries = object(repo, ['ls-tree', '-rtz', id]).toString().split('\0').filter(Boolean);
+  return new Map(entries.map((line) => {
+    const [meta, file] = line.split('\t');
+    const [mode, type, hash] = meta.split(' ');
+    return [file, type === 'tree' ? mode : `${mode} ${hash}`];
+  }));
+}
+
+// Repeated identical trees inside the ancestry are one snapshot, not evidence
+// of an install date. A witness outside the ancestry makes it unsafe to move.
+function identify(repo, name, files, entry, pinned) {
+  const skill = `skills/${name}`;
+  const current = inventory(repo, files);
+  const replacement = tree(repo, pinned);
+  if (same(current, replacement)) return null;
+  if (git(repo, 'rev-parse', '--is-shallow-repository') !== 'false') die('missing history (shallow clone)');
+  const commits = git(repo, '--no-replace-objects', 'rev-list', '--all', pin).split('\n');
+  const ids = object(repo, ['cat-file', '--batch-check'], commits.map((c) => `${c}:${skill}\n`).join('')).toString().split('\n');
+  const trees = new Map(commits.map((c, i) => [c, ids[i].split(' ')[1] === 'tree' ? ids[i].split(' ')[0] : null]));
+  const ancestors = new Set(git(repo, '--no-replace-objects', 'rev-list', pin).split('\n'));
+  const match = [...new Set(trees.values())].find((id) => id && same(current, tree(repo, id)));
+  if (!match) die('unknown or mixed snapshot (modified, missing or extra files)');
+  const witnesses = commits.filter((c) => trees.get(c) === match);
+  if (!witnesses.some((c) => ancestors.has(c))) die('newer or divergent snapshot');
+  if (witnesses.some((c) => !ancestors.has(c))) die('ambiguous snapshot history');
+  if (entry) {
+    const expected = { source: 'amElnagdy/delegate-skills', sourceType: 'github', skillPath: `${skill}/SKILL.md` };
+    if (Object.entries(expected).some(([k, v]) => k in entry && entry[k] !== v) ||
+        ('sourceUrl' in entry && ![delegate.url, `${delegate.url}.git`].includes(entry.sourceUrl))) die('conflicting lock source');
+    if ('commit' in entry && !ancestors.has(entry.commit)) die('newer or unknown lock commit');
+    if ('skillFolderHash' in entry && ![...trees].some(([c, id]) => id && id === entry.skillFolderHash && ancestors.has(c))) {
+      die('newer or unknown lock tree');
+    }
+  }
+  return { pinned, replacement, from: match };
+}
+
+function materialize(dir, files) {
+  for (const [file, mode, bytes] of files) {
+    if (file.split('/').some((s) => !s || s === '.' || s === '..' || /[\\:]/.test(s))) die('unsafe snapshot path');
+    const p = path.join(dir, file);
+    if (bytes === undefined) fs.mkdirSync(p);
+    else fs.writeFileSync(p, Buffer.from(bytes, 'base64'), { flag: 'wx' });
+    if (!WINDOWS) fs.chmodSync(p, mode);
+  }
+}
+
+function compatible(ctx, repo, name, replacement, stage) {
+  const files = [...replacement].map(([file, spec]) => {
+    const [mode, hash] = spec.split(' ');
+    if (mode === '040000') return [file, 0o755];
+    if (!['100644', '100755'].includes(mode)) die('unsafe pinned tree');
+    return [file, parseInt(mode, 8) & 0o777, object(repo, ['cat-file', 'blob', hash]).toString('base64')];
+  });
+  materialize(stage, files);
+  const help = execFileSync(process.execPath, ['scripts/relay.mjs', '--help'], {
+    cwd: stage, encoding: 'utf8', env: { ...process.env, HOME: ctx.home, USERPROFILE: ctx.home },
+  });
+  const flags = ['--brief', '--cd', '--read-only', '--effort', '--session'];
+  if (name === 'codex-delegate') flags.push('--network-access');
+  for (const flag of flags) if (!new RegExp(`^\\s*${flag}\\s`, 'm').test(help)) die(`replacement lacks ${flag}`);
+}
+
+function readRecord(file) {
+  const s = stat(file);
+  if (!s) return null;
+  if (!s.isFile()) die(`unsafe link or non-file: ${file}`);
+  const fd = fs.openSync(file, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW ?? 0));
+  try {
+    const opened = fs.fstatSync(fd);
+    if (opened.dev !== s.dev || opened.ino !== s.ino) die(`conflict opening ${file}`);
+    return { raw: fs.readFileSync(fd, 'utf8'), mode: s.mode & 0o7777, ino: s.ino, mtime: s.mtimeMs };
+  } finally { fs.closeSync(fd); }
+}
+
+function replaceRecord(file, before, raw, undo) {
+  safeDir(path.dirname(file));
+  const tmp = `${file}.${process.pid}`;
+  let after;
+  if (raw !== null) fs.writeFileSync(tmp, raw, { flag: 'wx', mode: 0o600 });
+  try {
+    if (before && raw !== null) fs.chmodSync(tmp, before.mode);
+    after = raw === null ? null : readRecord(tmp);
+    if (!same(readRecord(file), before)) die(`conflict: ${file} changed; not overwriting`);
+    if (raw === null) fs.unlinkSync(file);
+    else fs.renameSync(tmp, file);
+  } catch (e) {
+    if (raw !== null) fs.unlinkSync(tmp);
+    throw e;
+  }
+  if (undo) undo.push(() => replaceRecord(file, after, before?.raw ?? null));
+}
+
+function readLock(file) {
+  safeDir(path.dirname(file));
+  const before = readRecord(file);
+  let data;
+  try { data = JSON.parse(before?.raw ?? 'null'); } catch { /* unsupported */ }
+  const skills = data?.version === 3 && data.skills && typeof data.skills === 'object' && !Array.isArray(data.skills) ? data.skills : null;
+  return { before, data, skills };
+}
+
+function planDelegate(ctx, name, lock, record, stage, restore) {
+  const saved = readRecord(record);
+  if (!saved && restore) return;
+  const history = saved ? JSON.parse(saved.raw) : [];
+  const previous = history.at(-1);
+  const target = layout(ctx.home, name);
+  if (!target && !previous) die('absent');
+  const entry = lock.skills?.[name] ?? null;
+  if (entry !== null && (typeof entry !== 'object' || Array.isArray(entry))) die('unsupported lock record');
+  if (previous && !same(previous.target, target)) die(`target or alias changed; backup: ${record}`);
+  const before = { files: snapshot(target.dir), entry };
+  if (previous && !same(previous.after, before)) die(`folder or lock drift; backup: ${record}`);
+  const repo = path.join(ctx.vendorDir, delegate.name);
+  // A folder already at the old pin needed no transition of its own. In that
+  // case the next transition's verified pre-image identifies the rollback.
+  const wantedTree = restore ? null : git(repo, '--no-replace-objects', 'rev-parse', `${pin}:skills/${name}`);
+  const index = restore ? 0 : history.findIndex((step) => step.from === wantedTree);
+  let after, report;
+  const restoring = index >= 0;
+  if (restoring) {
+    after = history[index].before;
+    history.splice(index);
+    materialize(stage, after.files);
+    report = index ? 'restored previous snapshot' : 'restored original snapshot';
+  } else {
+    const match = identify(repo, name, before.files, entry, wantedTree);
+    if (!match) die('already pinned');
+    compatible(ctx, repo, name, match.replacement, stage);
+    const updated = entry && { ...entry, skillFolderHash: match.pinned, updatedAt: new Date().toISOString() };
+    if (updated && 'commit' in updated) updated.commit = pin;
+    after = { files: snapshot(stage), entry: updated };
+    history.push({ target, pin, from: match.from, before, after });
+    report = `reconciled ${match.from.slice(0, 7)} -> ${pin.slice(0, 7)}${entry ? '' : ' (unmanaged lock)'}`;
+  }
+  return { name, record, saved, history, target, stage, before, after, report, restoring };
+}
+
+// Keep the root inode and aliases. Register compensation for each move, not
+// just for the completed folder. The durable record survives an older CLI.
+function applyDelegate(ctx, plan, undo) {
+  const { name, record, saved, history, target, stage, before, after, restoring } = plan;
+  if (!restoring) replaceRecord(record, saved, JSON.stringify(history), undo);
+  const old = `${stage}-old`;
+  fs.mkdirSync(old);
+  if (!same(layout(ctx.home, name), target) || !same(snapshot(target.dir), before.files)) die(`${name} changed during reconciliation`);
+  for (const [src, dest] of [[target.dir, old], [stage, target.dir]]) {
+    for (const item of fs.readdirSync(src)) {
+      const from = path.join(src, item), to = path.join(dest, item);
+      if (stat(to)) die(`conflict: ${to}`);
+      fs.renameSync(from, to);
+      undo.push(() => {
+        if (stat(from)) die(`conflict restoring ${from}; backup: ${old}`);
+        fs.renameSync(to, from);
+      });
+    }
+  }
+  // Run this guard first on compensation, before moving any contents back.
+  undo.push(() => {
+    if (!same(layout(ctx.home, name), target) || !same(snapshot(target.dir), after.files)) die(`${name} changed; not undoing`);
+  });
+  if (restoring) replaceRecord(record, saved, history.length ? JSON.stringify(history) : null, undo);
+}
+
+function reconcileDelegates(ctx, undo, restore = false) {
+  const base = path.join(ctx.home, '.factory', 'reconcile');
+  safeDir(path.dirname(base));
+  if (!safeDir(base) && restore) return;
+  fs.mkdirSync(base, { recursive: true, mode: 0o700 });
+  const file = path.join(ctx.home, '.agents', '.skill-lock.json');
+  const names = ['claude-delegate', 'codex-delegate'];
+  let lock;
+  try { lock = readLock(file); } catch (e) {
+    for (const name of names) console.log(`left global ${name}: ${e.message}`);
+    return;
+  }
+  const work = fs.mkdtempSync(path.join(base, '.stage-'));
+  // Staging must remain available until the outer install or handover commits.
+  const cleanup = () => {
+    try { fs.rmSync(work, { recursive: true, force: true }); } catch { console.error(`could not clean ${work}`); }
+  };
+  process.once('exit', cleanup);
+  const plans = [];
+  for (const name of names) {
+    const stage = path.join(work, name);
+    fs.mkdirSync(stage);
+    try {
+      const plan = planDelegate(ctx, name, lock, path.join(base, `${name}.json`), stage, restore);
+      if (plan) plans.push(plan);
+    } catch (e) { console.log(`left global ${name}: ${e.message.split('\n')[0]}`); }
+  }
+  if (!plans.length) return;
+  const changes = [];
+  undo.push(() => {
+    try { for (const step of changes.reverse()) step(); }
+    catch (e) {
+      process.off('exit', cleanup);
+      die(`${e.message}; recovery files retained in ${work}`);
+    }
+  });
+  for (const plan of plans) {
+    applyDelegate(ctx, plan, changes);
+    if (plan.after.entry) lock.skills[plan.name] = plan.after.entry;
+  }
+  safeDir(path.dirname(file));
+  if (plans.some((p) => p.after.entry)) replaceRecord(file, lock.before, `${JSON.stringify(lock.data, null, 2)}\n`, changes);
+  else if (!same(readRecord(file), lock.before)) die(`conflict: ${file} changed`);
+  for (const p of plans) console.log(`global ${p.name}: ${p.report}`);
 }
 
 // ---- links ------------------------------------------------------------------
@@ -277,7 +575,10 @@ function link(ctx, source, agents) {
   const recorded = ctx.manifest?.links ?? {};
   const wanted = {};
   for (const agent of agents) {
-    for (const [name, target] of skillSources(ctx, source)) wanted[path.join(ctx.home, AGENT_DIRS[agent], name)] = target;
+    const root = path.join(ctx.home, AGENT_DIRS[agent]);
+    safeDir(path.dirname(root));
+    if (linkTarget(root) !== null) die(`unsafe link: ${root}`);
+    for (const [name, target] of skillSources(ctx, source)) wanted[path.join(root, name)] = target;
   }
   // Check everything before changing anything.
   const taken = Object.entries(wanted).filter(([p, target]) =>
@@ -295,6 +596,7 @@ function link(ctx, source, agents) {
   const undo = [];
   try {
     ensureVendor(ctx, undo);
+    reconcileDelegates(ctx, undo);
     for (const [p, target] of Object.entries(wanted)) {
       const before = linkTarget(p);
       if (before === target) {
@@ -326,9 +628,7 @@ function link(ctx, source, agents) {
     }
     save(source);
   } catch (error) {
-    for (const step of undo.reverse()) {
-      try { step(); } catch (e) { console.error(`agentic-dev-factory: could not undo a step: ${e.message}`); }
-    }
+    unwind(undo);
     if (ctx.manifest) writeManifest(ctx, ctx.manifest);
     else fs.rmSync(ctx.manifestFile, { force: true });
     throw error;
@@ -401,14 +701,23 @@ function uninstall(ctx) {
   if (!ctx.manifest) { console.log('nothing installed by this installer'); return; }
   const dirs = agentsOf(ctx.agent).map((a) => path.join(ctx.home, AGENT_DIRS[a]));
   const links = { ...ctx.manifest.links };
-  for (const [p, target] of Object.entries(ctx.manifest.links)) {
-    if (!dirs.includes(path.dirname(p))) continue;
-    if (linkTarget(p) === target) { fs.unlinkSync(p); console.log(`removed ${p}`); }
-    else if (lstat(p)) console.log(`left ${p}: it is no longer the link this installer made`);
-    delete links[p];
-  }
-  if (Object.keys(links).length) { writeManifest(ctx, { ...ctx.manifest, links }); return; }
-  fs.rmSync(ctx.manifestFile, { force: true });
+  const undo = [];
+  try {
+    for (const [p, target] of Object.entries(ctx.manifest.links)) {
+      if (!dirs.includes(path.dirname(p))) continue;
+      safeDir(path.dirname(path.dirname(p)));
+      safeDir(path.dirname(p));
+      if (linkTarget(p) === target) {
+        fs.unlinkSync(p);
+        undo.push(() => fs.symlinkSync(target, p, WINDOWS ? 'junction' : null));
+        console.log(`removed ${p}`);
+      } else if (lstat(p)) console.log(`left ${p}: it is no longer the link this installer made`);
+      delete links[p];
+    }
+    if (Object.keys(links).length) { writeManifest(ctx, { ...ctx.manifest, links }); return; }
+    reconcileDelegates(ctx, undo, true);
+    fs.rmSync(ctx.manifestFile, { force: true });
+  } catch (e) { unwind(undo); throw e; }
   fs.rmSync(path.join(ctx.base, 'update-check.json'), { force: true });
   console.log(`kept ${ctx.vendorDir}${lstat(ctx.managedDir) ? ` and ${ctx.managedDir}` : ''}; delete them yourself if you do not need them`);
 }
