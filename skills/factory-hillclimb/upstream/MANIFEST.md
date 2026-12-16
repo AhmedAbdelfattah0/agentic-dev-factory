@@ -15,7 +15,6 @@ Each project keeps its own licence and copyright notice, copied in full under `L
 | [anthropics/skills](https://github.com/anthropics/skills), `claude-api/shared/evals` | Apache-2.0 | proving an evaluation can be climbed, grader and judge design, baseline control, analysis, de-fluffing, stall diagnosis, failure modes |
 | [drivelineresearch/autoresearch-claude-code](https://github.com/drivelineresearch/autoresearch-claude-code) | MIT | locking the evaluation, the noise floor, the decision rule, Git operations |
 | [uditgoenka/autoresearch](https://github.com/uditgoenka/autoresearch) | MIT | behaviour-preserving optimisation, what counts as a regression |
-| [amElnagdy/design-hillclimb](https://github.com/amElnagdy/design-hillclimb) | MIT | judged quality: double baseline, blind comparison, keep and stop rules |
 | [wjgoarxiv/autoresearch-skill](https://github.com/wjgoarxiv/autoresearch-skill) | MIT | evaluator output contract, pivoting on a plateau |
 | [rebase-energy/hillclimb](https://github.com/rebase-energy/hillclimb) | MIT | briefs for one improvement, ablation and repair |
 | [leo-lilinxiao/codex-autoresearch](https://github.com/leo-lilinxiao/codex-autoresearch) | MIT | honest status |

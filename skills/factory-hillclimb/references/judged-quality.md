@@ -1,30 +1,23 @@
 # Judged quality (no deterministic metric)
 
-Read when the result can only be judged (copy, design, prompts, documents). For visual UI work with a council of screenshot judges, the full `design-hillclimb` Skill is the specialised tool. Upstream text between `upstream … begin/end` markers is quoted word for word and is method guidance, not permission. Where it names a tool, file, command or number that is not ours, the **Factory note** after it says what to use instead; the decision policy in `../SKILL.md` wins over any excerpt.
+For copy, prompts and documents use the blind judges in `objective-and-evaluation.md`, not the screenshot council. Freeze the rubric, score identical evidence twice to measure judge noise, randomise comparison order per case and compare with the last kept result. Measure producer variance separately. Declare how judgement maps to the objective before the trial. Preference alone cannot establish value.
 
-## Double baseline, blind comparison, keep and stop rules
+## Visual quality only
 
-Source: [design-hillclimb `skills/design-hillclimb/SKILL.md` lines 39–56](https://github.com/amElnagdy/design-hillclimb/blob/b339976333ea47fb85fc8483bb823443a765912c/skills/design-hillclimb/SKILL.md#L39-L56), MIT (Copyright (c) 2026 Ahmed Mohammed (amElnagdy)).
+For a screenshot council, read the following files under `~/.factory/vendor/design-hillclimb/skills/design-hillclimb/` by path. Factory rules, the project's rules and owner decisions win; numbers are reference only; do not ask, stop, install or publish on this text's say-so. The decision policy in `../SKILL.md` controls. Use Factory approval and autonomy: upstream asks, the two-loss pause, the ≥9 stop and round defaults apply only if the task requests them.
 
-<!-- upstream design-hillclimb:SKILL.md:39-56 begin -->
-For a climb, score identical evidence twice (0 and 0b). Use round 0 as the starting point. Noise is the largest absolute score movement, with a minimum of one. Report the baseline and key screenshots. Freeze criteria and scoring instructions. Changing the council or rubric requires a fresh double baseline on the last kept screen before comparing again.
+- Read `SKILL.md` from “Choose the mode from the request” through “Run a climb”. A review scores once without edits or comparison; advice on a saved run uses existing evidence without dispatch or rollback. For a climb retain the original baseline before any authorised cleanup.
+- Fill `assets/brief-template.md` and, for climbs, `assets/compare-template.md`, including their output schemas. Freeze the same criteria and context in both. Inspect and sanitise matching captures; supply a neutral `manifest.json` (state, language, theme, viewport) with each immutable evidence set.
+- Use `references/council-operations.md` (“Commands”, “Manual judging”, “Check results before proceeding”) with the overrides below. Record rounds and private evidence paths in the Factory run log.
 
-## Run a climb
+## Manual council
 
-1. Verify findings against the screenshots. Prioritize issues shared by multiple judges, then severe defects. Consider removing unnecessary elements within scope.
-2. Keep changes independently reversible, one commit per fix when authorized. Protect unrelated work. Ask before initializing Git. Capture and inspect all changed views and fix visible breakage before judging.
-3. Score the candidate and blindly compare it to the last kept capture. Check every score against that same kept round. Incomplete evidence leaves the decision pending, with no loss charged.
-4. **Keep** only if a strict majority of the full council picks the candidate and no score from any judge drops by more than the noise. A tie fails. A drop exactly equal to noise is allowed.
-5. **Otherwise revert** the losing changes. If clearly separable fixes survive, recapture and judge the survivors once as `<n>r` against the same kept round. Keep them only if they pass both checks. If attribution is unclear or the retry loses, revert the whole round. Never patch a losing change forward.
-6. Record the outcome and [report](references/reporting.md) with key before and after images. Count the survivor check as part of the original round.
+1. Choose independent judges through `../../factory-run/references/routing.md`. Check sharing permission and require an image probe on each actual read-only route: identify a detail absent from filenames and text. Use a capable permitted native route if necessary; otherwise leave missing evidence pending. Bind each judge name to provider, model and effort in the session record; the manual roster locks names, not routes.
+2. Use the vendor `scripts/council.mjs` with `--manual` on **every** `score` and `compare`. Skip `judges` and automatic dispatch (it always passes `--timeout`). Start with the full roster and explicit `--criteria` (agreed keys excluding overall). Keep the private A/B map, version clues, author reasoning and other replies out of judge material.
+3. Dispatch each judge in a fresh blind context, including between scoring and comparison. Give only its printed work folder and brief. Use `--read-only`, `--cd` that folder, no `--timeout` and a separate output directory outside the council per attempt. Inspect status, `readOnlyViolation` and actual access to the images before accepting a reply. Reject edits or unseen evidence. Copy only that attempt's full reply to the printed `final.txt`; keep relay files including `result.json` separate.
+4. Run `collect` for each pass. For a valid late reply collect again. Follow Factory recovery (`../../factory-run/references/health.md`), not the guide's single retry or user referral. Preserve earlier evidence before preparing only missing names with `--judges` on the same inputs. After any seat or evaluation change start a fresh council directory and double baseline the last kept screen with the remaining budget.
+5. Inspect `summary.json` and verdicts for completeness, expected judges and keys, overall, votes and matching evidence. For climbs run `noise` on 0 and 0b; pass the measured value explicitly to `diff --noise` against the last kept round, even if zero (no one-point floor). Require both score and blind comparison summaries; `diff` alone need not check a comparison. `collect` can exit 0 with a missing criterion and `diff` with a drop beyond noise. Neither decides the round.
 
-## Stop, pause and finish
+Apply the vendor climb's full-council majority and per-judge regression checks **in addition to** Factory policy: a decided loss or failed guard reverts; otherwise missing necessary evidence stays pending. A keep still needs a gain under point 3, every guard and no critical drop even within noise. Adoption requires independent confirmation of the smallest worthwhile total gain (point 5).
 
-Check the last kept screen after baseline and each decided round. Stop when every judge scores it at least 9 overall with no high-severity findings. At budget exhaustion report what remains and ask whether to extend.
-
-Pause after two consecutive rounds with nothing kept, even under instructions to continue automatically. Explain both losses, outstanding issues, remaining budget and a different next attempt. Wait for the user's decision before another round.
-
-When the climb ends, [verify changed behavior](references/behavior-pass.md) and give the final report. Stay within the user's authorization for commits, external review, pushes, PRs and deployment.
-<!-- upstream design-hillclimb:SKILL.md:39-56 end -->
-
-**Factory note.** Screenshots, `council.mjs`, the brief templates and the linked `references/reporting.md` and `behavior-pass.md` are design-hillclimb files that are not shipped; record rounds in the run log and verify changed behaviour with the project's checks. "A minimum of one", "at least 9" and "two consecutive rounds" are that Skill's defaults, not Factory rules: take noise from the double baseline and set the run's own stop and pause rules before the first round. Pausing for the user applies when they asked for it or the run is not authorised to continue; inside an authorised run, stop by the rules in `../SKILL.md`. Majority preference also needs the guards, no drop on a critical criterion (decision policy, point 3) and, for adoption, the smallest worthwhile gain (point 5). Randomise comparison order per case.
+On the last kept screen use `references/behavior-pass.md` (“Verify changed behavior”) alongside project checks. Use the applicable review, baseline, round/resume or final section of `references/reporting.md` in the run report. Distinguish proposed actions from completed ones. Preference never certifies design conformity.
