@@ -1,11 +1,14 @@
 # Third-party components
 
-Apart from the quoted instruction excerpts below, this repository contains no third-party source. `scripts/cli.mjs` clones the two projects below from their own repositories, at pinned commits, into `~/.factory/vendor/`. They keep their own licenses and copyright notices there.
+Apart from the quoted instruction excerpts below, this repository contains no third-party source. `scripts/cli.mjs` clones the five required projects below from their own repositories, at pinned commits, into `~/.factory/vendor/`. They keep their own licenses and copyright notices there.
 
 | Project | Used for | Pinned commit | License |
 |---|---|---|---|
 | [delegate-skills](https://github.com/amElnagdy/delegate-skills) | relays that let one agent run the other as a worker or reviewer | `b61f641b8a84a8be7659de9818cabefbb0e2eefb` | MIT, Copyright (c) 2026 Ahmed Mohammed (amElnagdy) |
 | [security-audit-skill](https://github.com/cloudflare/security-audit-skill) | security audit, linked as `factory-security-audit` | `b76cf16b6b6b9d386f37ca15dbc8b4d292c9a7f6` | MIT, Copyright (c) 2025-2026 Cloudflare, Inc. |
+| [review-skills](https://github.com/amElnagdy/review-skills) | review guidance | `092f8a83cbb781bc35dc43e26fe69841d529b8c5` | MIT, Copyright (c) 2026 Ahmed Mohammed (amElnagdy) |
+| [guard-skills](https://github.com/amElnagdy/guard-skills) | code, test and documentation guidance | `95a54f2e366aafa0c2fd5fb7ee7e9c18e6779bee` | MIT, Copyright (c) 2026 Ahmed Nagdy |
+| [design-hillclimb](https://github.com/amElnagdy/design-hillclimb) | design comparisons | `b339976333ea47fb85fc8483bb823443a765912c` | MIT, Copyright (c) 2026 Ahmed Mohammed (amElnagdy) |
 
 The optional lead hand-over also uses the Codex plugin for Claude Code from OpenAI, which you install yourself.
 
