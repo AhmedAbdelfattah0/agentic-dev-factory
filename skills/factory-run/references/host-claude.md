@@ -14,9 +14,9 @@ Read `--help` for the rest. Put the brief file outside the repository. Codex get
 
 ## Independent reviewer
 
-1. Use the provider that did not implement the change, unless the owner or the record rules it out (`intake.md`). For Codex, use the relay with `--read-only`, `--cd` the run's worktree. For Claude, use a fresh `Agent` (general-purpose, strong model, never a fork).
-2. If no such provider is available or allowed, or it gives no usable review (missing, login, quota, error, empty), give the same brief to the other provider in a fresh context. Record it as `same-provider review (<provider>)` and why.
-3. When `factory-review` needs two reviewers, run both 1 and 2. If one gives no usable review, keep the valid review and ask the provider that gave it for the missing review in a fresh context. Record it as a same-provider review where applicable.
+1. Respect the provider limits set by the owner or in the record (`intake.md`). Choose the provider that did not implement the change. If both implemented parts of it, use either provider in a fresh context that implemented none of it. For Codex, use the relay with `--read-only`, `--cd` the run's worktree. For Claude, use a fresh `Agent` (general-purpose, strong model, never a fork).
+2. If the chosen provider is unavailable, not allowed or gives no usable review (missing, login, quota, error, empty), give the same brief to the other provider in a fresh context. Record why and mark it as `same-provider review (<provider>)` where applicable.
+3. When `factory-review` needs two reviewers, use one from each provider where both are available and allowed. If only one provider is available and allowed, use separate fresh contexts. If one gives no usable review, keep the valid review and ask the provider that gave it for the missing review in one more fresh context. Record same-provider reviews as in step 2.
 4. If neither works, the task is not reviewed: keep the work, open no pull request, report it.
 
 Send a debate point or targeted re-review back to the session of the reviewer who raised the finding. For Codex, take `threadId` from that review's `result.json` and use the relay with `--session <threadId> --read-only`. For a Claude `Agent`, use `SendMessage` to that agent where available.

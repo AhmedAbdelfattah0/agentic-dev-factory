@@ -25,9 +25,9 @@ Use Codex's native subagents for Codex work when available. Factory routing (`ro
 
 ## Independent reviewer
 
-1. Use the provider that did not implement the change, unless the owner or the record rules it out (`intake.md`). For Claude, use the `claude-delegate` relay in its read-only mode. That mode has no shell, so save the diff (`git diff <base>...<head>`) and your check results to files the reviewer can read, and name them in the brief. For Codex, use the `codex-delegate` relay with `--read-only`, `--cd` the run's worktree, or a new native subagent without this conversation.
-2. If no such provider is available or allowed, or it gives no usable review (missing, login, quota, error, empty), give the same brief to the other provider in a fresh context. Record it as `same-provider review (<provider>)` and why.
-3. When `factory-review` needs two reviewers, run both 1 and 2. If one gives no usable review, keep the valid review and ask the provider that gave it for the missing review in a fresh context. Record it as a same-provider review where applicable.
+1. Respect the provider limits set by the owner or in the record (`intake.md`). Choose the provider that did not implement the change. If both implemented parts of it, use either provider in a fresh context that implemented none of it. For Claude, use the `claude-delegate` relay in its read-only mode. That mode has no shell, so save the diff (`git diff <base>...<head>`) and your check results to files the reviewer can read, and name them in the brief. For Codex, use the `codex-delegate` relay with `--read-only`, `--cd` the run's worktree, or a new native subagent without this conversation.
+2. If the chosen provider is unavailable, not allowed or gives no usable review (missing, login, quota, error, empty), give the same brief to the other provider in a fresh context. Record why and mark it as `same-provider review (<provider>)` where applicable.
+3. When `factory-review` needs two reviewers, use one from each provider where both are available and allowed. If only one provider is available and allowed, use separate fresh contexts. If one gives no usable review, keep the valid review and ask the provider that gave it for the missing review in one more fresh context. Record same-provider reviews as in step 2.
 4. If neither works, the task is not reviewed: keep the work, open no pull request, report it.
 
 Send a debate point or targeted re-review back to the session of the reviewer who raised the finding. Message the same native Codex subagent where the host allows it. For a relay reviewer, use that review's `result.json` and the same relay with `--read-only` and `--session <id>` (`sessionId` for `claude-delegate`, `threadId` for `codex-delegate`).
@@ -38,7 +38,7 @@ If you cannot reach that session, give a suitable independent reviewer in a fres
 
 Whether Codex runs the hook in this skill is not verified; assume it does not. Before ending a turn, apply `health.md` yourself.
 
-Codex has no scheduled wake-up. While the run is active, stay in the foreground for what you can await. Use tool calls to refresh each wait (CI checks, the deploy record, a lock, another session's note) and retry unavailable models or providers. Act on changes and return waiting work as soon as its provider is back. Do not end the turn while you can keep checking.
+Codex has no scheduled wake-up. While the run is active, stay in the foreground for what you can await. Use tool calls to refresh each wait (CI checks, the deploy record, a lock, another session's note) and act on changes. Retry an unavailable model or provider only if the record shows work waiting on it. Return that work to it as soon as it is back. Do not end the turn while you can keep checking.
 
 If your turn must end anyway with the run still active, record what you are waiting for. Tell the owner plainly that a Codex lead does not wake by itself and how to resume (`continuity.md`, "Resume").
 
