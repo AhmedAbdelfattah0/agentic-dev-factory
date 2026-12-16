@@ -62,7 +62,8 @@ fs.writeFileSync(own, 'mine');
 test('install from a package copy links into the managed clone', () => {
   const pkg = path.join(tmp, 'pkg');
   fs.cpSync(src, pkg, { recursive: true, filter: (p) => path.basename(p) !== '.git' });
-  ok(run(pkg, 'install'));
+  assert.doesNotMatch(ok(run(pkg, 'install')), /left global/);
+  assert.ok(!exists(path.join(home, '.factory', 'reconcile')));
   checkPins();
   assert.ok(!exists(skill('codex', 'claude-delegate')));
   fs.rmSync(pkg, { recursive: true, force: true });
@@ -104,7 +105,7 @@ const original = { version: 3, other: true, skills: {
   personal: { untouched: true },
 } };
 const read = (p) => fs.readFileSync(p, 'utf8');
-const writeLock = (data) => fs.writeFileSync(lock, JSON.stringify(data), { mode: 0o600 });
+const writeLock = (data) => fs.writeFileSync(lock, JSON.stringify(data, null, 2) + '\n', { mode: 0o600 });
 const readLock = () => JSON.parse(read(lock));
 const relay = (name) => path.join(globalDir(name), 'scripts', 'relay.mjs');
 const blob = (name, rev, file) => execFileSync('git', ['-C', delegates, 'show', `${rev}:skills/${name}/${file}`]);
@@ -113,31 +114,66 @@ function fixture(name, rev) {
     const dest = path.join(globalDir(name), file);
     fs.mkdirSync(path.dirname(dest), { recursive: true });
     fs.writeFileSync(dest, blob(name, rev, file));
+    if (!windows) fs.chmodSync(path.dirname(dest), 0o755);
     if (!windows) fs.chmodSync(dest, 0o644);
   }
 }
-function checkTree(name, rev) {
-  const files = git(delegates, 'ls-tree', '-r', '--name-only', `${rev}:skills/${name}`).split('\n');
-  for (const file of files) assert.deepEqual(fs.readFileSync(path.join(globalDir(name), file)), blob(name, rev, file), file);
+function checkTree(name, rev, modes = {}, extras = []) {
+  const files = git(delegates, 'ls-tree', '-rt', '--name-only', `${rev}:skills/${name}`).split('\n');
+  const paths = (dir, prefix = '') => fs.readdirSync(dir, { withFileTypes: true }).flatMap(item => {
+    const file = prefix + item.name;
+    return item.isDirectory() ? [file, ...paths(path.join(dir, item.name), file + '/')] : [file];
+  });
+  assert.deepEqual(paths(globalDir(name)).sort(), [...files, ...extras].sort());
+  for (const file of files) {
+    const p = path.join(globalDir(name), file), s = fs.lstatSync(p);
+    const dir = files.some(other => other.startsWith(file + '/'));
+    assert.ok(dir ? s.isDirectory() : s.isFile(), file);
+    if (!dir) assert.deepEqual(fs.readFileSync(p), blob(name, rev, file), file);
+    if (!windows) assert.equal(s.mode & 0o7777, modes[file] ?? (dir ? 0o755 : 0o644), file);
+  }
 }
 
-test('a lock conflict after a pin move and folder change unwinds the install, not the concurrent edit', () => {
+test('linked roots and a personal recovery path do not block ordinary link management', () => {
+  const recovery = path.join(home, '.factory', 'reconcile');
+  fs.writeFileSync(recovery, 'personal');
+  assert.match(ok(run(managed, 'update', '--version', 'v0.1.0-beta.1')), /reconcile/);
+  ok(run(managed, 'uninstall'));
+  assert.equal(read(recovery), 'personal');
+  fs.unlinkSync(recovery);
+  for (const root of ['.claude', '.claude/skills', '.factory']) {
+    const p = path.join(home, root), actual = path.join(tmp, 'dotfiles');
+    fs.renameSync(p, actual);
+    fs.symlinkSync(actual, p, 'junction');
+    ok(run(managed, 'install', '--version', 'v0.1.0-beta.1'));
+    points(skill('claude', 'factory-run'), path.join(managed, 'skills', 'factory-run'));
+    ok(run(managed, 'uninstall'));
+    assert.ok(!exists(skill('claude', 'factory-run')));
+    points(p, actual);
+    fs.unlinkSync(p);
+    fs.renameSync(actual, p);
+  }
+  ok(run(managed, 'install', '--version', 'v0.1.0-beta.1'));
+});
+
+for (const phase of ['prepare', 'rename']) test(`a lock conflict during ${phase} unwinds the install, not the concurrent edit`, () => {
   for (const [name, rev] of [[claude, 'f36c3db'], [codex, '6667ba9']]) {
     fixture(name, rev);
-    fs.symlinkSync(windows ? globalDir(name) : `../../.agents/skills/${name}`, alias(name), windows ? 'junction' : 'dir');
+    if (!exists(alias(name))) fs.symlinkSync(windows ? globalDir(name) : `../../.agents/skills/${name}`, alias(name), windows ? 'junction' : 'dir');
   }
   writeLock(original);
   const manifest = path.join(home, '.agentic-dev-factory', 'install.json');
   const before = read(manifest);
   const concurrent = { ...original, personalChange: true };
   const hook = path.join(tmp, 'writer.cjs');
-  fs.writeFileSync(hook, `const fs = require('node:fs'), write = fs.writeFileSync;
-    fs.writeFileSync = function(file, ...args) {
-      const result = write(file, ...args);
-      if (String(file).startsWith(${JSON.stringify(lock + '.')})) {
-        write(${JSON.stringify(lock)}, JSON.stringify(${JSON.stringify(concurrent)}));
+  fs.writeFileSync(hook, `const fs = require('node:fs'), lock = ${JSON.stringify(lock)};
+    const method = '${phase}' === 'prepare' ? 'writeFileSync' : 'renameSync', original = fs[method];
+    fs[method] = function(from, ...args) {
+      if (String(from).startsWith(lock + '.')) {
+        fs[method] = original;
+        fs.writeFileSync(lock, JSON.stringify(${JSON.stringify(concurrent)}, null, 2) + '\\n');
       }
-      return result;
+      return original(from, ...args);
     };`);
   env.NODE_OPTIONS = `--require="${hook.replaceAll('\\', '/')}"`;
   let result;
@@ -152,6 +188,24 @@ test('a lock conflict after a pin move and folder change unwinds the install, no
   checkTree(claude, 'f36c3db');
   checkTree(codex, '6667ba9');
   writeLock(original);
+});
+
+test('a file arriving during the swap stays alongside the restored original', () => {
+  const hook = path.join(tmp, 'arrival.cjs');
+  const extra = path.join(globalDir(claude), 'personal');
+  fs.writeFileSync(hook, `const fs = require('node:fs'), rename = fs.renameSync;
+    fs.renameSync = function(from, to) {
+      if (to.includes('claude-delegate-old')) {
+        fs.renameSync = rename;
+        fs.writeFileSync(${JSON.stringify(extra)}, 'mine');
+      }
+      return rename(from, to);
+    };`);
+  const result = spawnSync(process.execPath, ['--require', hook, path.join(clone, 'scripts', 'cli.mjs'), 'install', '--home', home], { env, encoding: 'utf8' });
+  assert.notEqual(result.status, 0);
+  assert.equal(read(extra), 'mine');
+  checkTree(claude, 'f36c3db', {}, ['personal']);
+  fs.unlinkSync(extra);
 });
 
 test('failure publishing the manifest restores both folders and the lock byte for byte', () => {
@@ -175,10 +229,80 @@ test('failure publishing the manifest restores both folders and the lock byte fo
   checkTree(codex, '6667ba9');
 });
 
+test('a conflict compensating one delegate does not strand the other folder or lock', () => {
+  const hook = path.join(tmp, 'drift.cjs');
+  fs.writeFileSync(hook, `const fs = require('node:fs'), rename = fs.renameSync;
+    fs.renameSync = function(from, to) {
+      if (to === ${JSON.stringify(path.join(home, '.agentic-dev-factory', 'install.json'))}) {
+        fs.renameSync = rename;
+        fs.appendFileSync(${JSON.stringify(relay(codex))}, 'personal');
+        throw Error('save failed');
+      }
+      return rename(from, to);
+    };`);
+  const failed = spawnSync(process.execPath, ['--require', hook, path.join(clone, 'scripts', 'cli.mjs'), 'install', '--home', home], { env, encoding: 'utf8' });
+  assert.notEqual(failed.status, 0);
+  assert.match(failed.stderr, /codex-delegate-old/);
+  assert.match(read(relay(codex)), /personal$/);
+  checkTree(claude, 'f36c3db');
+  assert.deepEqual(readLock(), original);
+  fs.writeFileSync(relay(codex), blob(codex, pin, 'scripts/relay.mjs'));
+  assert.match(ok(run(managed, 'uninstall')), /recovered interrupted transition/);
+  checkTree(codex, '6667ba9');
+});
+
+test('interruption with an empty global is repaired on the next install', { skip: windows }, () => {
+  const hook = path.join(tmp, 'interrupt.cjs');
+  fs.writeFileSync(hook, `const fs = require('node:fs'), rename = fs.renameSync;
+    fs.renameSync = function(from, to) {
+      rename(from, to);
+      if (to.includes('claude-delegate-old/') && !fs.readdirSync(${JSON.stringify(globalDir(claude))}).length) process.kill(process.pid, 'SIGTERM');
+    };`);
+  const failed = spawnSync(process.execPath, ['--require', hook, path.join(clone, 'scripts', 'cli.mjs'), 'install', '--home', home], { env, encoding: 'utf8' });
+  assert.equal(failed.signal, 'SIGTERM');
+  assert.deepEqual(fs.readdirSync(globalDir(claude)), []);
+  assert.match(ok(run(clone, 'install')), /recovered interrupted transition/);
+  checkTree(claude, pin);
+  ok(run(clone, 'uninstall'));
+  checkTree(claude, 'f36c3db');
+  assert.deepEqual(readLock(), original);
+});
+
+test('group-writable files match Git and read-only directories regain their modes after restore', { skip: windows }, () => {
+  const scripts = path.dirname(relay(claude));
+  const mask = process.umask(0o002);
+  try {
+    fs.unlinkSync(relay(claude));
+    fs.writeFileSync(relay(claude), blob(claude, 'f36c3db', 'scripts/relay.mjs'));
+    fs.chmodSync(scripts, 0o555);
+    ok(run(clone, 'install'));
+    checkTree(claude, pin);
+    ok(run(clone, 'uninstall'));
+    checkTree(claude, 'f36c3db', { scripts: 0o555, 'scripts/relay.mjs': 0o664 });
+  } finally {
+    process.umask(mask);
+    fs.chmodSync(scripts, 0o755);
+    fs.chmodSync(relay(claude), 0o644);
+  }
+});
+
+test('non-round-trippable lock entries are not rewritten or fabricated', () => {
+  const raw = JSON.stringify(original, null, 2).replace('true', '9007199254740993') + '\n';
+  fs.writeFileSync(lock, raw);
+  assert.match(ok(run(clone, 'install')), /unmanaged lock/);
+  checkTree(claude, pin);
+  assert.equal(read(lock), raw);
+  ok(run(clone, 'uninstall'));
+  assert.equal(read(lock), raw);
+});
+
 test('update reconciles both aliases, retains original lock fields and restores on final uninstall only', () => {
+  writeLock({ version: 3, skills: { [claude]: { source: 'other' }, [codex]: { source: 'other' } } });
+  ok(run(managed, 'install', '--version', 'v0.1.0-beta.1'));
+  writeLock(original);
   const ino = fs.statSync(globalDir(claude)).ino;
   const link = fs.readlinkSync(alias(claude));
-  ok(run(managed, 'update', '--version', 'v0.1.0-beta.1'));
+  assert.match(ok(run(managed, 'update', '--version', 'v0.1.0-beta.1')), /reconciled/);
   const updated = readLock();
   for (const name of [claude, codex]) {
     checkTree(name, pin);
@@ -192,8 +316,10 @@ test('update reconciles both aliases, retains original lock fields and restores 
   assert.equal(fs.statSync(globalDir(claude)).ino, ino);
   assert.equal(fs.readlinkSync(alias(claude)), link);
   if (!windows) assert.equal(fs.statSync(lock).mode & 0o777, 0o600);
-  ok(run(managed, 'install'));
+  assert.doesNotMatch(ok(run(managed, 'install')), /already pinned/);
   assert.deepEqual(readLock(), updated);
+  fs.unlinkSync(alias(claude));
+  fs.symlinkSync(link, alias(claude), windows ? 'junction' : 'dir');
   ok(run(managed, 'uninstall', '--agent', 'claude'));
   checkTree(claude, pin);
   writeLock({ ...updated, newField: true });
@@ -274,9 +400,10 @@ test('unsafe links, conflicting sources and executable-mode changes do not autho
   fs.symlinkSync(outside, path.join(globalDir(codex), 'nested'), 'junction');
   if (!windows) fs.chmodSync(relay(claude), 0o755);
   ok(run(clone, 'install'));
-  checkTree(codex, '6667ba9');
+  checkTree(codex, '6667ba9', {}, ['nested']);
+  points(path.join(globalDir(codex), 'nested'), outside);
   if (!windows) {
-    checkTree(claude, 'f36c3db');
+    checkTree(claude, 'f36c3db', { 'scripts/relay.mjs': 0o755 });
     fs.chmodSync(relay(claude), 0o644);
   }
   fs.unlinkSync(path.join(globalDir(codex), 'nested'));
@@ -291,7 +418,8 @@ test('changed alias and changed lock each prevent restore until the original pos
   edited.skills[codex].custom = 'personal';
   writeLock(edited);
   fs.renameSync(alias(claude), path.join(tmp, 'alias'));
-  ok(run(clone, 'uninstall'));
+  assert.match(ok(run(clone, 'uninstall')), /target or alias changed/);
+  assert.doesNotMatch(ok(run(clone, 'install')), /target or alias changed|folder or lock drift/);
   checkTree(claude, pin);
   checkTree(codex, pin);
   assert.deepEqual(readLock(), edited);
@@ -327,7 +455,7 @@ test('extra and modified files, independent newer and ambiguous snapshots are pr
   fs.writeFileSync(extra, 'mine');
   ok(run(clone, 'install'));
   assert.equal(read(extra), 'mine');
-  checkTree(codex, '6667ba9');
+  checkTree(codex, '6667ba9', {}, ['personal']);
   fs.unlinkSync(extra);
   fs.appendFileSync(relay(codex), 'modified');
   ok(run(clone, 'install'));

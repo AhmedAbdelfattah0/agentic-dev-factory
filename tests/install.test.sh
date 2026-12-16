@@ -96,7 +96,7 @@ same_links() {
     [ "$(readlink "$p")" = "$(link agents "${p##*/}")" ] || return 1
   done
 }
-check "failed pin restores dependencies, links, manifest and global" 'pins && cmp "$tmp/before.json" "$H/.agentic-dev-factory/install.json" && diff -r "$tmp/global-before" "$H/.agents/skills/claude-delegate" && same_links'
+check "failed pin rolls back dependencies before reconciliation; agents links, manifest and global unchanged" 'pins && cmp "$tmp/before.json" "$H/.agentic-dev-factory/install.json" && diff -r "$tmp/global-before" "$H/.agents/skills/claude-delegate" && same_links'
 mv "$tmp/src/scripts/cli.mjs.bak" "$tmp/src/scripts/cli.mjs"
 git -C "$tmp/src" commit -qm valid -- scripts/cli.mjs
 
