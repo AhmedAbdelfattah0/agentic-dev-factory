@@ -4,8 +4,31 @@
 - Use a finished result as soon as it arrives.
 - A quiet or slow operation is not a failed one. Before restarting it, look at the process, output and errors, and never run a second copy of a healthy one.
 - When something repeats or stops making progress, find the root cause and change the approach. Keep going while there is a safe route with progress; take an equal alternative if one path is closed.
-- A worker or provider that fails: `routing.md`, "Fallback".
+- A worker or provider that fails: `routing.md`, "Fallback". A relay run: "Relay runs" below.
 - If the fault is in the Factory itself, work around it now and note it in the report for a separate fix. Do not edit the Factory's own files during a project run.
+
+## Relay runs
+
+Act on evidence, never on elapsed time. A relay gets no `--timeout` and no lane with a timeout, and recovery has no retry count. The evidence:
+
+- the relay process has exited without writing `result.json` (exit 2 is a usage error before the run began);
+- `result.json` shows a status other than `completed`, or an empty `finalMessage`;
+- an error in its `stderrPath`, also under `completed`, such as a refused subagent spawn;
+- after a refused subagent spawn, the process idle and no progress in `events.jsonl`;
+- the host's process state: the relay or its child is gone, or was killed by the host (`SIGKILL`).
+
+A relay whose process runs and whose `events.jsonl` keeps moving is healthy, however long it takes: leave it alone.
+
+When the evidence shows a problem, preserve partial work first. Until the lead commits, the worker's uncommitted tree may be the only copy: inspect its status, unstaged and staged diffs, untracked files, `events.jsonl` and `stderr.txt` before any checkout, reset, clean or branch switch (your host file, "Relay guide", lost or partial work).
+
+A relay that is gone, was killed or wrote `aborted` has not proved its worker stopped. Its child can outlive it and keep writing, and an `aborted` result can come before the child's last writes (the Codex relay, for one, runs its child in its own process group, cannot catch `SIGKILL`, and writes `aborted` before it stops the child). So before you resume or re-dispatch:
+
+- check the child and its descendants themselves, not only the relay process;
+- leave healthy work alone;
+- if a stop is needed, stop the remaining child or its process group, and confirm it is gone;
+- inspect the tree again, since files can change after `result.json` was written.
+
+Only then replace the worker. Fix the cause the evidence shows. Resume the same session with a delta brief, using your host file's resume flags, when it holds the context and the premise still stands. Otherwise dispatch again, with the kept tree or `events.jsonl` as the map of what was lost. A process that sits idle after a refused spawn is stopped the same way, relay and remaining child, leaving the tree. An unavailable provider: `routing.md`, "Fallback". Record in the session record what happened, the evidence and what you did.
 
 ## Keeping a run alive between turns (Claude Code)
 
