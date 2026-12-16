@@ -36,7 +36,7 @@ This policy settles every disagreement between the sources.
    - every guard passes;
    - no critical criterion drops.
 
-   For judged work also require a strict majority of the full panel and no drop beyond noise in any judge's scores. A tied vote fails.
+   For results that can only be judged (a panel of blind judges scoring output), also require a strict majority of the full panel and no drop beyond noise in any judge's score on any criterion or overall. A tied vote fails. An eval scored per case by a grader is a metric: point 3's noise rule applies, not this one.
 
    If necessary judge evidence is missing and nothing decides the outcome yet, the round is **pending**. A judge or relay that exits without a reply leaves evidence missing. Preserve the incumbent, candidate and evidence; recover the missing judgement on the same input. Do not advance, charge a loss or revert for absence alone.
 
@@ -92,7 +92,7 @@ Stop and report at any of these:
 - the budget is reached;
 - the evaluation is found broken: stop, then fix it and re-baseline, or hand back.
 
-At any stop with a pending round, restore the last accepted incumbent on the run branch with a revert commit or keep the unaccepted candidate only on a clearly named side branch. This is not a loss.
+At any stop with a pending round, restore the last accepted incumbent on the run branch with a revert commit (`references/experiments.md`, Factory note); you may also keep the candidate on a clearly named side branch. This is not a loss. At a stop while confirmation is pending, the kept changes stay applied, but the result is not adopted or delivered as confirmed until confirmation completes.
 
 Never use "never stop" or "keep spending the allowance". Continue unattended only inside a run the owner authorised that way, and still within the budget.
 
