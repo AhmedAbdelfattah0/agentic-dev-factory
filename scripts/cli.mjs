@@ -479,9 +479,10 @@ function replaceRecord(file, before, raw, publication) {
     // destination, so retain the inode by name there, not by an open handle.
     if (publication && WINDOWS) {
       const link = `${file}.watch-${randomUUID()}`;
+      if (!same(readRecord(file), before)) die(`conflict: ${file} changed before observation`);
       fs.linkSync(file, link);
-      watch = link;
-      if (!same(readRecord(watch), before)) die(`conflict: ${file} changed before replacement`);
+      watch = { link, identity: fs.lstatSync(link) };
+      if (!same(readRecord(link), before)) die(`conflict: ${file} changed before replacement`);
     } else if (publication) {
       fd = fs.openSync(file, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW ?? 0));
     }
@@ -496,7 +497,7 @@ function replaceRecord(file, before, raw, publication) {
     safeDir(path.dirname(file));
     if (!same(readRecord(file), after)) die(`conflict after replacing ${file}`);
     if (publication) {
-      const retained = watch && readRecord(watch);
+      const retained = watch && readRecord(watch.link);
       if (watch && retained?.ino !== before.ino) die(`conflict: displaced ${file} unavailable`);
       const displaced = watch ? retained.raw : fs.readFileSync(fd);
       if (!displaced.equals(before.raw)) {
@@ -519,7 +520,10 @@ function replaceRecord(file, before, raw, publication) {
     throw error;
   } finally {
     if (fd !== undefined) fs.closeSync(fd);
-    if (watch && stat(watch)?.ino === before.ino) fs.unlinkSync(watch);
+    if (watch) {
+      const current = stat(watch.link);
+      if (current?.dev === watch.identity.dev && current.ino === watch.identity.ino) fs.unlinkSync(watch.link);
+    }
     if (!published && raw !== null && publication?.state !== 'uncertain' && stat(tmp)) fs.unlinkSync(tmp);
   }
 }

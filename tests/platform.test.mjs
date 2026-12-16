@@ -531,7 +531,8 @@ function concurrentWriter(scenario) {
           fs.copyFileSync(lock, lock + '.external');
           rename(lock + '.external', lock);
         } else editEntry();
-        fs.writeFileSync(lock + '.writer', String(fs.statSync(lock).ino));
+        fs.writeFileSync(lock + '.writer', JSON.stringify({ ino: fs.statSync(lock).ino,
+          files: fs.readdirSync(require('node:path').dirname(lock)).sort() }));
       }
       rename(from, to);
     }`;
@@ -541,8 +542,10 @@ function checkRefusal(result, scenario, before, label) {
   const expected = structuredClone(before);
   if (scenario !== 'replacement') expected.skills[scenario === 'target' ? claude : 'personal'].source = 'personal';
   assert.equal(read(lock), JSON.stringify(expected, null, 2) + '\n', label);
-  assert.equal(String(fs.statSync(lock).ino), read(lock + '.writer'), label);
+  const writer = JSON.parse(read(lock + '.writer'));
+  assert.equal(fs.statSync(lock).ino, writer.ino, label);
   fs.unlinkSync(lock + '.writer');
+  assert.deepEqual(fs.readdirSync(path.dirname(lock)).sort(), writer.files, label);
   assert.match(result.stdout + result.stderr, /conflict/, label);
   checkBackup(result, label);
 }
