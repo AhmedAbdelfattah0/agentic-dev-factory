@@ -165,6 +165,7 @@ for (const phase of ['prepare', 'rename']) test(`a lock conflict during ${phase}
   const manifest = path.join(home, '.agentic-dev-factory', 'install.json');
   const before = read(manifest);
   const concurrent = { ...original, personalChange: true };
+  const agentFiles = fs.readdirSync(path.dirname(lock)).sort();
   const hook = path.join(tmp, 'writer.cjs');
   fs.writeFileSync(hook, `const fs = require('node:fs'), lock = ${JSON.stringify(lock)};
     const method = '${phase}' === 'prepare' ? 'writeFileSync' : 'renameSync', original = fs[method];
@@ -185,6 +186,7 @@ for (const phase of ['prepare', 'rename']) test(`a lock conflict during ${phase}
   assert.equal(read(manifest), before);
   for (const [p, dest] of Object.entries(JSON.parse(before).links)) points(p, dest);
   assert.deepEqual(readLock(), concurrent);
+  assert.deepEqual(fs.readdirSync(path.dirname(lock)).sort(), agentFiles);
   checkTree(claude, 'f36c3db');
   checkTree(codex, '6667ba9');
   writeLock(original);

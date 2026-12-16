@@ -470,14 +470,21 @@ function readRecord(file) {
 function replaceRecord(file, before, raw, publication) {
   safeDir(path.dirname(file));
   const tmp = `${file}.${process.pid}`;
-  let fd, after, published = false;
+  let fd, watch, after, published = false;
   if (raw !== null) fs.writeFileSync(tmp, raw, { flag: 'wx', mode: 0o600 });
   try {
     if (!WINDOWS && before && raw !== null) fs.chmodSync(tmp, before.mode);
     after = raw === null ? null : readRecord(tmp);
-    // Keep the displaced inode open to catch in-place writes during rename.
-    // This cannot serialize another process independently replacing the path.
-    if (publication) fd = fs.openSync(file, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW ?? 0));
+    // Observe writes to the displaced inode. Windows cannot replace an open
+    // destination, so retain the inode by name there, not by an open handle.
+    if (publication && WINDOWS) {
+      const link = `${file}.watch-${randomUUID()}`;
+      fs.linkSync(file, link);
+      watch = link;
+      if (!same(readRecord(watch), before)) die(`conflict: ${file} changed before replacement`);
+    } else if (publication) {
+      fd = fs.openSync(file, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW ?? 0));
+    }
     safeDir(path.dirname(file));
     if (!same(readRecord(file), before)) die(`conflict: ${file} changed; not overwriting`);
     // Once rename starts, a thrown error need not prove the old path survived.
@@ -489,7 +496,9 @@ function replaceRecord(file, before, raw, publication) {
     safeDir(path.dirname(file));
     if (!same(readRecord(file), after)) die(`conflict after replacing ${file}`);
     if (publication) {
-      const displaced = fs.readFileSync(fd);
+      const retained = watch && readRecord(watch);
+      if (watch && retained?.ino !== before.ino) die(`conflict: displaced ${file} unavailable`);
+      const displaced = watch ? retained.raw : fs.readFileSync(fd);
       if (!displaced.equals(before.raw)) {
         publication.state = 'uncertain';
         replaceRecord(file, after, displaced);
@@ -510,6 +519,7 @@ function replaceRecord(file, before, raw, publication) {
     throw error;
   } finally {
     if (fd !== undefined) fs.closeSync(fd);
+    if (watch && stat(watch)?.ino === before.ino) fs.unlinkSync(watch);
     if (!published && raw !== null && publication?.state !== 'uncertain' && stat(tmp)) fs.unlinkSync(tmp);
   }
 }
