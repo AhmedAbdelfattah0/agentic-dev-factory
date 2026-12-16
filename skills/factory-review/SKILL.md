@@ -33,11 +33,11 @@ Ask for:
 
 1. Read the diff and the code around it yourself.
 2. A verdict for **every** requirement and acceptance criterion, including necessary implicit behavior: **Met**, **Not met** or **Not verified**, with evidence (file and line, test, command output).
-3. Look, where it applies, at scope, behavior, quality, security, tests, documentation and effects on other code. Use `factory-quality`.
+3. Look, where it applies, at scope, behavior, quality, security, tests, documentation and effects on other code. Use `factory-quality`. If the change fixes an existing defect, check that it shows one of the proofs in "Defects outside the task" and fixes only what that proof requires.
 4. Findings, each with the problem, the evidence, the impact and why it is a defect. A severity or a confidence score is not evidence.
 5. Report only. Change nothing: read with `git show` and `git diff`, never check out or switch branches in their worktree. Delete any temporary copy you made.
 
-No limit on the number or length of findings.
+Set no limit on the number of findings and no word, line or size limit on the report, findings or any confirmation.
 
 ## After the report
 
@@ -53,15 +53,19 @@ Check the report itself and read the code behind each finding. Reject anything b
 | Out of scope | See below |
 | Unverified | Get the evidence; do not change code on a guess |
 
-Debate only real disagreements: two reviewers contradict each other, or you reject or narrow a finding. Send the reviewer the evidence on both sides and settle the point on evidence. Ask nothing further about points all agree on, and add no extra reviewers.
+If reviewers contradict each other, debate the point with both. Send each the evidence on both sides. If you would reject or narrow a finding, debate it with the reviewer who raised it. Give that reviewer the counter-evidence before treating the finding as rejected or narrowed. In either case, settle the point on evidence first. Record each debate's trigger, parties, evidence and resolution in the session record. Ask nothing further about points all agree on, and add no extra reviewers.
+
+For debate and re-review, use the same reviewer session where the host allows it (`../factory-run/references/host-claude.md` or `../factory-run/references/host-codex.md`, "Independent reviewer"). If the reviewer is unavailable, follow the host's fallback and record it.
 
 Findings from a security review or attack testing are classified the same way.
 
 ### 2. Fix and re-review
 
-Re-run the affected checks, commit, and have the fix and whatever it affects re-reviewed by the reviewer whose finding it was, given the finding and the fix. Keep evidence that the fix did not touch; widen the review only if the effect is wider.
+Group findings by underlying cause. A different reviewer or wording does not make a new cause. In the session record (used on its own: in the report), give each cause a short id and list its findings. Record each round under that id with the fix and the re-review result.
 
-If the same problem, from the same cause, survives two rounds of fix and re-review, do a root cause analysis, write the cause and the new approach in the session record (used on its own: in the report), and only then edit, with a changed approach. Then carry on. This is not a limit on reviews and not a reason to stop.
+Before any repair edit or dispatch, the lead reads that cause's round history in the record. If the cause has survived two rounds of fix and re-review, record the root cause analysis there before any further edit or dispatch for it. Give the evidence, why each earlier fix failed, the root cause, a materially different approach and how to verify that the cause itself is resolved. Apply that approach and verify the cause is resolved without waiting for an owner prompt or approval. Handle distinct causes normally. This is not a limit on reviews and not a reason to stop.
+
+Re-run the affected checks and commit. Send the finding and the fix back to the reviewer who raised it for targeted re-review of the fix and what it affects. A repeat full blind review does not count as targeted re-review. Keep evidence that the fix did not touch; widen the review only if the effect is wider.
 
 ## Defects outside the task
 
@@ -81,7 +85,7 @@ Any other **confirmed** defect is recorded once and never added to this run:
 - Board temporarily unavailable: write it to `<main-checkout>/.factory/pending-tickets.md` and create it when the board is back.
 - No board configured: record it in that file and in the report, with evidence, severity and impact. Do not set one up.
 
-The item says what the problem is, the evidence, the cause if proven, severity and impact, current and expected behavior, acceptance criteria and the original task. No secrets. Link it in the report, or say it could not be registered. Unproven claims get no ticket. Keep `.factory/` out of Git (`git rev-parse --git-path info/exclude`).
+Write for the people who read that board or file. Give only what they need to understand the defect and act on it. The item says what the problem is, the evidence, the cause if proven, severity and impact, current and expected behavior, acceptance criteria and the original task. No secrets. No private details from other projects. Link it in the report, or say it could not be registered. Unproven claims get no ticket. Keep `.factory/` out of Git (`git rev-parse --git-path info/exclude`).
 
 ## Done when
 

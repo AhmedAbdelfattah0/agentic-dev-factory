@@ -19,11 +19,14 @@ Keep `State:` the same as the run state line. Update the rest when something mat
 
 - objective, references, acceptance criteria;
 - classification, delivery mode, plan file and how it was authorised;
+- for each task's planning debate, the debater's provider and model, points raised, evidence and how each point was settled;
 - with several tasks, each task's status;
 - who did what (`routing.md`, "Record");
 - base, branch, worktree, commits;
 - checks and review results with the commit they cover;
-- open findings, their cause and how many repair rounds;
+- for each review debate, the trigger, parties, evidence and resolution;
+- for each underlying cause, a short id, the findings it covers, which are open, and each round's fix and re-review result;
+- for each root cause analysis, the evidence, why each fix failed, the root cause, the materially different approach and how to verify the cause is resolved;
 - resources created and used, external actions started (push, pull request, merge, deploy, ticket);
 - parked decisions: the question and the work waiting on it;
 - failures met and how they were recovered.
