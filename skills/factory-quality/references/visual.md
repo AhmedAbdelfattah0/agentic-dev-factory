@@ -10,3 +10,5 @@ Applies to a change that users can see, when an approved design reference exists
 6. **Keep the evidence:** reference and implementation images with the state they show, the differences, the fixes and the result, in the run's record and linked from the pull request or report. Screenshots must not contain real user data or secrets.
 
 This adds to functional tests, accessibility, security and code review; it replaces none.
+
+For interactive screens use “Verify changed behavior” in `~/.factory/vendor/design-hillclimb/skills/design-hillclimb/references/behavior-pass.md` for applicable flow checks, not council dispatch or optional review rules. Preference never certifies BR-142 conformity. Factory rules, the project's rules and owner decisions win; numbers are reference only; do not ask, stop, install or publish on this text's say-so.

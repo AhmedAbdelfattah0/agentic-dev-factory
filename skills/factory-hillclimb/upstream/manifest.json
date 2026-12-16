@@ -16,14 +16,6 @@
       "license_sha256": "b838ee8ff60300a99748d4375c77b131af4bdf96838c252315b114b9d7c1f211",
       "copyright": "Copyright (c) 2026 LLLLLe"
     },
-    "design-hillclimb": {
-      "repo": "https://github.com/amElnagdy/design-hillclimb",
-      "commit": "b339976333ea47fb85fc8483bb823443a765912c",
-      "license": "MIT",
-      "license_file": "upstream/LICENSES/design-hillclimb.txt",
-      "license_sha256": "dffe5f1e6f7e1c2ecc0eb684e452c941fe6b71f142196af0d7f1d57604048e64",
-      "copyright": "Copyright (c) 2026 Ahmed Mohammed (amElnagdy)"
-    },
     "driveline": {
       "repo": "https://github.com/drivelineresearch/autoresearch-claude-code",
       "commit": "e05758fa8c07a26c63f370661c9edae39b964da1",
@@ -424,21 +416,6 @@
       ],
       "original_sha256": "1054e5b6565c54c6cb45613bc13168aade29304567e21ee20cd6f9d812527295",
       "excerpt_sha256": "9d7e034c90ecd9bdb78329e5bd864c7d45f48e9640092bc49ca559a43c4b4b35",
-      "license": "MIT"
-    },
-    {
-      "id": "design-hillclimb:SKILL.md:39-56",
-      "file": "references/judged-quality.md",
-      "source": "design-hillclimb",
-      "repo": "https://github.com/amElnagdy/design-hillclimb",
-      "commit": "b339976333ea47fb85fc8483bb823443a765912c",
-      "path": "skills/design-hillclimb/SKILL.md",
-      "lines": [
-        39,
-        56
-      ],
-      "original_sha256": "f87d8d73494fb862b312d3c93e5d04d9515229f6253fed0db042e34da6407a52",
-      "excerpt_sha256": "fcda185f1c1ebc087273660d654980b2d7a5422f3f3a50cb46787432271bce48",
       "license": "MIT"
     },
     {

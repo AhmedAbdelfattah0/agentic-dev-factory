@@ -90,7 +90,7 @@ The slash commands are for Claude Code; the dollar-prefixed skill is for Codex. 
 
 The budget includes delegated work, reviews, failed attempts and judging. Report cached input separately where available; a budget that the host cannot enforce is soft, not a guaranteed cap. A run does not need to climb if the goal is already met or a deterministic fix is sufficient.
 
-The skill is composed from [eight pinned upstream sources](../skills/factory-hillclimb/upstream/MANIFEST.md). Their guidance does not override Factory rules or owner decisions. Live before/after value remains unverified; see [acceptance status](ACCEPTANCE.md).
+The skill combines [seven quoted upstream sources](../skills/factory-hillclimb/upstream/MANIFEST.md) with the pinned `design-hillclimb` specialist for visual judgement. Their guidance does not override Factory rules or owner decisions. Live before/after value remains unverified; see [acceptance status](ACCEPTANCE.md).
 
 ## Configuration
 
