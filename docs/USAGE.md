@@ -131,16 +131,16 @@ The values above are examples, not facts about those models.
 | `Basis` | where the description comes from: your experience, a measured run, vendor docs, an opinion |
 | `Reviewed` | when you last checked the entry |
 
-For each worker the lead picks the entry that fits the job best. Cost only breaks a tie, and complex or sensitive work never goes to a weaker model to save cost. An entry is a candidate, not a fixed role: both providers stay in use, and the built-in table in `routing.md` stays the default for what the profile does not cover. A field you leave out says nothing either way. A tool you mark `no` or `unknown` is not assumed: the lead takes an entry where it is known to work, or checks it on that route first. Adding a model later needs only a new section here or a new lane.
+For each worker the lead picks the entry that fits the job best. Cost only breaks a tie, and complex or sensitive work never goes to a weaker model, for cost or for any other reason. An entry is a candidate, not a fixed role: both providers stay candidates when they are available and allowed, and the built-in table in `routing.md` stays the default for what the profile does not cover. A field you leave out says nothing either way. A tool you mark `no` or `unknown` is not assumed: the lead takes an entry where it is known to work, or checks it on that route first. A `yes` describes the model in general: where a route is known to lack a tool (a read-only Claude relay has no shell), the route's limit wins. Adding a model later needs only a new section here or a new lane.
 
 ### Lanes (optional)
 
-If you use [delegate-skills](https://github.com/amElnagdy/delegate-skills) lanes, the Factory reads them and takes each lane's model and effort as your rule for that kind of work. It never writes them: configure lanes with the `delegate-setup` skill. The Factory keeps a pinned copy of it at `~/.factory/vendor/delegate-skills/skills/delegate-setup/` without installing it as a skill, so install it yourself (`npx skills add amElnagdy/delegate-skills --skill delegate-setup`) or ask your agent to follow that folder's `SKILL.md`.
+If you use [delegate-skills](https://github.com/amElnagdy/delegate-skills) lanes, the Factory reads them. A lane's model and effort are your choice of model for when that lane is chosen: a preference among candidates, not a standing assignment of that work. The Factory never writes them: configure lanes with the `delegate-setup` skill. The Factory keeps a pinned copy of it at `~/.factory/vendor/delegate-skills/skills/delegate-setup/` without installing it as a skill, so install it yourself (`npx skills add amElnagdy/delegate-skills --skill delegate-setup`) or ask your agent to follow that folder's `SKILL.md`.
 
 - A section in `models.md` with the same name as a lane describes that lane.
-- A project's `.delegate/config.json` counts only after you have approved it through delegate-setup, in that checkout.
-- With per-orchestrator fleets, a Claude lead uses a fleet named `claude` and a Codex lead one named `codex`, when you have it; otherwise the shared lanes. Set `DELEGATE_ORCHESTRATOR` to choose yourself. A selector that names no fleet is reported and no lanes are used.
-- A lane's `timeout` is not applied: the Factory sets no time limit on a worker.
+- A project's `.delegate/config.json` counts only after you have approved it through delegate-setup, in that checkout. Once approved, its lanes are candidates whichever fleet applies.
+- With per-orchestrator fleets, a Claude lead uses a fleet named `claude` and a Codex lead one named `codex`, when you have it; otherwise the shared lanes, leaving out a shared lane that a fleet also defines. Set `DELEGATE_ORCHESTRATOR` to choose yourself. A selector that names no fleet is reported and no lanes are used.
+- A lane's `timeout` is not applied: the Factory sets no time limit on a worker. A `sandbox` of `danger-full-access` is never applied either. Such a lane is not used as configured; its model and effort may still be.
 - A lane for a CLI other than Claude or Codex is noted and not used.
 
 ## What a run writes
