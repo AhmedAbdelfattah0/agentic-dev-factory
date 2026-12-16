@@ -77,7 +77,7 @@ Run it only when its answer can change a choice:
 - after a provider fails;
 - when the health check retries work that waits on a model or provider (`health.md`).
 
-It runs every implementer CLI it finds, not only Claude and Codex, and each may contact its own service. It finds them by more than their names on `PATH`: environment overrides and app bundles count too, so a list of installed binaries does not show what it would start. So when a provider limit applies to this run (`intake.md`), or you cannot establish that none does, do not run it, with or without `--usage`: use the evidence of the permitted routes. Do not work out the script's lookup yourself to get around this. With no provider limit, everything it would start is allowed.
+It runs every implementer CLI it finds, not only Claude and Codex, and each may contact its own service. It finds them by more than their names on `PATH`: environment overrides and app bundles count too, so a list of installed binaries does not show what it would start. With no provider limit on this run (`intake.md`), everything it would start is allowed. With a limit, run it only when reliable evidence you already have shows that every CLI it can start is one the limit allows, for example the owner's statement of what is installed or a managed environment that provides only those; otherwise do not run it, with or without `--usage`, and use the evidence of the permitted routes. A list of binaries on `PATH` is not such evidence, and do not work out the script's lookup yourself to get around this.
 
 Its report says what exists, never what fits. `authenticated: null` is unknown, a `false` can be wrong inside a sandbox, and a model list is a hint, not proof that a model will answer.
 

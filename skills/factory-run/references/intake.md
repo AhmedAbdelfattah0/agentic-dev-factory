@@ -7,7 +7,7 @@ Once at the start of a run, and if `~/.agentic-dev-factory/install.json` exists,
 - Prompt: the request itself. Task file: the file and what it references.
 - Ticket: use the project's tracker tool (for example `gh` or a tracker MCP). Read the description, acceptance criteria, comments, attachments, links and dependencies. If a tracker integration is refused or missing, use the tracker's signed-in CLI before asking.
 
-A limit the owner puts on providers or models is recorded in the session record at once (`continuity.md`, "Session record"). These limits also decide whether model discovery may run: with any provider limit it does not (`routing.md`, "Availability").
+A limit the owner puts on providers or models is recorded in the session record at once (`continuity.md`, "Session record"). These limits also decide whether model discovery may run (`routing.md`, "Availability").
 
 Read the owner's model profile and lanes if they exist (`routing.md`, "What the owner may have set up"). Check which models are available only when `routing.md`, "Availability", says the answer can change a choice, never as a routine step. Record the availability evidence and what stays unknown.
 
