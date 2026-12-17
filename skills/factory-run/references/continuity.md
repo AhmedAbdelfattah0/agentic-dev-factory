@@ -15,24 +15,25 @@ When the owner rules out Codex, or limits which providers may see the work, add 
 
 `Lead:` is `claude <session id>` or `codex <thread id, if known>`; `State:` is `active`, `waiting for owner`, `stopped` or `complete`.
 
-Keep `State:` the same as the run state line. Update the rest when something matters for continuing:
+Keep `State:` the same as the run state line. Update this working note when a decision, dispatch, result, blocker or external action changes what comes next, and before yielding. Keep it short; point to the detail:
 
-- objective, references, acceptance criteria;
-- classification, delivery mode, plan file and how it was authorised;
+- objective, references, acceptance criteria and which remain open;
+- classification, delivery mode, plan file, revision awaiting approval or exact revision authorised and how;
 - for each task's planning debate, the debater's provider and model, points raised, evidence and how each point was settled;
 - with several tasks, each task's status;
-- who did what (`routing.md`, "Record");
+- who did what (`routing.md`, "Record"), workers still running, where their results are and which you have yet to act on;
 - base, branch, worktree, commits;
-- checks and review results with the commit they cover;
+- proof for each criterion, checks and review results, the head and relevant environment they cover, and what remains unproven;
 - for each review debate, the trigger, parties, evidence and resolution;
 - for each underlying cause, a short id, the findings it covers, which are open, and each round's fix and re-review result;
 - for each root cause analysis, the evidence, why each fix failed, the root cause, the materially different approach and how to verify the cause is resolved;
-- resources created and used, external actions started (push, pull request, merge, deploy, ticket);
+- resources created and used, external actions (push, pull request, merge, deploy, ticket), distinguishing pending or queued requests from confirmed effects;
 - unavailable models or providers and the work waiting on them;
 - parked decisions and owner-only requests: the question, the state you checked and the authorised tools you tried first, and the work waiting on it;
-- failures met and how they were recovered.
+- failures met and how they were recovered;
+- the next authorised action or what must happen first.
 
-It is a note, not a log. Git, the pull request and the tracker are the truth about what happened.
+The authorised plan revision governs intent, not how to build it. For simple work needing no plan, use the objective and criteria here. Note material changes of approach and why; never use the note to change what the owner authorised.
 
 ## Lead
 
@@ -49,10 +50,12 @@ When the owner says stop, to any session: first create `<record>.stop`, then wri
 
 ## Resume
 
-The owner resumes with the host's own resume, then invokes `factory-run` again; this reloads the skill and its stop check. Read the record and the files in "Lead". If the owner asked, the session they resumed and re-invoked the skill in writes its own id on the `Lead:` line. A Claude lead restores the scheduled check (`health.md`). A Codex lead has none and follows `host-codex.md`, "Stop check", instead. Then compare the record with Git, the pull request, the tracker and the deployment record, and continue from reality:
+The owner resumes with the host's own resume, then invokes `factory-run` again; this reloads the skill and its stop check. Read the record and the files in "Lead". If the owner asked, the session they resumed and re-invoked the skill in writes its own id on the `Lead:` line. A Claude lead restores the scheduled check (`health.md`). A Codex lead has none and follows `host-codex.md`, "Stop check", instead.
 
-- an external action recorded as started but not confirmed (push, merge, deploy, ticket change) is checked first and never simply repeated;
-- work, checks and reviews still valid for the current commit are kept; only what a later change affects is redone;
-- approvals already given stay given.
+A stopped run needs the owner's request to resume. A pending approval stays pending: wait on the work it covers, not on unrelated work. Keep approvals already given within their scope. Check Night Mode's stop rule before starting anything; at expiry follow `night.md`, "End". A resume never renews the delegation.
 
-A record that says "stopped" is resumed only on the owner's request.
+## Picking up work
+
+On resume, after compaction or when handing work to a fresh model or worker, check "Lead" first. Recover the current facts from the record and its references. Give a worker only the relevant decisions, constraints, open criteria, evidence and next action, with references rather than a transcript. Reopen sources that changed or are missing from context even if marked as read.
+
+Before repeating work, check the actual worktree, head, running jobs and any worker results not yet accounted for. Compare the note with Git, the pull request, CI, tracker and deployment record as applicable. Check pending requests at their destination; a queued merge is neither a merge nor a reason to request another. Use the results, keep work and proof that still apply, and redo only what changed inputs or conditions affect.

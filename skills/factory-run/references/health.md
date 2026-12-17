@@ -1,5 +1,6 @@
 # Health
 
+- On a wake-up or before yielding, check stop, lead and authorisation first (`continuity.md`). Look for unmet criteria even if all planned steps are ticked off (`execute.md`, "Work from the outcome"). If only external evidence is pending, track the actual wait, not another copy of the work. A native goal notification is not owner input, proof of success or a reason to revive stopped work. Do not create or replace a host goal to keep this run alive.
 - What you announce, start in the same turn.
 - Use a finished result as soon as it arrives.
 - A quiet or slow operation is not a failed one. Before restarting it, look at the process, output and errors, and never run a second copy of a healthy one.
