@@ -42,6 +42,10 @@ If you cannot reach that session, give a suitable independent reviewer in a fres
 
 The reviewer may be unable to run tests; give it your check results.
 
+Isolate a relay reviewer only when `factory-review`, "Isolating a relay reviewer", names a trigger. The Codex relay then runs with `--cd <copy>` instead of the run's worktree, on the first run and on each `--session` resume, once the copy holds the head being reviewed and has been stripped again. Its `touchedFiles` lists the stripped paths as deleted: those deletions are yours. A native `Agent` reviewer runs in this session, and telling it about the copy isolates nothing: if you observe interference with one, give that review to a relay reviewer started in the copy and record the fallback.
+
+`--ignore-user-config` on the Codex relay is a different thing. It leaves out the owner's Codex user configuration (the login still works) and strips nothing from the project. Use it only where that user configuration itself interferes with a reviewer, an MCP server it starts for instance, and only after one start and one `--session` resume with it have both returned a usable result on this machine. Pass it again on each resume. It is never a default.
+
 ## Background runs
 
 Optional, for an unattended run: start it as a background session with the hand-over hook passed in settings, which is meant to cover every turn (shown on a later user turn of a headless session with an injected provider error; not shown for `--bg` or after a supervisor restart) and the native supervisor restarts the session if it dies. Nothing in personal settings changes.

@@ -1,0 +1,75 @@
+{
+  "sources": {
+    "spec-kit": {
+      "repo": "https://github.com/github/spec-kit",
+      "commit": "3a826c9955458c7f76d9b330153a88ffd7854954",
+      "license": "MIT",
+      "license_file": "upstream/LICENSES/spec-kit.txt",
+      "license_sha256": "2510b446bc1f0cf9702453075d20cd88631e20e5642658edb7325d9c1eb534f7",
+      "copyright": "Copyright GitHub, Inc."
+    },
+    "superpowers": {
+      "repo": "https://github.com/obra/superpowers",
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "license": "MIT",
+      "license_file": "upstream/LICENSES/superpowers.txt",
+      "license_sha256": "a37e0e9697144819e1d965176ac4ae5bc3fa02d11e7812036bbcadf6dafe2400",
+      "copyright": "Copyright (c) 2025 Jesse Vincent"
+    },
+    "agent-skills": {
+      "repo": "https://github.com/addyosmani/agent-skills",
+      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+      "license": "MIT",
+      "license_file": "upstream/LICENSES/agent-skills.txt",
+      "license_sha256": "6f202f8bd568cd730dbb2b0d1f8e243bc74c2fa1f64dbce9b2c7ea08bd5c9fd7",
+      "copyright": "Copyright (c) 2025 Addy Osmani"
+    }
+  },
+  "excerpts": [
+    {
+      "id": "spec-kit:clarify.md:75-123",
+      "file": "references/planning-examples.md",
+      "source": "spec-kit",
+      "repo": "https://github.com/github/spec-kit",
+      "commit": "3a826c9955458c7f76d9b330153a88ffd7854954",
+      "path": "templates/commands/clarify.md",
+      "lines": [
+        75,
+        123
+      ],
+      "original_sha256": "5260d798c5671deb9ac7e59d6ffdb69b30c26fb28878d3cc25e30fb71cacc734",
+      "excerpt_sha256": "a349aeb1c3c21585ba4d61922a27a85abd6fc300c496872bc1594d96978ef15f",
+      "license": "MIT"
+    },
+    {
+      "id": "superpowers:builder-check-prompt.md:14-22",
+      "file": "references/planning-examples.md",
+      "source": "superpowers",
+      "repo": "https://github.com/obra/superpowers",
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "path": "skills/brainstorming/builder-check-prompt.md",
+      "lines": [
+        14,
+        22
+      ],
+      "original_sha256": "36d51a4723d6f0a3ce5811a0ea3b3a8424f07533947e1355f5d8cb8cce40c55e",
+      "excerpt_sha256": "b560ed2d4cd466a10b36523105ddf67ee3e2627bde97b2af279634f9578dd94c",
+      "license": "MIT"
+    },
+    {
+      "id": "agent-skills:SKILL.md:57-77",
+      "file": "references/planning-examples.md",
+      "source": "agent-skills",
+      "repo": "https://github.com/addyosmani/agent-skills",
+      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+      "path": "skills/planning-and-task-breakdown/SKILL.md",
+      "lines": [
+        57,
+        77
+      ],
+      "original_sha256": "79a81f25f4e32ad94fb654e6fa85f63cc69455f1ff2edc8704647d4e0d6c23e1",
+      "excerpt_sha256": "23dfbb2f604ed48a0f7a7e66d45448009d89cbd5b0affb800e8fbb20aad5bbda",
+      "license": "MIT"
+    }
+  ]
+}
