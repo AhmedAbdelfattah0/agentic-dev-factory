@@ -16,6 +16,10 @@ The optional lead hand-over also uses the Codex plugin for Claude Code from Open
 
 `skills/factory-hillclimb/references/` quotes sections of seven open-source projects word for word, at pinned commits, between `<!-- upstream ... -->` markers: [hills](https://github.com/autolab-ai/hills), [anthropics/skills](https://github.com/anthropics/skills) (`claude-api/shared/evals`, Apache-2.0, excerpted, otherwise unmodified), [autoresearch-claude-code](https://github.com/drivelineresearch/autoresearch-claude-code), [uditgoenka/autoresearch](https://github.com/uditgoenka/autoresearch), [autoresearch-skill](https://github.com/wjgoarxiv/autoresearch-skill), [rebase-energy/hillclimb](https://github.com/rebase-energy/hillclimb) and [codex-autoresearch](https://github.com/leo-lilinxiao/codex-autoresearch); all MIT except where stated. Their licence texts and copyright notices are in `skills/factory-hillclimb/upstream/LICENSES/`; `upstream/MANIFEST.md` lists what was taken and how it is refreshed, and `tests/upstream.test.mjs` checks the copies.
 
+## Quoted excerpts in factory-run
+
+[Planning examples](skills/factory-run/references/planning-examples.md) quotes the ambiguity taxonomy from github/spec-kit, the builder check from obra/superpowers and the vertical slicing example from addyosmani/agent-skills. All three are MIT-licensed. The [source manifest](skills/factory-run/upstream/MANIFEST.md) links the pinned passages and original licences, distinguishes idea-only references and explains how to refresh and verify the copies.
+
 ## Ideas
 
 The guidance in `skills/` was written for this project, informed by [guard-skills](https://github.com/amElnagdy/guard-skills), [review-skills](https://github.com/amElnagdy/review-skills) and design-hillclimb style iterative improvement. A short piece of test guidance in an earlier revision was close to wording in guard-skills, whose notice is:
