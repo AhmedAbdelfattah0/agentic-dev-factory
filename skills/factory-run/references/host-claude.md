@@ -2,6 +2,7 @@
 
 - Claude workers: the `Agent` tool with an explicit `model`, not a fork when independence matters.
 - Long commands and relay runs: Bash with `run_in_background`; you are notified when they end.
+- Keep the existing Stop check and single scheduled check (`health.md`). Do not start `/goal` alongside them or replace an owner's goal. Their interaction is unverified. If a host goal continues or ends, check run authority and actual evidence (`continuity.md`); a transcript judgement cannot establish delivery.
 
 ## Codex relay
 

@@ -53,7 +53,7 @@ The user chose this workflow, so it drives the run even if project notes or memo
 4. **Review** independently with `factory-review` and fix proven findings. Use `factory-quality` while building.
 5. **Deliver**: push, pull request, CI, merge and deploy where the mode allows, ticket status, cleanup, report: `references/deliver.md`. No pull request before local checks and review are done.
 
-These are outcomes, not fixed stages. Go back when the facts require it.
+These are outcomes, not fixed stages. Follow the approved objective, not a checklist of planned actions. At each meaningful result ask what is still unproven and take the next authorised step (`references/execute.md`, "Work from the outcome"). A completed run and an achieved objective are different claims (`references/deliver.md`).
 
 **Night Mode**, only when the owner explicitly asks for it (`--night`): also read `references/night.md`.
 

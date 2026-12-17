@@ -10,6 +10,16 @@ Create it with `git worktree add` and work in it by path (`cd`, `git -C`). Do no
 
 The new worktree has no untracked files: install dependencies the project's way, and bring over only the local configuration the checks need. Never commit it.
 
+## Work from the outcome
+
+Before dispatch, after a significant result or failure, and when returning to work, compare the current evidence with the intended behaviour and constraints. Use the approved plan, or the intake criteria for direct work. Check authority first (`continuity.md`); a goal never grants permission. Keep the remaining work and next action in the existing session record.
+
+- **Already true?** Confirm it on the relevant revision and environment. Reuse sound work; don't change working code just to finish a planned step. Keep applicable checks, review and delivery obligations.
+- **Not yet true, or not proven?** Distinguish a failed outcome from a missing observation. Reproduce the failure or obtain the evidence where possible. If proof needs a change or deployment first, take the authorised enabling steps on the evidence available and leave the criterion unproven until observed. Choose ready work that closes the gap or unblocks it, respecting priority, claims and concurrency (`parallel.md`). A worker's success covers neither its neighbours nor the integrated result. Verify the join yourself.
+- **Approach no longer works?** Use the evidence to change the method, order or split, not the target or the test of success. Record why, update affected briefs and recheck what the change could invalidate. Keep existing reclassification, debate and root cause analysis rules. For a change to the goal, functional scope or reserved decision, return to `plan.md`; park only the affected work. Do not restart a healthy worker or silently broaden the task.
+
+For example, the planned index is built and tests are green, but the agreed response time is still missed. Check the measurement conditions and trace the remaining delay. If the cost is now repeated calls, address that within scope and measure again against the same target and correctness checks. Don't report success from the index alone.
+
 ## Build
 
 When splitting planned work, put the relevant part of the plan in each brief: which behaviour to demonstrate, contracts consumed and produced, what must stay unchanged, and the check and expected result. Name who proves the parts work together; the lead remains responsible. Keep implementation detail here, not a second plan or task list.

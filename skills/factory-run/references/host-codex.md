@@ -66,9 +66,11 @@ Isolate a relay reviewer only when `factory-review`, "Isolating a relay reviewer
 
 Whether Codex runs the hook in this skill is not verified; assume it does not. Before ending a turn, apply `health.md` yourself.
 
-Codex has no scheduled wake-up. While the run is active, stay in the foreground for what you can await. Use tool calls to refresh each wait (CI checks, the deploy record, a lock, another session's note) and act on changes. Retry an unavailable model or provider only if the record shows work waiting on it. Return that work to it as soon as it is back. Do not end the turn while you can keep checking.
+Do not rely on a scheduled wake-up. In a disposable Codex 0.177.3 app-server probe, a paused thread goal survived a process restart and activation could start a turn immediately. That does not establish unattended recovery or safe coordination with approval, stop and hand-over. Do not activate a goal for the run. If a host continues a turn, check `continuity.md` before acting; preserve the owner's goal settings.
 
-If your turn must end anyway with the run still active, record what you are waiting for. Tell the owner plainly that a Codex lead does not wake by itself and how to resume (`continuity.md`, "Resume").
+While the run is active, stay in the foreground for what you can await. Use tool calls to refresh each wait (CI checks, the deploy record, a lock, another session's note) and act on changes. Retry an unavailable model or provider only if the record shows work waiting on it. Return that work to it as soon as it is back. Do not end the turn while you can keep checking.
+
+If your turn must end anyway with the run still active, record what you are waiting for. Tell the owner that automatic continuation is not guaranteed and how to resume (`continuity.md`, "Resume").
 
 ## Taking over from Claude
 

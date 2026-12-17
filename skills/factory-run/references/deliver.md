@@ -2,6 +2,12 @@
 
 The delivery mode is chosen in `intake.md`.
 
+## Check the outcome
+
+Before calling a pull request ready and again when reporting the result, compare each criterion and protected behaviour with actual observations on the relevant revision and environment. For a measured target, give the baseline, target and observed result under comparable conditions. A green suite, a finished plan or a host's completion signal is not a substitute for missing proof. If a gap can be closed now, return to `execute.md`, "Work from the outcome". Otherwise name what is missing, why, and who or what can supply it. Never waive a delivery gate.
+
+Report the objective separately from the run state. Manual Merge can finish at a reviewed green pull request while production behaviour remains unverified. Night Mode can end with unfinished work. Neither means every criterion was met.
+
 ## Pull request
 
 Only after local checks, the security checks that apply and review are finished on the head you are pushing. This holds for every later push too, including a CI fix: a check that was interrupted or killed has not run, so run it again before pushing. Only a check that cannot run here at all is left to CI, and the report says which and why. Check for an existing branch and pull request first. Push with `git push --set-upstream <remote> HEAD` (usually `origin`) so the branch tracks its own remote branch, then open the pull request against the base branch using the project's template and conventions, with what changed, how it was verified and what was not, claiming only what was checked on that head. Check whether a closing keyword or tracker automation would mark the ticket done on merge; if so, refer to it without closing it.
