@@ -1,6 +1,6 @@
 # Planning and approval
 
-Start analysis and planning at once; they need no approval.
+Start analysis and planning at once: investigate, explore options and plan what is already clear. None of this needs approval.
 
 ## How much
 
@@ -8,11 +8,11 @@ Start analysis and planning at once; they need no approval.
 - Complex or sensitive: always write and debate the plan before asking for approval and before code (before more code, when a task is reclassified as complex or sensitive later), even if no design question is apparent.
 - Other work that needs a plan: write it and ask for approval. Debate is optional. Skip it if there is no real design question.
 
-## Before finalising
+## Owner choices
 
-Explore options freely. After checking the sources in `intake.md`, ask in the conversation about unresolved owner choices that affect the proposed work: product or business behaviour, scope, acceptance, reserved values, permissions, spending, legal obligations or a genuine blocker. Say what depends on the answer and recommend an option where useful. Ask related questions together when possible; an answer may settle later questions. Never put the questions only in a file or save them for the approval request.
+After checking the sources in `intake.md`, ask in the conversation about unresolved owner choices that affect the proposed work: product or business behaviour, scope, acceptance, reserved values, permissions, spending, legal obligations or a genuine blocker. Say what depends on the answer and recommend an option where useful. Ask related questions together when possible; an answer may settle later questions. Never put the questions only in a file or save them for the approval request.
 
-Apply the answers before finalising the affected plan and debating it. A recommendation, silence or an answer to a different question settles nothing. If an answer is unavailable, record the open question and park only what depends on it, outside the scope put forward for approval. Continue independent work under its usual rules. In Night Mode park owner choices instead of waiting (`night.md`).
+Apply the answers before drafting and debating the affected plan. A recommendation, silence or an answer to a different question settles nothing. If an answer is unavailable, record the open question and park only what depends on it, outside the scope put forward for approval. Continue independent work under its usual rules. In Night Mode park owner choices instead of waiting (`night.md`).
 
 ## The plan
 
@@ -26,7 +26,7 @@ A second model, preferably from the other provider and read-only, gets the task 
 
 In a wave or sprint, debate each complex or sensitive task's plan separately before asking for the single approval. A single-model assessment, a later code review or the owner's approval cannot replace the debate. Before implementing a complex or sensitive task yourself or dispatching it, check that the session record shows that task's debate.
 
-If debate exposes a missing owner choice, return to "Before finalising". When an answer or new evidence changes a premise, revisit the affected conclusions with the debater, including those of dependent tasks. Keep the rest. Incorporate the resolutions into the plan.
+If debate exposes a missing owner choice, return to "Owner choices". When an answer or new evidence changes a premise, revisit the affected conclusions with the debater, including those of dependent tasks. Keep the rest. Incorporate the resolutions into the plan.
 
 ## Approval
 
@@ -39,5 +39,7 @@ Plans are pre-authorised only when the owner explicitly starts Night Mode for th
 Add nothing to the functional scope that no requirement, acceptance criterion, project rule, engineering necessity or owner decision supports; a reviewer suggestion alone is not one.
 
 A reply approves only what it names. Clarification or feedback alone is not approval. Investigate new information, update affected decisions and debate, then save and show the **whole revised plan** when seeking approval again. Record which version was authorised and how in the session record. Keep the approved version identifiable.
+
+Include newly clarified work in the consolidated plan before approval. A later answer cannot extend an approval to work explicitly excluded from it: leave excluded work needing a plan for a separately authorised follow-up. This does not hold up work already authorised.
 
 After approval, carry on to delivery. Change the technical approach when you need to without asking again; ask only if the goal or functional scope would change.

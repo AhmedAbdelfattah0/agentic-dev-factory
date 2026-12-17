@@ -17,7 +17,7 @@ Look for work already done on the task: branches, worktrees, pull requests, plan
 
 Recover decisions during intake, even if you think you have no questions. Search the relevant code, history, project instructions and docs, the ticket's comments and attachments, linked, parent and dependent tickets, the project's recorded decisions, and earlier Factory plans, records and notes. Check what still applies and what a later decision replaced. Cite the source of each decision you use. A plan, wave or sprint planner and every worker gets these sources for its tasks, not only the description.
 
-Compare current and wanted behaviour. Write down the objective, acceptance criteria (include the plainly implied cases, invent no new ones) and exclusions. This set stays fixed for the session; new work goes to a new session. Investigate gaps and conflicting evidence yourself. Decide the engineering approach and technical values you can justify. For anything still open that only the owner can decide, follow `plan.md`, "Before finalising", even for work that needs no plan. Delivery mode and concurrency keep their own start-of-run questions.
+Compare current and wanted behaviour. Write down the objective, acceptance criteria (include the plainly implied cases, invent no new ones) and exclusions. This set stays fixed for the session; new work goes to a new session. Investigate gaps and conflicting evidence yourself. Decide the engineering approach and technical values you can justify. For anything still open that only the owner can decide, follow `plan.md`, "Owner choices", even for work that needs no plan. Delivery mode and concurrency keep their own start-of-run questions.
 
 For several tasks, a wave or a sprint: `parallel.md`.
 
