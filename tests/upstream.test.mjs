@@ -27,7 +27,9 @@ for (const name of ['factory-hillclimb', 'factory-run']) {
       const start = text.indexOf(begin);
       const end = text.indexOf(`<!-- upstream ${e.id} end -->`);
       assert.ok(start >= 0 && end > start, `${e.id}: markers missing in ${e.file}`);
-      assert.equal(sha(text.slice(start + begin.length, end)), e.excerpt_sha256, `${e.id}: text differs from upstream`);
+      const excerpt = text.slice(start + begin.length, end);
+      assert.equal(sha(excerpt), e.excerpt_sha256, `${e.id}: text differs from upstream`);
+      assert.equal(excerpt.replace(/\n$/, '').split('\n').length, e.lines[1] - e.lines[0] + 1, `${e.id}: wrong range`);
     }
   });
 
@@ -54,7 +56,13 @@ for (const name of ['factory-hillclimb', 'factory-run']) {
       assert.ok(licence.includes(s.copyright.replace(/\.$/, '')), `${name}: copyright notice missing`);
       assert.match(s.commit, /^[0-9a-f]{40}$/, `${name}: commit not pinned`);
     }
-    for (const e of manifest.excerpts) assert.ok(manifest.sources[e.source], `${e.id}: unknown source`);
+    for (const e of manifest.excerpts) {
+      const source = manifest.sources[e.source];
+      assert.ok(source, `${e.id}: unknown source`);
+      for (const key of ['repo', 'commit', 'license']) {
+        assert.equal(e[key], source[key], `${e.id}: ${key} disagrees with source`);
+      }
+    }
   });
 
   test(`${name}: no upstream entry point is shipped inside the skill`, () => {
