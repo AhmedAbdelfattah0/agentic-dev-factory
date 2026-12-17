@@ -19,7 +19,7 @@ Recover decisions during intake, even if you think you have no questions. Search
 
 Compare current and wanted behaviour. Write down the objective, acceptance criteria (include the plainly implied cases, invent no new ones) and exclusions. This set stays fixed for the session; new work goes to a new session. Investigate gaps and conflicting evidence yourself. Decide the engineering approach and technical values you can justify. For anything still open that only the owner can decide, follow `plan.md`, "Owner choices", even for work that needs no plan. Delivery mode and concurrency keep their own start-of-run questions.
 
-For several tasks, a wave or a sprint: `parallel.md`.
+When plausible readings lead to different outcomes, use `planning-methods.md`, "Find the decision", before asking. For several tasks, a wave or a sprint: `parallel.md`.
 
 ## The project
 

@@ -18,13 +18,13 @@ Apply the answers before drafting and debating the affected plan. A recommendati
 
 The plan is for a human. State the objective and what would prove it, scope and exclusions, material decisions with their sources and the owner's answers. Cover what applies: current and wanted behavior, scenarios, business rules, affected areas, approach and significant tradeoffs, security, tests, dependencies and order, risks, acceptance criteria and how to verify them, delivery mode and boundaries, and any parked work. State shared facts once and group task-specific details by task. File-level detail must not bury the point.
 
-Save it as `<main-checkout>/.factory/plans/<id>.md`.
+For each material criterion, name the work that will establish it and what you will observe if it holds. Check the reverse too: drop work that serves no criterion, necessary prerequisite or standing obligation. For interacting changes, uncertain targets or dependencies, use `planning-methods.md`, "Plan from the proof backwards". Save the plan as `<main-checkout>/.factory/plans/<id>.md`.
 
 ## Debate
 
 A second model, preferably from the other provider and read-only, gets the task with its comments, linked tickets and recorded decisions (`intake.md`), the criteria and the draft. It criticizes the plan and proposes alternatives. Set no word, line or size limit on its critique. Settle the points yourself on evidence. Record the debater's provider and model, the points raised, the evidence and how you settled each point in the session record. No approval is needed to debate. Plan and debate add no requirement, limit or scope.
 
-In a wave or sprint, debate each complex or sensitive task's plan separately before asking for the single approval. A single-model assessment, a later code review or the owner's approval cannot replace the debate. Before implementing a complex or sensitive task yourself or dispatching it, check that the session record shows that task's debate.
+Use `planning-methods.md`, "Challenge the plan", in that same debate. In a wave or sprint, debate each complex or sensitive task's plan separately before asking for the single approval. A single-model assessment, a later code review or the owner's approval cannot replace the debate. Before implementing a complex or sensitive task yourself or dispatching it, check that the session record shows that task's debate.
 
 If debate exposes a missing owner choice, return to "Owner choices". When an answer or new evidence changes a premise, revisit the affected conclusions with the debater, including those of dependent tasks. Keep the rest. Incorporate the resolutions into the plan.
 
