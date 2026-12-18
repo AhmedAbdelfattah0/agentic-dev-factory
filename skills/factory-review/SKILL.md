@@ -148,7 +148,8 @@ Ask for:
    - the `confirm` its pipeline fills in for a finding nobody answered: an unanswered point is unanswered.
 
    (As lead, put this item in the brief whole, the exclusions included. A Claude relay reviewer cannot load skills and is never left to path access alone: its initial brief and each debate brief carry the lines named above and these exclusions as text, and say they are copied. Other routes may read the path.)
-2. For each task independently judge **every** requirement and acceptance criterion, including necessary implicit behavior. Cite the file and line, test or observed result that supports each claim. **Met** needs matching evidence; **Not met** needs a demonstrated contradiction; **Not verified** needs the missing evidence, its impact and the smallest step to obtain it. Explain non-applicability only where the triggering condition is absent. If required startup fails, startup is Not met; a journey never exercised is Not verified, not disproved.
+2. For each task independently judge **every** requirement and acceptance criterion, including necessary implicit behavior. Cite the file and line, test or observed result that supports each claim. **Met** needs matching evidence; **Not met** needs a demonstrated contradiction; **Not verified** needs the missing evidence, its impact and the smallest step to obtain it. Explain non-applicability only where the triggering condition is absent.
+   - Required startup is Not met if the intended build itself fails to start under the required conditions. If the environment is unavailable or the build's identity is uncertain, startup is Not verified. In either case, a journey never exercised is Not verified, not disproved.
    - Trace runtime claims from the actual entry point to the consumer and lasting effects. Separate function, accessibility and visual fidelity. A screenshot cannot prove persistence. Check provenance after redaction; if the result could belong to another attempt, it cannot prove this one.
    - Reuse an observation for the claims it actually proves. Across delegation, handover or integration check each participating revision and the joined behavior. Two passing components can still disagree on a field name. Keep independent evidence; require fresh proof and review of affected paths and joins, and required checks for the current head.
 3. Look, where it applies, at scope, behavior, quality, security, tests, documentation and effects on other code. Use `factory-quality`. If the change fixes an existing defect, check that it shows one of the proofs in this brief and fixes only what that proof requires. (As lead, copy the list of proofs from "Defects outside the task" into the brief.)
@@ -214,7 +215,11 @@ Write for the people who read that board or file. Give only what they need to un
 
 ## Done when
 
-Every applicable requirement and criterion is Met with evidence, the required reviewers have reported, no proven defect affecting the delivery is open, and the evidence matches the current head. A criterion that can be checked here but has not been is missing work: complete it, or report the review as incomplete and open no pull request. Only one that can be proven solely outside this run (a hosted or post-merge step, or evidence only the owner or another outside party can give) may stay Not verified, stated as such in the pull request and report. Only that exception allows a pull request with missing evidence. It never counts as Met or waives a prerequisite for merge or ticket closure.
+Every applicable requirement and criterion is Met with evidence, the required reviewers have reported, no proven defect affecting the delivery is open, and the evidence matches the current head.
+
+Complete all checks possible here and all local verification required before a pull request. Even if only the owner can supply a missing device, the required local check still blocks the pull request. Report the review as incomplete until that proof is in hand.
+
+Only evidence that inherently comes later, such as a hosted check triggered by the pull request or a served version observable only after an authorised deployment, may be missing when the pull request opens. Track each such criterion as Not verified in the pull request and report, and check it when its trigger occurs. This never waives a merge prerequisite. Keep the ticket open until every applicable criterion is Met.
 
 ## Result
 
