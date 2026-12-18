@@ -14,7 +14,9 @@ For deferred work, distinguish a request-time snapshot from a fresh read at exec
 
 Check the pairs that can meet during rollout **and rollback**: old client with new server, new client with old server, queued messages with each active reader. Exercise omitted input and unfamiliar output with the actual consumers. An OpenAPI comparison can flag a newly required `format` even with a default; it cannot tell whether a receipt still delivers a file. An optional field a reader ignores may need no transition; an unknown status that stops its parser does. Preserve the compatible path until caller usage and queued work show it can retire. For stored changes see [data.md](data.md).
 
-Lose the response after commit in an isolated check; retry through another instance sharing the store. Compare receipts, actual files, contents and ownership. A late completion can outlive the counters that tracked it. Reconcile by operation before publishing again. At 12 arrivals and 8 completions per minute for five minutes without cancellation, backlog grows by 20. Separate queue age by tenant from execution time and store saturation. More workers can worsen contention; identify the retry owner and deadline and verify the backlog drains under continuing arrivals.
+In an isolated check, lose the response after commit and first reconcile the original operation against durable state. Retry only if the contract explicitly permits it. Use the required operation identity and, where applicable, another instance sharing the store. Compare receipts and count actual effects. Otherwise verify the original outcome without resubmitting. In either case check the files, contents and ownership. A late completion can outlive the counters that tracked it. Reconcile by operation before publishing again.
+
+At 12 arrivals and 8 completions per minute for five minutes without cancellation, backlog grows by 20. Separate queue age by tenant from execution time and store saturation. More workers can worsen contention; identify the retry owner and deadline and verify the backlog drains under continuing arrivals.
 
 ## System Design: change the load mix
 
