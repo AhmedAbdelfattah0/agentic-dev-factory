@@ -19,7 +19,11 @@ Recover decisions during intake, even if you think you have no questions. Search
 
 Compare current and wanted behaviour. Write down the objective, acceptance criteria (include the plainly implied cases, invent no new ones) and exclusions. This set stays fixed for the session; new work goes to a new session. Investigate gaps and conflicting evidence yourself. Decide the engineering approach and technical values you can justify. For anything still open that only the owner can decide, follow `plan.md`, "Owner choices", even for work that needs no plan. Delivery mode and concurrency keep their own start-of-run questions.
 
+If intake or planning reveals a material engineering risk or a decision about what to simplify, use `factory-quality` before settling the approach.
+
 When plausible readings lead to different outcomes, use `planning-methods.md`, "Find the decision", before asking. For several tasks, a wave or a sprint: `parallel.md`.
+
+If the work involves a performance or reliability claim, a material risk to either, a change to how durable jobs resume or readers handle stored data, or a change to how the application is observed, use [measurement](measurement.md) before planning or implementing directly. Establish the target, workload, denominator and safeguards before changing the affected path. For comparisons, establish the baseline too. Pass these and the relevant guidance to whoever works on it. If the impact first appears later, do this then, before the next affected change. Otherwise no measurement exercise is needed.
 
 ## The project
 
