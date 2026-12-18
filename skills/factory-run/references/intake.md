@@ -21,6 +21,8 @@ Compare current and wanted behaviour. Write down the objective, acceptance crite
 
 When plausible readings lead to different outcomes, use `planning-methods.md`, "Find the decision", before asking. For several tasks, a wave or a sprint: `parallel.md`.
 
+If the work involves a performance or reliability claim, a material risk to either, or a change to how the application is observed, use [measurement](measurement.md) before planning or implementing directly. Establish the baseline, what counts and what must stay true before changing the affected path. Pass these and the relevant guidance to whoever works on it. If the impact first appears later, do this then, before the next affected change. Otherwise no measurement exercise is needed.
+
 ## The project
 
 Find the technology stack, the instruction files (CLAUDE.md, AGENTS.md and what they point to), the architecture (main parts and how they connect), integrations (external services, deployment targets, the tracker), security tooling and policies, build, lint, test and security commands, CI, branch, commit and pull request conventions, base branch and tracker workflow. No setup is required from the owner. Intake's output includes `<main-checkout>/.factory/project.md`: read it first if it exists, re-check it against its sources, and write or correct what is useful, with where each item came from. Record what cannot be found or is unavailable as unknown, with its effect on the run, instead of guessing. Include the unknowns and their effect on the run in the report (`deliver.md`, "Report").
