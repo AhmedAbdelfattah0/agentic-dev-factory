@@ -32,4 +32,7 @@ Recovery questions adapted from Addy Osmani's [shipping and launch guidance](htt
 
 ### Isolated recovery example
 
-In an authorised isolated test, interrupt a message consumer after persistence but before acknowledgement. Trace the failure, resume and verify that redelivery leaves one stored result and exactly one downstream effect. When compatibility or rollback depends on the previous reader, check that it reads the new writes correctly in isolation.
+In an authorised isolated test, check only the affected promises:
+
+- If compatibility or rollback depends on the previous reader, verify that it reads new writes correctly, even when no message consumer exists.
+- If the change affects recovery between persistence and acknowledgement and redelivery must not duplicate effects, interrupt the consumer at that point. Trace the failure, resume and verify that redelivery leaves one stored result and exactly one downstream effect.

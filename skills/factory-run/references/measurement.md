@@ -4,7 +4,7 @@
 
 Start with the project's target and its source. Where does the user start, and what correct result must they see by the end? For a search, time from submission to usable results at the client if that is the promise. A handler timer misses queueing, transport and rendering. For a worker, a receipt may precede the durable effect. Don't invent a threshold or substitute a convenient internal metric.
 
-When changing how durable jobs resume or whether earlier readers can use new writes, use the [isolated recovery example](delivery.md#isolated-recovery-example) before review, even in Manual Merge or with no pull request or deployment. This test requires no rollout.
+When changing how durable jobs resume or whether earlier readers can use new writes, test each affected promise in isolation before review (see the [isolated recovery example](delivery.md#isolated-recovery-example)), even in Manual Merge or with no pull request or deployment. No rollout is needed.
 
 Before changing the path, define which operations count and under what load. To show improvement or preserve prior measurable behaviour, capture or reuse a representative baseline on the known revision and target. If there's no predecessor, say so and measure the absolute target without inventing a comparison.
 
