@@ -21,7 +21,7 @@ Compare current and wanted behaviour. Write down the objective, acceptance crite
 
 When plausible readings lead to different outcomes, use `planning-methods.md`, "Find the decision", before asking. For several tasks, a wave or a sprint: `parallel.md`.
 
-If the work involves a performance or reliability claim, a material risk to either, or a change to how the application is observed, use [measurement](measurement.md) before planning or implementing directly. Establish the baseline, what counts and what must stay true before changing the affected path. Pass these and the relevant guidance to whoever works on it. If the impact first appears later, do this then, before the next affected change. Otherwise no measurement exercise is needed.
+If the work involves a performance or reliability claim, a material risk to either, a change to how durable jobs resume or readers handle stored data, or a change to how the application is observed, use [measurement](measurement.md) before planning or implementing directly. Establish the target, workload, denominator and safeguards before changing the affected path. For comparisons, establish the baseline too. Pass these and the relevant guidance to whoever works on it. If the impact first appears later, do this then, before the next affected change. Otherwise no measurement exercise is needed.
 
 ## The project
 

@@ -4,15 +4,19 @@ The delivery mode is chosen in `intake.md`.
 
 ## Check the outcome
 
-Before calling a pull request ready and again when reporting the result, compare each criterion and protected behaviour with actual observations on the relevant revision and environment. For a measured target, give the baseline, target and observed result under comparable conditions. A green suite, a finished plan or a host's completion signal is not a substitute for missing proof. If a gap can be closed now, return to `execute.md`, "Work from the outcome". Otherwise name what is missing, why, and who or what can supply it. Never waive a delivery gate.
+Before calling a pull request ready and again when reporting the result, compare each criterion and protected behaviour with actual observations on the relevant revision and environment. For a measured target, give the target, observed result and conditions. A green suite, a finished plan or a host's completion signal is not a substitute for missing proof. If a gap can be closed now, return to `execute.md`, "Work from the outcome". Otherwise name what is missing, why, and who or what can supply it. Never waive a delivery gate.
 
-For application performance, reliability or instrumentation, use [measurement](measurement.md) to check the result against the original workload, denominator and safeguards. A missing baseline is a gap, not something to infer from the new result.
+For application performance, reliability or instrumentation, use [measurement](measurement.md) to check the result against the original workload, denominator and safeguards. Report a comparable baseline for any gain or claim of no regression. Without one, leave the comparison unverified. A new path with no predecessor can meet an absolute target without a baseline.
 
 Report the objective separately from the run state. Manual Merge can finish at a reviewed green pull request while production behaviour remains unverified. Night Mode can end with unfinished work. Neither means every criterion was met.
 
 ## Pull request
 
-Only after local checks, the security checks that apply and review are finished on the head you are pushing. This holds for every later push too, including a CI fix: a check that was interrupted or killed has not run, so run it again before pushing. Only a check that cannot run here at all is left to CI, and the report says which and why. Check for an existing branch and pull request first. Push with `git push --set-upstream <remote> HEAD` (usually `origin`) so the branch tracks its own remote branch, then open the pull request against the base branch using the project's template and conventions, with what changed, how it was verified and what was not, claiming only what was checked on that head. Check whether a closing keyword or tracker automation would mark the ticket done on merge; if so, refer to it without closing it.
+Push and open the pull request only after local checks, applicable security checks and review are complete on that head. This holds for every later push too, including a CI fix: rerun any interrupted or killed check before pushing. A required local check still blocks the push and pull request if only the owner can supply the device. Report the blocker; don't move the check to CI.
+
+Defer only evidence that cannot exist until a later stage. Say what must wait and why. For example, a forge-only check runs in CI; where deployment is required, verify the serving version after the authorised deployment.
+
+Check for an existing branch and pull request first. Push with `git push --set-upstream <remote> HEAD` (usually `origin`) so the branch tracks its own remote branch, then open the pull request against the base branch using the project's template and conventions, with what changed, how it was verified and what was not, claiming only what was checked on that head. Check whether a closing keyword or tracker automation would mark the ticket done on merge; if so, refer to it without closing it.
 
 ## CI
 

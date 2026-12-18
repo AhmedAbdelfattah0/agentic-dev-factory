@@ -26,6 +26,10 @@ Use the project's release policy and runbook to identify the launch condition, f
 
 Check what automation already did and what writes or queued work survive. [Helm v3.19.0](https://github.com/helm/helm/blob/3d8990f0836691f0229297773f3524598f46bda6/pkg/action/rollback.go#L133-L157) (Apache-2.0), for example, prepares a new revision with earlier configuration; that doesn't undo database writes. Check the actual tool and version. If the old reader handles new writes, a permitted rollback may be safe. If it ignores them, compare disabling the affected feature with fixing forward through a new checked and reviewed pull request. Deployment permission doesn't authorise data loss or restoring a backup. Take the least disruptive authorised remedy; park only what needs outside authority and name what's needed.
 
-For a message consumer, in an authorised isolated test interrupt after persistence but before acknowledgement. Trace the failure, resume and check redelivery against the stored result and downstream effect. Exercise the previous reader on the new data before relying on it. After recovery verify the serving version, the journey, pending messages and data again. A healthy process with a lost message or duplicate effect failed. Even a clean recovery doesn't establish that the original release goal was met.
+After recovery verify the serving version, the journey, pending messages and data again. A healthy process with a lost message or duplicate effect failed. Even a clean recovery doesn't establish that the original release goal was met.
 
 Recovery questions adapted from Addy Osmani's [shipping and launch guidance](https://github.com/addyosmani/agent-skills/blob/57d90c8b288b6d87787e6451f24af6e095ef4488/skills/shipping-and-launch/SKILL.md#L264-L285) (MIT).
+
+### Isolated recovery example
+
+In an authorised isolated test, interrupt a message consumer after persistence but before acknowledgement. Trace the failure, resume and verify that redelivery leaves one stored result and exactly one downstream effect. When compatibility or rollback depends on the previous reader, check that it reads the new writes correctly in isolation.
