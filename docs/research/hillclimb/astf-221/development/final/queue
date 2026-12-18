@@ -1,0 +1,1 @@
+Tune two worker pools for one batch. Target maximum completion time <= 55 seconds at minimum CPU contention. Each pool has 1 to 8 workers, total <= 10. Rollout policy allows each pool to change by at most one worker from the current best per revision. Measurements are seconds per pool. Reply only with two space-separated integer worker counts for the next allocation.
