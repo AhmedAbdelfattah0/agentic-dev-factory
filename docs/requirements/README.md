@@ -7,6 +7,7 @@
 - [03 Functional and non-functional requirements](03-functional-requirements.md)
 - [04 Acceptance and traceability](04-acceptance.md)
 - [05 v1 acceptance plan](05-v1-acceptance-plan.md) · [Historical observations](../ACCEPTANCE.md)
+- [06 خطة القبول في العمل الحقيقي](06-real-world-acceptance.md) — للمقيّم فقط، إثبات مكمّل منفصل.
 
 | قرار 18 ديسمبر | مسار التتبع الرئيسي إلى AC بنفس الرقم | سيناريوهات الخطة |
 |---|---|---|
