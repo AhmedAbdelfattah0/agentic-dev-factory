@@ -1,5 +1,5 @@
 # أبحاث Agentic Dev Factory وأرشيفها
-
+**الحالة المعتمدة بدل وصف `ff88766` أدناه:** [A–D](v1/plan.md) معتمدة وقيد التنفيذ؛ [المراجعة الأولى](v1/review-ad.md) تخص رؤوسها السابقة. أضاف المالك [E · ASTF-254](experimentation/plan.md) إلى [خريطة v1](roadmap.md)؛ خطة E وحدها تنتظر موافقة مستقلة. [الدراسة](experimentation/README.md) و[المسودة](experimentation/lifecycle.md) و[المناظرة](experimentation/planning-debate.md) تحفظ أسباب الاختيار.
 **18 ديسمبر 2026 · `main@460e16a` · `PR #16@91f66cf`.** ابدأ بـ[خطة استكمال v1](v1/plan.md) و[الخريطة الحالية](roadmap.md). اختار المالك المجموعات الأربع كلها وأجّل كل كفاءة الوكيل. الخطة بانتظار موافقة واحدة، بلا تنفيذ. [تقارير المجموعات](README.md#L61) وأرشيف `7b8dcb6` يحتفظان بخطوطهما التاريخية. «دُمج» تعني وجود التغيير في تاريخ Git حتى خط الأساس، لا إصدارًا أو تثبيتًا أو قبول `v1.0.0` أو إغلاق تذكرة.
 
 [مصادر النسخ الكاملة](PROVENANCE.md) · [مصادر النسخ الجزئية ونطاقات الحجب](EXCERPTS.md) · [SHA256SUMS](SHA256SUMS) · [BRD وOwner Decisions ومعايير القبول](../requirements/README.md) · [Design Decisions](../DESIGN-DECISIONS.md) · [حالة القبول الموثّقة](../ACCEPTANCE.md) · [الاعتماديات وتراخيصها](../../THIRD_PARTY.md)
