@@ -20,13 +20,13 @@ Attribute by occurrence relative to assignment, not ingestion order. Exclude pri
 
 | Observed path | Count |
 |---|---|
-| A on two devices, same account, one payment confirmation delivered twice | One assigned, one exposed, one paid |
+| One account assigned A, valid views on web then phone, one payment confirmation delivered twice | One assigned, one exposed, one paid |
 | B fails to render; complete mature ledger has no payment | Assigned B, no verified display, known zero |
 | Client defaults to A before any draw | Operational fallback, not control |
 | B displayed; ledger feed interrupted | Assigned and exposed B, unknown outcome |
 | A has a valid payment but no display record | Assigned A, paid, no verified display |
 
-Four assignments, two confirmed exposures, two A successes; B has one known zero and one unknown, **not** `0/2`. Check invariance to row order and repeat transport. A view of the same event stream isn't an independent outcome source.
+Four assignments, two confirmed exposures, two A successes; B has one known zero and one unknown, **not** `0/2`. Remove only the first account's two view records: confirmed exposures fall from two accounts to one. ITT still counts four assignments (two per arm) and both A successes. Check invariance to row order and repeat transport. A view of the same event stream isn't an independent outcome source.
 
 ### Sample ratio mismatch (SRM)
 
@@ -54,11 +54,13 @@ Report arm sizes, values and event counts, absolute `B−A` and interval at the 
 - **Ratio:** for unit pairs `(U,V)=(10,100),(3,10)`, ratio of sums `r=13/110≈11.82%` differs from mean of ratios `20%`. Check numerator and denominator separately. Preserve covariance by resampling complete pairs at the independent unit or, for regular independent units, approximate within-arm variance by `Var(U−rV)/(n·mean(V)²)`. A zero total denominator is undefined; near zero may be unstable. Define how individual zeros affect the chosen measure.
 - **Prior adjustment (CUPED):** use pre-treatment history `X`, not a click caused by treatment. Fix window, common slope estimation and missing-history policy first. Compare raw and adjusted `Y−θ(X−mean(X))` with appropriate uncertainty. In the ideal single-variable case `θ=Cov(Y,X)/Var(X)` for positive variance; correlation .6 leaves `1−.6²=.64` of variance, not guaranteed sample savings. Check past or A/A predictive value, singular inputs and leakage; separate training or cross-fit flexible models.
 
-Independently reproduce from sanitised source aggregates by hand or a suitable available reference, specifying numerical tolerance before comparison. Check sample sizes, sign, tails, interval and multiplicity. Swap arms: difference and interval should reverse, not give a one-sided win both ways. Don't use `−abs(stat)` to force a direction. Investigate disagreements before relying on the result. If source detail is insufficient state what cannot be reconstructed.
+Independently reproduce from sanitised source aggregates by hand or a suitable available reference, specifying numerical tolerance before comparison. Check sample sizes, sign, tails, interval and multiplicity. Swapping arms maps `B−A [L,U]` to `A−B [−U,−L]`. One-sided superiority over zero cannot hold in both directions. Keep the statistic's sign: `−abs(stat)` can make an effect in the wrong direction look significant. Investigate disagreements before relying on the result. If source detail is insufficient state what cannot be reconstructed.
 
 ## Compare bounds with the decision, not just zero
 
-For non-inferiority with margin `m>0`, require the appropriate lower benefit bound above `−m` for higher-is-better, or upper harm bound below `+m` for lower-is-better. Equivalence requires both sides (two one-sided tests against the respective margins, both must pass). Verify sensitivity: both versions failing to load or contaminated arms can manufacture similarity. Lack of significance isn't equivalence or safety.
+For non-inferiority with margin `m>0`, require `L>−m` for higher-is-better or `U<+m` for lower-is-better. To preserve the same claim when reversing the contrast, reverse the inequality and negate the threshold: `B−A>−m` becomes `A−B<+m`, so check the new upper bound `−L<+m`.
+
+Non-inferiority can hold both ways. In percentage points, `B−A = 0` with bounds `[−0.10,+0.10]` clears both equivalence margins: `−0.10>−0.20` and `+0.10<+0.20`. Both one-sided tests pass, but neither arm shows superiority. Verify sensitivity: both versions failing to load or contaminated arms can manufacture similarity. Lack of significance isn't equivalence or safety.
 
 **Worked continuation of the [design example](experiment-design.md).** Suppose mature, balanced periods, 100,000 assigned per arm, 98,000/97,000 verified displays and independent complete outcomes for everyone. Investigate the display gap but keep all assignments. With many independent events use the illustrative two-sided 95% approximation `B−A ± 1.96√(pA(1−pA)/nA + pB(1−pB)/nB)`. Results below are percentage points. Only B refunds change in the last two alternatives.
 
