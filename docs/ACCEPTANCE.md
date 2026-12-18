@@ -1,5 +1,7 @@
 # Acceptance status
 
+[v1 acceptance plan](requirements/05-v1-acceptance-plan.md) — owner decisions of 18 December 2026. These are planned checks, not results. The observations below retain their original date and scope.
+
 As of 16 December 2026. "Passed" means observed; runs on small throwaway projects are marked *toy*. Pilot evidence comes from a private project and is summarised, not published.
 
 | Scenario | Status |

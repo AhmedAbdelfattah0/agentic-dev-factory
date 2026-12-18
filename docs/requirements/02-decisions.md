@@ -1,5 +1,5 @@
 # Owner Decision Register
-> Baseline v0.3 approved by the owner, updated 14 December 2026 (BR-139 to BR-142). Implementation and acceptance status: [../ACCEPTANCE.md](../ACCEPTANCE.md).
+> Baseline v0.3 (14 December 2026) + owner decisions for v1 (18 December 2026, OD-48–53). [Acceptance history](../ACCEPTANCE.md).
 
 
 
@@ -52,6 +52,17 @@
 | OD-45 | مراجعة Claude لعمل Claude مقبولة مع الحفاظ على استقلال المراجع | BR-071–074 |
 | OD-46 | المشاريع التجريبية دليل سلوكي مقبول، مع احتساب التذاكر الحقيقية المنفذة | BR-129–130 |
 | OD-47 | Windows وLinux وWSL مدعومة؛ يكفي التحقق من التثبيت والـscripts لكل منصة دون تشغيل Agent كامل على كل نظام | BR-029 |
+
+## قرارات المالك في 18 ديسمبر 2026 — نطاق v1
+
+| ID | القرار المعتمد | المتطلبات |
+|---|---|---|
+| OD-48 | نقل Engineering Quality (ASTF-227, ASTF-228, ASTF-229, ASTF-237)، Architecture & Backend (ASTF-231, ASTF-232, ASTF-233)، Frontend & Product Experience (ASTF-234, ASTF-235)، Production & Reliability (ASTF-236, ASTF-238) إلى v1 بدل ما بعده. تشمل Architecture & Backend كلًا من System Design وTechnical Design وInfrastructure Design وTechnology Selection: مقارنة الـStack الحالي ببدائله وفق قيود المشروع وتكلفة التشغيل وقابلية الرجوع عن القرار. تعميق للسلوك القائم لا Feature مستقلة تناقض OD-41 | BR-035, 057–065, 074, 111–112, 142 |
+| OD-49 | تأجيل كل تحسينات Agent Context وMemory وTokens وHarness وAdvanced Recovery وRetrieval وكفاءة المراجعة وانتظار Workers وCI لما بعد v1. حفظ السلوك الحالي كاملًا بما فيه الاستعادة والتوجيه وإعادة التحقق المستهدف وHealth Check وكل Hillclimb؛ تبقى حدود OD-39–40 وOD-43–44 | BR-011, 028–031, 063, 068, 081–089, 098–103, 121, 135, 137, 139 |
+| OD-50 | Proactive Engineering Improvement تلقائي عبر العمل كله ضمن الهدف، بلا موافقة إضافية أو توسيع صلاحيات؛ لا استثناء من OD-10, 12, 19–21, 38, 41 | BR-003, 008, 038–039, 058, 066, 071–083, 092 |
+| OD-51 | Runtime Verification عند الانطباق لكل مهمة على أي منصة، من التشغيل إلى الأثر عند المستهلك؛ العائق لا يثبت النجاح ولا يسمح بإغلاق الناقص. يختلف عن اختبار تثبيت المصنع في OD-47 | BR-013, 057, 061–063, 069, 086–089, 113, 119–120, 142 |
+| OD-52 | تطبيق انتقائي تلقائي داخل المسار القائم في كل الأوضاع وعبر التفويض والتوازي والتسليم بين الوكلاء؛ إثبات التكامل فوق الإثبات الفردي وإعادة استخدام الصالح فقط | BR-016, 042–045, 049, 054, 063, 103, 141 |
+| OD-53 | الأساليب والأمثلة المتوافقة من المصدر أولًا، Progressive Disclosure دون فرض Stack أو أداة أو معمارية، ولا تبعية جديدة بلا تبرير القيمة والتوافق؛ فصل صحة النص عن تغطية التنفيذ وعن الالتزام المثبت بتشغيل فعلي | BR-059, 090, 106, 124, 129–130, 133, 137–138 |
 
 ## قرار الأولويات (OD-34)
 
