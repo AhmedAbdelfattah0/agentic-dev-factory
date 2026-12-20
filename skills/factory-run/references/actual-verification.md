@@ -12,7 +12,7 @@ Use this from [execution](execute.md#verify) when a task affects runnable behavi
 
 **After a state change, where is focus and can the user keep working?** Following a save, error, dismissal or reload, check by keyboard on the running build that focus sits somewhere sensible and the field or control is editable again. Focus lost to the page body, or a control left disabled or read-only, is Not met; if it cannot be observed, Not verified.
 
-**Lost response to a write?** Reconcile the original operation first using its status or stored effect. If the contract allows only a status lookup, verify the original result without resubmitting. Retry only when the contract permits it, preserving the required operation identity and using another instance where applicable. Count the resulting effects for that operation.
+**Lost response to a write?** Follow the reconcile-first rule in [contracts](contracts.md#contract-evolution-and-technical-design) (it owns the scenario). Here, run it on the actual build and count the effects for that operation at the final consumer, not just in the response.
 
 ## Choose a scenario that can tell the difference
 

@@ -34,5 +34,5 @@ Recovery questions adapted from Addy Osmani's [shipping and launch guidance](htt
 
 In an authorised isolated test, check only the affected promises:
 
-- If compatibility or rollback depends on the previous reader, verify that it reads new writes correctly, even when no message consumer exists.
-- If the change affects recovery between persistence and acknowledgement and redelivery must not duplicate effects, interrupt the consumer at that point. Trace the failure, resume and verify that redelivery leaves one stored result and exactly one downstream effect.
+- If compatibility or rollback depends on the previous reader, verify that it reads new writes correctly, even when no message consumer exists (the old-reader, new-write case is worked through in [data](data.md#follow-one-record-through-coexistence)).
+- If the change affects recovery between persistence and acknowledgement (for a lost response to a write see [contracts](contracts.md#contract-evolution-and-technical-design)) and redelivery must not duplicate effects, interrupt the consumer at that point. Trace the failure, resume and verify that redelivery leaves one stored result and exactly one downstream effect.

@@ -12,9 +12,7 @@ Report the objective separately from the run state. Manual Merge can finish at a
 
 ## Pull request
 
-Push and open the pull request only after local checks, applicable security checks and review are complete on that head. This holds for every later push too, including a CI fix: rerun any interrupted or killed check before pushing. A required local check still blocks the push and pull request if only the owner can supply the device. Report the blocker; don't move the check to CI.
-
-Defer only evidence that cannot exist until a later stage. Say what must wait and why. For example, a forge-only check runs in CI; where deployment is required, verify the serving version after the authorised deployment.
+Push and open the pull request only after local checks, applicable security checks and review are complete on that head. This holds for every later push too, including a CI fix: rerun any interrupted or killed check before pushing. A required local check blocks the push and pull request even if only the owner can supply the device ([`factory-review`, "Done when"](../../factory-review/SKILL.md#done-when) is the single home of this rule). Report the blocker; don't move the check to CI. What may wait, and how it is tracked, is defined there too: a forge-only check runs in CI, and where deployment is required the serving version is verified after the authorised deployment.
 
 Check for an existing branch and pull request first. Push with `git push --set-upstream <remote> HEAD` (usually `origin`) so the branch tracks its own remote branch, then open the pull request against the base branch using the project's template and conventions, with what changed, how it was verified and what was not, claiming only what was checked on that head. Check whether a closing keyword or tracker automation would mark the ticket done on merge; if so, refer to it without closing it.
 

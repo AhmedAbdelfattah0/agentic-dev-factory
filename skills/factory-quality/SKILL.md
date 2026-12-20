@@ -56,6 +56,6 @@ Never remove validation at a trust boundary, authorization, protection against d
 
 Verify with the project's own build, lint, test and security commands; add only what is missing. Report a check as passed only if it ran on the current code. Otherwise say not run, or not verified, and why.
 
-For each task and criterion with runtime behavior, exercise the affected entry point through to the consumer's result and actual side effects, including relevant failure paths. Tie the observation to the attempt, target, version, environment and data. A build, startup or screenshot alone cannot show that the action worked. Reuse valid observations; after a change recheck affected paths and their integration on the combined candidate.
+For each task and criterion with runtime behavior, exercise the affected entry point through to the consumer's result and actual side effects, including relevant failure paths; the method, scenarios and verdict definitions are in [actual verification](../factory-run/references/actual-verification.md). A build, startup or screenshot alone cannot show that the action worked.
 
 For a change users can see: `references/visual.md`.
