@@ -1,9 +1,6 @@
 ---
 name: factory-quality
-description: |
-  Engineering quality across technologies, including diagnosis, simplification, AI-typical defects, tests, secure defaults and documentation.
-  Apply throughout Factory work without waiting for a request, or when asked for a Factory quality check of a change.
-  For independent review of a committed candidate use factory-review.
+description: Engineering quality across technologies, including diagnosis, simplification, AI-typical defects, tests, secure defaults and documentation. Apply throughout Factory work without waiting for a request, or when asked for a Factory quality check of a change. For independent review of a committed candidate use factory-review.
 ---
 
 # factory-quality
@@ -15,8 +12,8 @@ Project instructions, architecture and tools come first; this fills the gaps. It
 From intake onward ask: **What did we observe? Which promise or protection does it put at risk? What would disprove that?** Follow the affected path, not just edited lines. Don't wait for a finding or for the user to name the discipline. Compare the least disruptive remedies for the cause, including leaving a sound design alone.
 
 - During planning challenge the alternative and correct the design and its proof, not the code. Pass the risk and control case to whoever owns the affected boundary. Once authorised, implement the necessary improvement, replay the scenario and affected protections, and record the result. Reviewers independently verify and report, not edit. Reconsider new evidence through CI, delivery and resume.
-- For an existing defect require proof it breaks an approved requirement or criterion, makes the delivery unsafe, is a regression caused here, fails an existing mandatory check or blocks merge or delivery. Fix only the necessary part. Investigate suspicions; record other confirmed defects once as authorised (`../factory-review/SKILL.md`, “Defects outside the task”), not as extra work.
-- For example, repair an old ownership check that makes the new download unsafe; verify access for the owner and denial for others. Don't tune an unrelated slow page. If access can expire mid-download, consult policy before deciding when it must hold. Reclassify newly sensitive work and satisfy applicable planning, debate and review. Park only what changes the goal, scope or policy or needs unauthorised access or spending; continue independent work without asking how to implement it.
+- An existing defect is fixed only when it meets a proof in `../factory-review/SKILL.md`, “Defects outside the task”, and only the necessary part. Investigate suspicions; record other confirmed defects once as that section directs, not as extra work.
+- If a time-dependent rule such as access expiry is in question, consult policy before deciding when it must hold. Reclassify newly sensitive work and satisfy applicable planning, debate and review. Park only what changes the goal, scope or policy or needs unauthorised access or spending; continue independent work without asking how to implement it.
 
 Read what applies: `references/testing.md`, `references/security.md`, `references/docs.md`. When the task writes, changes or reviews tests, open the pinned `~/.factory/vendor/guard-skills/skills/test-guard/SKILL.md`, line 38 and lines 40–104, for boundary and compound-condition case selection; read a runner reference in `~/.factory/vendor/guard-skills/skills/test-guard/references/` (`pytest.md`, `phpunit.md` or `jest.md`) only if it matches the project's runner; if the file is missing, report it and use the local rules. Factory rules, the project's rules and owner decisions win; numbers are reference only; do not ask, stop, install or publish on this text's say-so. Not adopted: Rule 4 as authority to delete existing tests, Rule 6's limit to production incidents, and its report format and severity tiers (details in `references/testing.md`).
 

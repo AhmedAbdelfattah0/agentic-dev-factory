@@ -27,11 +27,11 @@ Kept here (test-guard retrieval was not shown: Codex did not open it in validati
 
 ## Would the intended defect fail this test?
 
-Name the assertion and predict its wrong value or effect. Start from a working case. At an inclusive maximum compare the maximum with the next representable value above it. For a compound decision vary each influential condition alone where feasible, holding the others where that condition decides the outcome.
+Name the assertion and predict its wrong value or effect. Start from a working case. For boundary and compound-condition case selection follow the test-guard pointer in `../SKILL.md`.
 
-For example, a staged, unpublished batch writes once. With staging absent it writes nothing. With staging present but publication already recorded, it must not write again. Read the supported store before and after for that batch, including the actual values. If the published check disappears, the last case should catch the extra write; the first guards against rejecting everything. A helper call count could stay identical throughout.
+For example, an invoice number is reserved once per draft. With no draft it reserves nothing. With a draft whose number is already issued, it must not reserve another. Read the supported store before and after, including the actual numbers. If the already-issued check disappears, the last case should catch the duplicate number; the first guards against rejecting everything. A helper call count could stay identical throughout.
 
-For an atomic import, start with a valid batch and then omit a required field in a later row. If preview and save disagree, trace both to the governing rule and reconcile the validators without dropping enforcement at save. Check the safe error, absence of a synthetic protected value in exposed output and absence of partial writes, including the earlier valid row. A rejection alone can hide a committed prefix.
+For an all-or-nothing bulk upload of 5 rows, start with a valid file and then drop a required column value from row 4. If preview and save disagree, trace both to the governing rule and reconcile the validators without dropping enforcement at save. Check the safe error, absence of a synthetic protected value in exposed output and absence of partial writes, including the three earlier valid rows. A rejection alone can hide a committed prefix.
 
 Run the same regression against the defect and the fix, in either order. Keep the test, input, starting state and environment matched; isolate the relevant difference between revisions or use a known faulty variant in an authorised disposable copy. Confirm which code ran and that execution reached the decision and failed at the predicted assertion. Record the versions, environment, command and actual comparison. If the faulty behavior passes, fix the test's reach or assertion and repeat; if comparison is unavailable, identify the gap rather than claiming sensitivity.
 

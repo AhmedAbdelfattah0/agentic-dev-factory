@@ -7,7 +7,7 @@ Use for repeated logic or a proposed refactor. Pick a concrete change the contra
 
 Before moving a branch, trace who relies on it. Compare the sequence of reads, checks, writes, failures and compensation before and after. What can change between reads? Which errors reach the caller, when, and what state remains?
 
-- Reading a lock before publication detects a conflicting writer; reading it afterwards checks what actually landed. Share comparison logic if useful, not the observed value. Collapsing `refused` and `uncertain` into failure can undo a tree after its lock changed.
+- Reading a record's version before a write detects a conflicting writer; reading it afterwards checks what actually landed. Share comparison logic if useful, not the observed value. Collapsing `refused` and `uncertain` into failure can roll back work after the record already changed.
 - Removing an `async` wrapper can turn a rejected promise into a synchronous throw if the wrapped call throws before returning. Exercise that caller's error path, not just successful resolution.
 
 Run affected checks against the same inputs and compare observable results and ordering, separating any intended bug fix from the refactor. Can a reviewer locate the next rule change and explain recovery without guessing? If the benefit disappears or protection changes, don't keep the refactor. In Python projects already using Ruff, inspect `SIM102` in context; a nesting diagnostic isn't permission to apply an unsafe fix.
