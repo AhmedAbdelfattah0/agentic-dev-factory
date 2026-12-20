@@ -18,7 +18,7 @@ Apply the answers before drafting and debating the affected plan. A recommendati
 
 The plan is for a human. State the objective and what would prove it, scope and exclusions, material decisions with their sources and the owner's answers. Cover what applies: current and wanted behavior, scenarios, business rules, affected areas, approach and significant tradeoffs, security, tests, dependencies and order, risks, acceptance criteria and how to verify them, delivery mode and boundaries, and any parked work. State shared facts once and group task-specific details by task. File-level detail must not bury the point.
 
-For each material criterion, name the work that will establish it and what you will observe if it holds. Check the reverse too: drop work that serves no criterion, necessary prerequisite or standing obligation. For interacting changes, uncertain targets or dependencies, use `planning-methods.md`, "Plan from the proof backwards". Save the plan as `<main-checkout>/.factory/plans/<id>.md`.
+For each material criterion, name the work that will establish it and what you will observe if it holds. Check the reverse too: drop work that serves no criterion, necessary prerequisite or standing obligation. For interacting changes, uncertain targets or dependencies, or a material decision about a contract, technology, shared resource, recovery or data semantics, use `planning-methods.md`, "Plan from the proof backwards". Save the plan as `<main-checkout>/.factory/plans/<id>.md`.
 
 ## Debate
 

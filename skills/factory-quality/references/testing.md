@@ -24,3 +24,17 @@ Kept here (test-guard retrieval was not shown: Codex did not open it in validati
 - Assert behavior the caller can see, not internal calls.
 - Mock only real boundaries (network, third parties, clock, randomness). Keep the project's own objects real.
 - Merge tests that differ only in values; do not test what the framework already guarantees.
+
+## Would the intended defect fail this test?
+
+Name the assertion and predict its wrong value or effect. Start from a working case. For boundary and compound-condition case selection follow the test-guard pointer in `../SKILL.md`.
+
+For example, an invoice number is reserved once per draft. With no draft it reserves nothing. With a draft whose number is already issued, it must not reserve another. Read the supported store before and after, including the actual numbers. If the already-issued check disappears, the last case should catch the duplicate number; the first guards against rejecting everything. A helper call count could stay identical throughout.
+
+For an all-or-nothing bulk upload of 5 rows, start with a valid file and then drop a required column value from row 4. If preview and save disagree, trace both to the governing rule and reconcile the validators without dropping enforcement at save. Check the safe error, absence of a synthetic protected value in exposed output and absence of partial writes, including the three earlier valid rows. A rejection alone can hide a committed prefix.
+
+Run the same regression against the defect and the fix, in either order. Keep the test, input, starting state and environment matched; isolate the relevant difference between revisions or use a known faulty variant in an authorised disposable copy. Confirm which code ran and that execution reached the decision and failed at the predicted assertion. Record the versions, environment, command and actual comparison. If the faulty behavior passes, fix the test's reach or assertion and repeat; if comparison is unavailable, identify the gap rather than claiming sensitivity.
+
+No tests selected, unreachable code, an equivalent variant, setup failure, timeout and runner error are not that assertion failing. Inspect the underlying result even if a project already uses compatible mutation tooling: `boxed/mutmut@551a736` (BSD-3-Clause) counts pytest internal error `3` as `killed`. Neither a score nor coverage substitutes for the comparison.
+
+Case selection adapted from `amElnagdy/guard-skills@95a54f2` (test-guard, MIT).

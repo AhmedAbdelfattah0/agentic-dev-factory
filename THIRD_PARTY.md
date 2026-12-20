@@ -22,7 +22,7 @@ The optional lead hand-over also uses the Codex plugin for Claude Code from Open
 
 ## Ideas
 
-The guidance in `skills/` was written for this project, informed by [guard-skills](https://github.com/amElnagdy/guard-skills), [review-skills](https://github.com/amElnagdy/review-skills) and design-hillclimb style iterative improvement. A short piece of test guidance in an earlier revision was close to wording in guard-skills, whose notice is:
+The guidance in `skills/` was written for this project, informed by [guard-skills](https://github.com/amElnagdy/guard-skills), [review-skills](https://github.com/amElnagdy/review-skills) and design-hillclimb style iterative improvement. A short piece of test guidance in an earlier revision was close to wording in guard-skills, and the bullets in `skills/factory-quality/references/testing.md` and `docs.md` still stay close to guard-skills rules. Its notice is:
 
 ```text
 MIT License
