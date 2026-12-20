@@ -3,9 +3,9 @@
 - On a wake-up or before yielding, check stop, lead and authorisation first (`continuity.md`). Look for unmet criteria even if all planned steps are ticked off (`execute.md`, "Work from the outcome"). If only external evidence is pending, track the actual wait, not another copy of the work. A native goal notification is not owner input, proof of success or a reason to revive stopped work. Do not create or replace a host goal to keep this run alive.
 - What you announce, start in the same turn.
 - Use a finished result as soon as it arrives.
-- A quiet or slow operation is not a failed one. Before restarting it, look at the process, output and errors, and never run a second copy of a healthy one.
-- When something repeats or stops making progress, find the root cause and change the approach. Keep going while there is a safe route with progress; take an equal alternative if one path is closed.
-- A worker or provider that fails: `routing.md`, "Fallback". A relay run: "Relay runs" below.
+- Silence or slow progress alone is never proof of failure. Check the process, output and errors before restarting; don't duplicate healthy work. Distinguish what happened from what caused it: unattempted work, work still running and missing proof are not observed failures. Identify whether the issue is with the target, access, the tool or provider availability, or a binding policy restriction. If the cause is unknown, say so.
+- When work repeats or stalls, diagnose the cause and change the approach as the evidence warrants. Keep going while you can make safe progress. If one route closes, take an authorised equivalent when available. Alternative evidence must support the same claim under the same conditions and cannot replace an expressly required action.
+- Use `routing.md`, "Fallback", for model or provider availability, not policy. Never retry, reroute or reword to bypass a policy restriction. For relay problems, see "Relay runs" below.
 - If the fault is in the Factory itself, work around it now and note it in the report for a separate fix. Do not edit the Factory's own files during a project run.
 
 ## Relay runs
