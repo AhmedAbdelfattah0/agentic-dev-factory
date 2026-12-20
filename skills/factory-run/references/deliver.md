@@ -2,11 +2,15 @@
 
 The delivery mode is chosen in `intake.md`.
 
+Adapt the planned delivery and deployment units within scope and authority without asking again or changing delivery mode. Judge each task's eligibility for each action on its own merits, under the actual dependencies, gates and authority, not the proposed grouping. Split out blocked work where safe; respect real dependencies where it is not. In Full Ship, never hold an eligible merge or deployment just to batch it; in Manual Merge, keep preparing eligible work without merging or deploying. In either mode keep each task's classification, owner, claim, slot, applicable security checks, reviews, targeted tests, acceptance criteria and separate tracker readback. Record what changed, why and what proceeded independently.
+
 ## Check the outcome
 
 Before calling a pull request ready and again when reporting the result, compare each criterion and protected behaviour with actual observations on the relevant revision and environment. For a measured target, give the baseline, target and observed result under comparable conditions. A green suite, a finished plan or a host's completion signal is not a substitute for missing proof. If a gap can be closed now, return to `execute.md`, "Work from the outcome". Otherwise name what is missing, why, and who or what can supply it. Never waive a delivery gate.
 
 Report the objective separately from the run state. Manual Merge can finish at a reviewed green pull request while production behaviour remains unverified. Night Mode can end with unfinished work. Neither means every criterion was met.
+
+For grouped work, verify interactions on the actual integrated candidate, including any effects on security or on what reviewers saw. Reuse only evidence shown to cover that candidate. If membership or base changes, invalidate affected evidence and repeat the affected checks and reviews. Full CI on the exact integrated delivery head replaces per-task full CI only when both project policy and approved requirements permit it; it never replaces required pre-PR local checks and review or mandatory branch and remote checks. For a native merge queue, verify the actual merge candidate's membership and base and that its required checks passed.
 
 ## Pull request
 
@@ -61,6 +65,8 @@ Clean up each resource this run owns at its last actual use, not at ticket closu
 Immediately before removing anything, recheck its live identity, ownership and use against this run's record and current claims and notes. Leave user resources, stopped runs' resources, anything a task or session still needs, explicitly claims or lists as needed, and anything uncertain alone. For shared resources follow `parallel.md`, "Shared resources"; never sweep.
 
 In either mode, remove the worktree or local branch only when no longer needed and the remote head matches the local tip (use the merged pull request's head if the merge removed the remote branch). Verify that the project's required checks passed for that exact head, using authoritative results for the head or a queue build verified to cover it. If the project confirms no CI applies to this pull request, verify its equivalent checks on that head instead. Stale, missing, pending or unknown results do not count; never bypass required checks. Never chain Git cleanup to a push. Disposable resources with no remaining use do not wait for a push or CI.
+
+For an unpublished execution branch, proof that the published delivery head preserves all its work can stand in for a matching remote tip. Verify that the applicable required checks passed for that exact delivery head and that no unique work, evidence or need to resume requires keeping the branch or worktree. All other cleanup safeguards still apply. Keep it if unsure or if normal removal refuses; do not force removal or push it just to clean up.
 
 - look at `git status --porcelain --ignored` in this run's worktree first, because `git worktree remove` deletes ignored files. Delete only what this run produced (dependencies, build output, its own config copies). If anything else is there or ownership is unclear, keep the worktree and report it;
 - remove this run's worktree with `git worktree remove` (no `--force`);
