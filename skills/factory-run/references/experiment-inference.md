@@ -47,6 +47,10 @@ Suspend affected claims for unexplained mismatch. Reconstruct the original popul
 
 ## Reconstruct the estimate and its uncertainty
 
+**Before reporting a binary result**, show counts by original arm that sum to all assigned `N`. Count each unit once for that outcome: observed positive `P`, confirmed negative (complete trusted observation through the window), unresolved (missing or conflicting evidence), or not yet mature (only scheduled follow-up remains). A local posting and the final effect after an external handoff are different outcomes. If a missing final disposition could change the answer, keep the unit unresolved. Neither a timeout, local silence nor a closed window proves non-occurrence. Check the original operation against authorised downstream evidence; don't repeat the action to find out.
+
+For an unweighted rate require `N>0` per arm. A missing or zero denominator leaves that arm's rate and any difference using it undefined, not zero. Let `M` cover both unresolved and not yet mature units. Bound each arm by `[low, high] = [P/N, (P+M)/N]` and `B−A` by `[lowB−highA, highB−lowA]` **before sampling error**. Carry feasible outcomes through the declared design and any dependent monetary calculation using justified value and cost ranges, or withhold the unsupported claim. Don't substitute a local estimate for the final effect.
+
 Report arm sizes, values and event counts, absolute `B−A` and interval at the declared level, relative change `(B−A)/A` where meaningful and baseline nonzero. State units, tails and approximation. A confidence interval isn't a posterior probability. Use the actual independence unit and design for estimates and resampling. Preserve enough permitted aggregates: counts, sums, squares and cross-products can recover means, variances and covariances, not arbitrary cluster structure.
 
 - **Binary:** for independent arms consider a Newcombe difference interval built from Wilson limits or inversion of a suitable score test. Use an appropriate exact or randomisation procedure for rare events. Zero observed harm mustn't give a zero-width assurance. Check that a nonzero absolute margin isn't silently converted from a relative input using an observed baseline.
@@ -57,6 +61,8 @@ Report arm sizes, values and event counts, absolute `B−A` and interval at the 
 Independently reproduce from sanitised source aggregates by hand or a suitable available reference, specifying numerical tolerance before comparison. Check sample sizes, sign, tails, interval and multiplicity. Swapping arms maps `B−A [L,U]` to `A−B [−U,−L]`. One-sided superiority over zero cannot hold in both directions. Keep the statistic's sign: `−abs(stat)` can make an effect in the wrong direction look significant. Investigate disagreements before relying on the result. If source detail is insufficient state what cannot be reconstructed.
 
 ## Compare bounds with the decision, not just zero
+
+Check, using the independently reproduced arm counts, whether the claimed decision still holds across the outcome and value bounds with the required statistical uncertainty. Report what holds now separately from pending reconciliation or a dated maturity read. A planned check supplies no evidence for today's claim.
 
 For non-inferiority with margin `m>0`, require `L>−m` for higher-is-better or `U<+m` for lower-is-better. To preserve the same claim when reversing the contrast, reverse the inequality and negate the threshold: `B−A>−m` becomes `A−B<+m`, so check the new upper bound `−L<+m`.
 

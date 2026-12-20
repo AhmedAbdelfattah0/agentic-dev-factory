@@ -48,22 +48,22 @@ The user chose this workflow, so it drives the run even if project notes or memo
 ## The run
 
 1. **Understand and classify** complexity and severity before anything else: `references/intake.md`. Start the session record (and keep `.factory/` out of Git) before any change, and keep it current: `references/continuity.md`.
-   Before choosing direct work or planning, ask for each objective: **Could evidence of benefit or harm to people change a decision in scope? What would we do without it?** If so, use [product experimentation](references/experimentation.md) without waiting to be asked. Recover prior evidence before choosing a solution. Put the prediction, comparison and limits on action in the direct criteria or the plan before debate. Don't launch during planning or require an experiment for a definite fix.
+   Before choosing direct work or planning, ask for each objective: **Could evidence of benefit or harm to people change a decision in scope? What would we do without it?** If so, use [product experimentation](references/experimentation.md) without waiting to be asked; don't launch during planning or require an experiment for a definite fix.
 2. **Plan only if needed** (`references/plan.md`). Resolve owner choices or park dependent work first. Debate where required, then show the complete final plan in the conversation for one approval unless explicitly pre-authorised in Night Mode. Before starting work on a task, planning included, claim it (`references/parallel.md`, "One owner per task"); for several tasks, a wave or a sprint, follow all of that file. Very simple low-risk work goes straight to implementation.
 3. **Implement** in a new worktree and branch, then verify with the project's commands: `references/execute.md`.
 4. **Review** independently with `factory-review` and fix proven findings. Use `factory-quality` while building.
-   In the existing blind brief ask the reviewer to spot missed product decisions and changes that could invalidate impact evidence. Where relevant supply the original criterion, decision question, sanitised sources and accessible method or excerpt, not your verdict. Have them check design, authority and measurement, independently reconstruct the estimate and uncertainty and challenge the basis for action, without writes or exposure. Feed findings back into the work and repeat affected verification and review.
+   Review also detects missed product-experimentation applicability and, when it applies, requires substantive review (FR-074): [details](references/experimentation.md).
 5. **Deliver**: push, pull request, CI, merge and deploy where the mode allows, ticket status, cleanup, report: `references/deliver.md`. No pull request before local checks and review are done.
 
 These are outcomes, not fixed stages. Follow the approved objective, not a checklist of planned actions. At each meaningful result ask what is still unproven and take the next authorised step (`references/execute.md`, "Work from the outcome"). A completed run and an achieved objective are different claims (`references/deliver.md`).
 
-Revisit the product question each cycle, even after a “no”: before delegation, on material results, failures, worker or review returns, and before delivery or claiming impact. Ask workers to flag new trade-offs or threats to measurement. Where relevant pass the decision, authority, cohort, version, evidence, last confirmed effect and remaining work, with an accessible reference or the needed instructions. Reconcile across tasks at integration. When useful, ready and authorised, **run and monitor** the comparison through project tools. For danger, go straight to [intervention](references/experiment-operations.md).
+Reassess product-experimentation applicability whenever new evidence, delegation or review changes it, including after an earlier “no”. Active comparisons and emergencies go to [operations](references/experiment-operations.md); a Factory stop takes precedence immediately.
 
 **Night Mode**, only when the owner explicitly asks for it (`--night`): also read `references/night.md`.
 
 Also: `references/continuity.md` (record, stop, resume), `references/health.md` (when something hangs or repeats), `references/routing.md` (which model does what), and your host: `references/host-claude.md` or `references/host-codex.md`.
 
-On hand-over or resume, establish the lead first. For a comparison, [reconcile actual state](references/experiment-operations.md) and current authority before acting. At delivery or stop distinguish the run ending, exposure stopping, outcomes maturing and the goal being met. State the last verified effect and who covers what remains, when and under what authority. Secure protection beyond the session **before** starting lasting risk. Obey a Factory stop immediately; no further experiment work or automatic resume. No mode grants experiment permissions.
+On hand-over, resume, delivery or stop follow `references/continuity.md`; for a comparison also [reconcile actual state](references/experiment-operations.md) first. No mode grants experiment permissions.
 
 ## Always
 
