@@ -12,7 +12,9 @@ The new worktree has no untracked files: install dependencies the project's way,
 
 ## Work from the outcome
 
-Before dispatch, after a significant result or failure, and when returning to work, compare the current evidence with the intended behaviour and constraints. Use the approved plan, or the intake criteria for direct work. Check authority first (`continuity.md`); a goal never grants permission. Keep the remaining work and next action in the existing session record.
+Before dispatch, after a significant result or failure, when returning to work and before declaring a blocker, check authority first (`continuity.md`); a goal never grants permission. Compare current evidence with the intended behaviour and constraints in the approved plan, or the intake criteria for direct work. Identify what is still owed, not just what was started. Do the work each applicable mandatory skill calls for. Loading or invoking the skill is not proof; use evidence that fits the scope, revision and conditions.
+
+Keep criterion status, delivery readiness and run state distinct. Note the open obligation and the next authorised action that can satisfy it or clear the blocker in the existing session record. Block only what depends on the gap. Continue eligible independent work within and across tasks; follow `parallel.md` for parking and slot release. Don't declare the run blocked while authorised mandatory work can proceed.
 
 - **Already true?** Confirm it on the relevant revision and environment. Reuse sound work; don't change working code just to finish a planned step. Keep applicable checks, review and delivery obligations.
 - **Not yet true, or not proven?** Distinguish a failed outcome from a missing observation. Reproduce the failure or obtain the evidence where possible. If proof needs a change or deployment first, take the authorised enabling steps on the evidence available and leave the criterion unproven until observed. Choose ready work that closes the gap or unblocks it, respecting priority, claims and concurrency (`parallel.md`). A worker's success covers neither its neighbours nor the integrated result. Verify the join yourself.
@@ -52,13 +54,13 @@ When users can see the change, follow `factory-quality`, `references/visual.md`,
 
 ## Security
 
-When the change has security impact (access, authentication, data, money, outside input, secrets, dependencies, exposed endpoints or security settings), do both on the committed head, before delivery:
+When the change has security impact (access, authentication, data, money, outside input, secrets, dependencies, exposed endpoints or security settings), do the following on the committed head, before delivery:
 
 1. Invoke `factory-security-audit`, the Cloudflare skill installed in the host's skills folder (read its `SKILL.md` there if the host does not list that name), with the prompt `security review of this branch against <base>`, using the real base. That is its diff review of this one change: no full audit, no extra agents and no approval. If it reports the review as incomplete or not run, say so, then check what it did not cover yourself and report what you could not check.
-2. Where the change has runtime behaviour to attack, run `factory-vapt` on a disposable local target. Where it has none, say why.
+2. Where the change has runtime behaviour to attack, run `factory-vapt` on a disposable local target. If there is no applicable runtime behaviour, record why only this check does not apply.
 
 Their findings are handled like review findings (`factory-review`). After a fix, run again what it affects.
 
-A security result names the head it ran on. After a later commit, a merge included, run it again on the new head for what that commit affects; never re-run a gate on old output or claim an old result for a new head.
+Record applicability, result, coverage and evidence separately for each check. Pin the Cloudflare diff review to the actual base and head; tie `factory-vapt` evidence to the head and runtime target. A missing target or permission leaves an applicable check unverified, not inapplicable. Neither check substitutes for the other, and partial coverage or ordinary CI cannot close an unmet security obligation. After a later commit, a merge included, run again on the new head what that commit affects; never re-run a gate on old output or claim an old result for a new head.
 
 Then run `factory-review`.
