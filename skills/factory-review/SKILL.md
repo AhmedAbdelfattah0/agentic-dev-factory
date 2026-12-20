@@ -14,7 +14,7 @@ A committed candidate: base and head commit. Give the reviewer:
 - the original request or ticket, with acceptance criteria and owner decisions;
 - the approved plan, if there is one;
 - the base, the head and the project's instruction files;
-- the checks already run, their results, and what was not run;
+- the checks already run, their results, and what was not run; include shareable evidence of the action and consumer effect for each applicable task, tied to its attempt, target, data, environment and component revisions;
 - for a visible change with a design reference: the reference and the screenshots of the running result. The reviewer compares the images itself and does not rely on the implementer's verdict.
 
 Do not give it your opinion, your summary of the diff, or another reviewer's findings.
@@ -148,8 +148,12 @@ Ask for:
    - the `confirm` its pipeline fills in for a finding nobody answered: an unanswered point is unanswered.
 
    (As lead, put this item in the brief whole, the exclusions included. A Claude relay reviewer cannot load skills and is never left to path access alone: its initial brief and each debate brief carry the lines named above and these exclusions as text, and say they are copied. Other routes may read the path.)
-2. A verdict for **every** requirement and acceptance criterion, including necessary implicit behavior: **Met**, **Not met** or **Not verified**, with evidence (file and line, test, command output).
+2. For each task independently judge **every** requirement and acceptance criterion, including necessary implicit behavior. Cite the file and line, test or observed result that supports each claim. **Met** needs matching evidence; **Not met** needs a demonstrated contradiction; **Not verified** needs the missing evidence, its impact and the smallest step to obtain it. Explain non-applicability only where the triggering condition is absent.
+   - Use the verdict definitions, including the startup rule (a build that fails to start is Not met; an unavailable environment or uncertain build identity is Not verified; a journey never exercised is Not verified, not disproved), from [actual verification](../factory-run/references/actual-verification.md#keep-evidence-valid-across-work). If the reviewer cannot open that path (a relay reviewer, or one in a stripped copy of the project), copy the verdict list into the brief as text and say it is copied.
+   - Trace runtime claims from the actual entry point to the consumer and lasting effects. Separate function, accessibility and visual fidelity. A screenshot cannot prove persistence. Check provenance after redaction; if the result could belong to another attempt, it cannot prove this one.
+   - Reuse an observation for the claims it actually proves. Across delegation, handover or integration check each participating revision and the joined behavior. Two passing components can still disagree on a field name. Keep independent evidence; require fresh proof and review of affected paths and joins, and required checks for the current head.
 3. Look, where it applies, at scope, behavior, quality, security, tests, documentation and effects on other code. Use `factory-quality`. If the change fixes an existing defect, check that it shows one of the proofs in this brief and fixes only what that proof requires. (As lead, copy the list of proofs from "Defects outside the task" into the brief.)
+   Did the change miss a product decision that evidence could settle, or invalidate existing impact evidence? Where product experimentation applies, use the Review section of [experimentation](../factory-run/references/experimentation.md). Look for necessary work omitted as well as changes made. Which observed condition materially undermines the delivered design even if the request never named it? Which assertion would catch the wrong effect? For a simplification, locate the next rule change and trace failure and recovery before and after. For documentation, check each affected claim against its version, consumer or governing decision.
 4. Findings, each with the problem, the evidence, the impact and why it is a defect. A severity or a confidence score is not evidence.
 5. Report only. Change nothing: read with `git show` and `git diff`, never check out or switch branches in their worktree. Delete any temporary copy you made.
 
@@ -158,6 +162,8 @@ Set no limit on the number of findings and no word, line or size limit on the re
 ## After the report
 
 ### 1. Check legitimacy before changing anything
+
+Even with no findings, reconcile the verdicts with the original tasks and evidence. In a run, have the implementer resolve local gaps and fix proven in-scope causes without waiting for another request. A reviewer remains report-only. If new sensitivity emerges, reclassify and meet the applicable planning, debate and review requirements before proceeding with affected work.
 
 Check the report itself and read the code behind each finding. Reject anything built on an invented requirement, limit or architecture, or on personal preference. Classify each finding yourself on its evidence: a reviewer's label ("non-blocking", "minor", "nit", a severity) is not a class. A proven gap inside the task, a test that would not catch a break in the intended behavior included, is valid in scope and fixed.
 
@@ -180,6 +186,8 @@ Findings from a security review or attack testing are classified the same way.
 ### 2. Fix and re-review
 
 Group findings by underlying cause. A different reviewer or wording does not make a new cause. In the session record (used on its own: in the report), give each cause a short id and list its findings. Record each round under that id with the fix and the re-review result.
+
+Diagnose ambiguity, recurrence or lack of progress as soon as it appears (`../factory-quality/references/diagnosis.md`). Compare predictions against the first divergence and replay the original case and control. For example, if changing the success message and refreshing the view both leave an old file visible, compare the requested operation with the file's origin. A mismatch surviving both repairs points to a missing association, not two independent display bugs. Test the association with a prior file present and with the correct new result.
 
 Before any repair edit or dispatch, the lead reads that cause's round history in the record. If the cause has survived two rounds of fix and re-review, record the root cause analysis there before any further edit or dispatch for it. Give the evidence, why each earlier fix failed, the root cause, a materially different approach and how to verify that the cause itself is resolved. Apply that approach and verify the cause is resolved without waiting for an owner prompt or approval. Ask the owner only if the new approach would change the goal or functional scope. Handle distinct causes normally. This is not a limit on reviews and not a reason to stop.
 
@@ -207,7 +215,11 @@ Write for the people who read that board or file. Give only what they need to un
 
 ## Done when
 
-Every requirement and criterion is Met with evidence, the required reviewers have reported, no proven defect affecting the delivery is open, and the evidence matches the current head. A criterion that can be checked here but has not been is missing work: complete it, or report the review as incomplete and open no pull request. Only one that can be proven solely outside this run (a hosted or post-merge step, or evidence only the owner or another outside party can give) may stay Not verified, stated as such in the pull request and report. Not verified allows the pull request; it never counts as Met, so it never allows closing the ticket.
+Every applicable requirement and criterion is Met with evidence, the required reviewers have reported, no proven defect affecting the delivery is open, and the evidence matches the current head.
+
+Complete all checks possible here and all local verification required before a pull request. Even if only the owner can supply a missing device, the required local check still blocks the pull request. Report the review as incomplete until that proof is in hand.
+
+Only evidence that inherently comes later, such as a hosted check triggered by the pull request or a served version observable only after an authorised deployment, may be missing when the pull request opens. Track each such criterion as Not verified in the pull request and report, with why it must wait, and check it when its trigger occurs. This never waives a merge prerequisite. Keep the ticket open until every applicable criterion is Met.
 
 ## Result
 

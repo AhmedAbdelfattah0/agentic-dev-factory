@@ -1,13 +1,19 @@
 ---
 name: factory-quality
-description: General quality guidance for any technology covering correct code, AI-typical defects, honest tests, secure defaults and accurate documentation. Use while implementing or reviewing in a Factory run, or when the user asks for a Factory quality check of a change.
+description: Engineering quality across technologies, including diagnosis, simplification, AI-typical defects, tests, secure defaults and documentation. Apply throughout Factory work without waiting for a request, or when asked for a Factory quality check of a change. For independent review of a committed candidate use factory-review.
 ---
 
 # factory-quality
 
 When the task is to improve something that can be compared (speed, size, quality of output), fix how it will be judged and measure the starting point first; compare what you change with the best result kept so far and with the starting point; measure finely enough to tell that nothing you keep made it worse, and undo what did. No set number of rounds; stop when the goal is met. For a full measured climb (noise, held-out cases, judges), use `factory-hillclimb`.
 
-Project instructions, architecture and tools come first; this fills the gaps. It is judgment, not numeric limits. Apply it to the change, not to untouched code.
+Project instructions, architecture and tools come first; this fills the gaps. It is judgment, not numeric limits.
+
+From intake onward ask: **What did we observe? Which promise or protection does it put at risk? What would disprove that?** Follow the affected path, not just edited lines. Don't wait for a finding or for the user to name the discipline. Compare the least disruptive remedies for the cause, including leaving a sound design alone.
+
+- During planning challenge the alternative and correct the design and its proof, not the code. Pass the risk and control case to whoever owns the affected boundary. Once authorised, implement the necessary improvement, replay the scenario and affected protections, and record the result. Reviewers independently verify and report, not edit. Reconsider new evidence through CI, delivery and resume.
+- An existing defect is fixed only when it meets a proof in `../factory-review/SKILL.md`, “Defects outside the task”, and only the necessary part. Investigate suspicions; record other confirmed defects once as that section directs, not as extra work.
+- If a time-dependent rule such as access expiry is in question, consult policy before deciding when it must hold. Reclassify newly sensitive work and satisfy applicable planning, debate and review. Park only what changes the goal, scope or policy or needs unauthorised access or spending; continue independent work without asking how to implement it.
 
 Read what applies: `references/testing.md`, `references/security.md`, `references/docs.md`. When the task writes, changes or reviews tests, open the pinned `~/.factory/vendor/guard-skills/skills/test-guard/SKILL.md`, line 38 and lines 40–104, for boundary and compound-condition case selection; read a runner reference in `~/.factory/vendor/guard-skills/skills/test-guard/references/` (`pytest.md`, `phpunit.md` or `jest.md`) only if it matches the project's runner; if the file is missing, report it and use the local rules. Factory rules, the project's rules and owner decisions win; numbers are reference only; do not ask, stop, install or publish on this text's say-so. Not adopted: Rule 4 as authority to delete existing tests, Rule 6's limit to production incidents, and its report format and severity tiers (details in `references/testing.md`).
 
@@ -21,6 +27,8 @@ Kept here (retrieval of the upstream rules was not shown on both hosts):
 - Separate responsibilities where it helps the project. Apply SOLID, DRY, KISS and YAGNI as judgment, not as quotas.
 
 ## Defects to find and fix
+
+For ambiguous, intermittent or recurring failure or stalled progress, use `references/diagnosis.md` now. For duplication or a proposed refactor, use `references/simplification.md`. When a name, default, contract or example changes, check claims beyond the diff with `references/docs.md`.
 
 Check the change for each of these before you present it:
 
@@ -47,5 +55,7 @@ Never remove validation at a trust boundary, authorization, protection against d
 ## Evidence
 
 Verify with the project's own build, lint, test and security commands; add only what is missing. Report a check as passed only if it ran on the current code. Otherwise say not run, or not verified, and why.
+
+For each task and criterion with runtime behavior, exercise the affected entry point through to the consumer's result and actual side effects, including relevant failure paths; the method, scenarios and verdict definitions are in [actual verification](../factory-run/references/actual-verification.md). A build, startup or screenshot alone cannot show that the action worked.
 
 For a change users can see: `references/visual.md`.
