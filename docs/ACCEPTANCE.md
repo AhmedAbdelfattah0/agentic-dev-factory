@@ -1,5 +1,9 @@
 # Acceptance status
 
+[Real-world acceptance plan](requirements/06-real-world-acceptance.md) — separate future evaluation only, not historical evidence.
+
+[v1 acceptance plan](requirements/05-v1-acceptance-plan.md) — owner decisions of 18 December 2026. These are planned checks, not results. The observations below are dated 16 December 2026 unless a row gives its own date, and keep their original scope.
+
 As of 16 December 2026, except where dated below. "Passed" means observed; runs on small throwaway projects are marked *toy*. Pilot evidence comes from a private project and is summarised, not published.
 
 | Scenario | Status |
