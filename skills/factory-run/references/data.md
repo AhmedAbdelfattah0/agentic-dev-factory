@@ -21,6 +21,8 @@ On an isolated representative engine with synthetic records, separate two interr
 
 Before cutover, stopping the copy may suffice while the old path remains current. After cutover, accept another transfer to C. Can the previous reader see C? If not, keep the current authority, prevent competing writes, translate and reconcile the delta before routing back. If conversion loses meaning, prefer a verified forward repair or isolated restore with replay within authorised loss and downtime. Recreating an empty column or reverting code doesn't recover C.
 
+If the cutover fails midway, name who isolates a stale copy and verify the next read: query the previous reader right after the interruption and confirm it returns neither a stale nor a lost value before any rollback is run.
+
 Check the actual engine version's transactional schema support, lock duration, rebuild space, write interruption, replica lag and recovery time. If limits are exceeded, revise the operation or switch strategy and repeat the affected checks. Without a representative engine, report those limits unverified. This is not permission for a live migration or destructive cleanup.
 
 Method credits (MIT): staged compatibility from addyosmani/agent-skills `57d90c8`, removal safety from ankane/strong_migrations `6556c57`, and the distinction between doing work and updating a cursor from Shopify/job-iteration `e72d7d5`. Use the project's own migration and recovery mechanisms.
