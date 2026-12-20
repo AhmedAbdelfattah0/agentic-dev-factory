@@ -48,16 +48,22 @@ The user chose this workflow, so it drives the run even if project notes or memo
 ## The run
 
 1. **Understand and classify** complexity and severity before anything else: `references/intake.md`. Start the session record (and keep `.factory/` out of Git) before any change, and keep it current: `references/continuity.md`.
+   Before choosing direct work or planning, ask for each objective: **Could evidence of benefit or harm to people change a decision in scope? What would we do without it?** If so, use [product experimentation](references/experimentation.md) without waiting to be asked; don't launch during planning or require an experiment for a definite fix.
 2. **Plan only if needed** (`references/plan.md`). Resolve owner choices or park dependent work first. Debate where required, then show the complete final plan in the conversation for one approval unless explicitly pre-authorised in Night Mode. Before starting work on a task, planning included, claim it (`references/parallel.md`, "One owner per task"); for several tasks, a wave or a sprint, follow all of that file. Very simple low-risk work goes straight to implementation.
 3. **Implement** in a new worktree and branch, then verify with the project's commands: `references/execute.md`.
 4. **Review** independently with `factory-review` and fix proven findings. Use `factory-quality` while building.
+   Review also detects missed product-experimentation applicability and, when it applies, requires substantive review (FR-074): [details](references/experimentation.md).
 5. **Deliver**: push, pull request, CI, merge and deploy where the mode allows, ticket status, cleanup, report: `references/deliver.md`. No pull request before local checks and review are done.
 
 These are outcomes, not fixed stages. Follow the approved objective, not a checklist of planned actions. At each meaningful result ask what is still unproven and take the next authorised step (`references/execute.md`, "Work from the outcome"). A completed run and an achieved objective are different claims (`references/deliver.md`).
 
+Reassess product-experimentation applicability whenever new evidence, delegation or review changes it, including after an earlier “no”. Active comparisons and emergencies go to [operations](references/experiment-operations.md); a Factory stop takes precedence immediately.
+
 **Night Mode**, only when the owner explicitly asks for it (`--night`): also read `references/night.md`.
 
 Also: `references/continuity.md` (record, stop, resume), `references/health.md` (when something hangs or repeats), `references/routing.md` (which model does what), and your host: `references/host-claude.md` or `references/host-codex.md`.
+
+On hand-over, resume, delivery or stop follow `references/continuity.md`; for a comparison also [reconcile actual state](references/experiment-operations.md) first. No mode grants experiment permissions.
 
 ## Always
 
