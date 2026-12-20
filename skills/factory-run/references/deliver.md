@@ -4,9 +4,9 @@ The delivery mode is chosen in `intake.md`.
 
 ## Check the outcome
 
-Before calling a pull request ready and again when reporting the result, compare each criterion and protected behaviour with actual observations on the relevant revision and environment. For a measured target, give the target, observed result and conditions. A green suite, a finished plan or a host's completion signal is not a substitute for missing proof. If a gap can be closed now, return to `execute.md`, "Work from the outcome". Otherwise name what is missing, why, and who or what can supply it. Never waive a delivery gate.
+Before calling a pull request ready and again when reporting the result, compare each criterion and protected behaviour with actual observations on the relevant revision and environment. For a measured target (size, accessibility score, performance), give the baseline, target, observed result and conditions, comparable with each other, unless the target is absolute, such as a new path with no predecessor. A green suite, a finished plan or a host's completion signal is not a substitute for missing proof. If a gap can be closed now, return to `execute.md`, "Work from the outcome". Otherwise name what is missing, why, and who or what can supply it. Never waive a delivery gate.
 
-For application performance, reliability or instrumentation, use [measurement](measurement.md) to check the result against the original workload, denominator and safeguards. Report a comparable baseline for any gain or claim of no regression. Without one, leave the comparison unverified. A new path with no predecessor can meet an absolute target without a baseline.
+For application performance, reliability or instrumentation, use [measurement](measurement.md) to check the result against the original workload, denominator and safeguards. Without a comparable baseline, leave a gain or no-regression claim unverified.
 
 Report the objective separately from the run state. Manual Merge can finish at a reviewed green pull request while production behaviour remains unverified. Night Mode can end with unfinished work. Neither means every criterion was met.
 

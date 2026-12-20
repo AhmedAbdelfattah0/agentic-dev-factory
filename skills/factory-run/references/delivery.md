@@ -12,7 +12,7 @@ Adapted from [GitHub CLI's checks reader](https://github.com/cli/cli/blob/e76c5f
 
 ## What reached the target?
 
-In Full Ship, check automatic effects and prerequisites **before** the triggering action. If merging would deploy without the necessary authority or a required backup, park the merge itself until resolved. If a reply was lost, including on resume, match the existing request to the forge, run and destination before acting. Follow an accepted request rather than sending another. Don't retry an unknown outcome blindly.
+In Full Ship, check automatic effects and prerequisites **before** the triggering action, as in [Full Ship step 2](deliver.md#full-ship). If a reply was lost, including on resume, reconcile the pending request as in [continuity](continuity.md): match it to the forge, run and destination, and follow an accepted request rather than sending another.
 
 Use the actual merge record to connect the reviewed head to the merged revision; a squash need not preserve head ancestry. For a library with no release or deployment required, a verified merge and all criteria met suffice: report nothing to deploy and follow the normal closure rules. Missing access to a required deployment is different.
 
