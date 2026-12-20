@@ -37,22 +37,85 @@ The authorised plan revision governs intent, not how to build it. For simple wor
 
 ## Lead
 
-One session leads a run: the one on the `Lead:` line. Two files beside the record (`<record>` without `.md`) override it:
+One session leads a run: the one on the `Lead:` line. Files beside the record (`<record>` without `.md`) override it:
 
-- `<record>.stop` exists: the run is stopped. Do nothing on it.
+- `<record>.stop` exists: the run is stopped. Start nothing on it. Only these are allowed: stopping your own workers and background jobs ("Stop"), the bookkeeping that finishes a pause ("Pause"), repairing the stop markers ("Resume", step 3) and the owner's `resume` ("Resume"); answer anything else as "Resume" says.
+- A `<record>.stop.lifting-<session>` file exists: a resume is lifting a stop or did not finish. The run is stopped. If that session is gone, append the file's lines to `<record>.stop` (creating it), write `State: stopped` and delete the file before anything else; otherwise leave it to that session.
+- `<record>.pause` exists: the owner asked for a pause. Start nothing ordinary; only the lead acts on it, by draining ("Pause").
 - `<record>.handover/` exists: `../../scripts/handover.sh` (beside the skills folder of the Factory repository this skill links to) handed the run to the Codex thread named in its `info` file. Any other session does nothing on the run, deletes its scheduled check and reports that Codex leads; the session that handed over keeps its check, only to report a Codex that ends (`health.md`).
 
-Check both, then the `Lead:` line, before acting after any pause, failure, wake-up or resume. Nothing takes the lead back automatically: only the owner returns it (stop the Codex process, delete `<record>.handover/`, resume). If Codex has ended with the run unfinished, the session that handed over only reports that and these steps; it does not take the lead. Before repeating any work, check for processes Codex started.
+Check them, then the `Lead:` line, before acting after any interruption, failure, wake-up or resume. Nothing takes the lead back automatically: only the owner returns it (stop the Codex process, delete `<record>.handover/`, resume). If Codex has ended with the run unfinished, the session that handed over only reports that and these steps; it does not take the lead. Before repeating any work, check for processes Codex started.
 
 ## Stop
 
-When the owner says stop, to any session: first create `<record>.stop`, then write `State: stopped`, stop your workers and background jobs, and delete your scheduled check. If `<record>.handover/` exists, also stop the Codex process named in its `info` file and whatever it started (check it is that process first). Keep all work. Do not resume until the owner asks; then delete `<record>.stop`.
+When the owner says stop, to any session: first append one line to `<record>.stop` (creating it if needed) with the time and where the stop came from, then write `State: stopped` and delete your scheduled check. The stop is immediate: it does not finish a pause drain or bring work to a safe point. The session that controls the outstanding work, including a lead that finds a `.stop` it did not create, stops its own workers and background jobs at once, confirms they have stopped (for a relay, its child too: `health.md`, "Relay runs") and reports each effect it cannot stop, such as a queued merge, a deployment under way or CI that merges or deploys. A session that does not control the work signals the lead any way it can (`.stop` itself reaches the lead at its next check) and reports what it could not stop and which session controls it. If `<record>.handover/` exists, also stop the Codex process named in its `info` file and whatever it started (check it is that process first). A stop supersedes a pending pause: once `.stop` exists, delete `<record>.pause` and note in the record that the stop interrupted a pause drain. Keep all work. Only the owner's `resume` continues the run ("Resume").
+
+A stop never waits for a resume. If a resume has just moved `.stop` aside ("Resume", step 3), your append creates `.stop` again and that resume sees it.
+
+## Pause
+
+A pause brings the run to a verified safe point and stops it there with everything needed to resume. An owner stop ("Stop") is immediate and always wins over a pause. The owner asks with `/factory-run pause` (Claude Code), `$factory-run pause` (Codex) or the same words in a plain message; how to reach a busy lead is in your host file.
+
+**The request.** `<record>.pause` (an empty file is enough) is the owner's pending request, not a run state. The lead creates it when it receives the request; any other session asked to pause creates it for the lead and reports "Pause requested". It is the Factory's own mechanism: the owner creates it by hand only as a fallback, when no session can reach the lead. When the lead first sees it, write in the record at once the time it saw it (absolute, with time zone), where the request came from and when it was made if known (such as the marker's modification time), and any action that started between request and observation; write `unknown` for what you cannot establish, never a guess. In Night Mode, check then whether the stop time or condition has already been reached: if so, drain as below, then apply `night.md`, "End", instead of the pause's finish; the pause starts nothing new. The request persists through hand-over, compaction, crash recovery, a native session restore, background notifications and the scheduled check, and none of these is a resume: a lead that inherits a pending pause only drains and checkpoints. Only the owner's `resume` resumes ("Resume"); `resume` during the drain does not cancel it: report what is holding up the pause.
+
+**Precedence.** While `<record>.pause` exists, nothing ordinary starts: no planning, claim, slot refill, worker replacement, independent task, Night next work, new review, push, merge, deployment or ticket change. Check for `.stop` and `.pause` again before each action with an external or lasting effect. Any inconsistent combination of these files, `State:` and `Lead:` means no ordinary progress: report it.
+
+**Drain by effect, not by the command's name.** Take from `night.md`, "End", only its principle: start nothing new and bring what is in progress to the nearest verified safe point. Do not re-read the tracker, finish a push, release claims or complete the run.
+
+- Not yet dispatched: keep it; do not dispatch it.
+- A local edit in progress: reach a recoverable point in the files and keep them as they are; no cosmetic commit, reset or clean.
+- A writing worker: the host's native stop message where possible, otherwise the stop and process checks in `health.md`, "Relay runs". Confirm that it and its descendants have stopped, then inspect its whole tree (staged, unstaged, untracked).
+- A push or other change already sent: verify its effect at the destination; do not start its next step.
+- A queued merge or auto-merge: withdraw it if that is supported, authorised and verified; otherwise follow its automatic effects to a safe point; otherwise name it as what blocks the pause.
+- A deployment or migration in a protected phase: only the minimum authorised protection or recovery step, not the next delivery goal.
+- Read-only CI may finish outside; read it on resume. CI that merges or deploys is an action with an effect.
+- A reviewer, debater or local check still running: stop it, or let it reach a verified boundary (its complete result), and account for it before "Paused safely". Name any you leave running: it counts against update readiness, and one whose effects you cannot establish is a blocker. A completed result counts for what it actually reviewed; a partial one is evidence, not approval. On resume, continue with the same reviewer where possible; rerun an interrupted local check before its gate.
+- An active comparison: pausing does not stop exposure; before confirming, follow `experiment-operations.md`, "Protect people first".
+- An external effect you cannot account for: reconcile it; never repeat it.
+
+**Resources.** Keep unfinished tasks' claims, shared-use registrations while the resource is still needed, worktrees, branches and pull requests. Release a temporary exclusive reservation this run owns once its protected operation has ended; never release a project safety lock outside its safe boundary. Stop a disposable process only after proving its identity, its ownership, that nobody else uses it and that it holds no unique state. `parallel.md` and `deliver.md`, "Cleanup", apply as written. A pause is neither parking nor a ticket transition (`deliver.md`, "Ticket status").
+
+**Checkpoint.** In the record, under a `Paused` heading (no new file): what "Session record" asks for, plus each task's remaining obligations, external requests pending versus confirmed, each ticket's actual state as read (or `unverified`), the timeline (request, observation, last decision, last effect, checkpoint, then confirmation, plus any action started between request and observation, each with its absolute time or `unknown`), the Factory version actually loaded: the folder this skill was loaded from (never assume it is the installed copy) and its revision, found with `git -C <folder> log -1 --format=%H -- .` and `git -C <folder> status --short -- .` for local changes, or `unknown` if that fails, prints nothing, or shows local changes; then the base and each branch head, and the next step. Keep the `Hand-over: off` and `Conversation:` lines exactly as they are.
+
+**Finish** in this order: save the verified checkpoint, create `<record>.stop`, write `State: stopped`, delete `<record>.pause`, delete the scheduled check, add the confirmation time to the timeline. These last steps are allowed after `.stop` exists.
+
+**Tell the owner** the truth, in words; none of these is a `State:` value:
+
+- **Pause requested:** recorded; the lead's acknowledgement not yet observed.
+- **Pausing:** the lead has acknowledged and is waiting on a named operation, or cannot yet establish its state; `Factory run: active`.
+- **Paused safely:** checkpoint, `.stop` and record agree; `Factory run: stopped`. The message always contains these three lines as written, copying each time from the record's timeline, each value an absolute time with time zone or `unknown` (the request time is `unknown` unless you know when it was made; never copy the observation time into it; a field never holds a description instead of a time):
+
+  ```text
+  Timeline: requested <time|unknown> · observed <time> · last decision <time> · last effect <time> · checkpoint <time> · confirmed <time>
+  Between request and observation: <actions with their times | none | unknown>
+  Factory update: ready | not ready because <what blocks it, and what you could not check>
+  ```
+
+**Factory update.** A safely paused run is not active; a requested or draining one is. An installation is ready for an update only when no run on it is active or draining and no local process or resource that depends on it could be affected: relay or worker processes, a handed-over Codex process, services or tools started from the installed skills or `~/.factory/vendor`, the hooks of a live session. Name what you could not check, such as runs in other projects. Never update automatically. On resume after an update, the recorded version is evidence, not proof: the run is compatible only if the loaded version can interpret its identity, lead and hand-over controls, stop and pause, owner authorisation and provider limits, work and evidence, external requests, resources and Night Mode. Never infer authority from Git, a pull request or a ticket state; park what cannot be established. Going back to a version that predates `.pause` is not supported; `.stop` only keeps such a version from acting on the run.
+
+| | Safe pause | Owner stop | Night expiry | Crash |
+|---|---|---|---|---|
+| Started by | owner | owner | the delegated time or condition | nobody |
+| Work in progress | to the nearest verified safe point | stopped at once ("Stop") | `night.md`, "End" | find what remains and what happened |
+| Confirmation | verified stop, or the named blocker | the stop and the effects still open | the Night report | nothing assumed |
+| `State:` | `active` while draining, then `stopped` with a checkpoint | `stopped` | `complete` | as last saved |
+| Claims | kept | no abandonment inferred | given up | reconciled |
+| Continues | only on the owner's `resume` | only on the owner's `resume` | as a new normal run | existing recovery, which lifts no stop or pause |
 
 ## Resume
 
-The owner resumes with the host's own resume, then invokes `factory-run` again; this reloads the skill and its stop check. Read the record and the files in "Lead". If the owner asked, the session they resumed and re-invoked the skill in writes its own id on the `Lead:` line. A Claude lead restores the scheduled check (`health.md`). A Codex lead has none and follows `host-codex.md`, "Stop check", instead.
+**An active run** (no `<record>.stop`) whose host session ended: the owner uses the host's own resume and invokes `factory-run` again, which reloads the skill and its hooks. Check the files in "Lead" and the `Lead:` line; if the owner asked, the session they resumed writes its own id on `Lead:`. Continue as "Picking up work" says. A Claude lead restores the scheduled check (`health.md`); a Codex lead has none and follows `host-codex.md`, "Stop check". A pending `.pause` is still only drained ("Pause").
 
-A stopped run needs the owner's request to resume. A pending approval stays pending: wait on the work it covers, not on unrelated work. Keep approvals already given within their scope. Check Night Mode's stop rule before starting anything; at expiry follow `night.md`, "End". A resume never renews the delegation.
+**A stopped run** (`<record>.stop` exists: paused safely or stopped by the owner) continues only on the owner's `resume` naming this run: `/factory-run resume`, `$factory-run resume` or the owner's words "factory-run resume". Anything else on it does nothing ordinary: a bare `factory-run`, `factory-run continue…`, "continue the run", re-invoking the skill after a host restore, a hand-over or recovery prompt, a scheduled check, a background notification. Report that the run is stopped (paused safely, or stopped by the owner) and that `factory-run resume` continues it.
+
+On the owner's `resume`, in this order:
+
+1. Keep `<record>.stop` and change nothing yet; note its content. Read the record (its `Paused` checkpoint, if any), the skill copy now loaded, the lead and `<record>.handover/`, and the live destinations. Reconcile as "Picking up work" says: heads, owner edits, base movement, pull request, CI and comments, ticket state and criteria (changed criteria are not adopted as approved scope without reconciliation), claims, resources, the Night window and the scope of approvals; after a stop that interrupted a pause drain, whatever the drain left mid-way; the Factory version: find the loaded skill folder's revision the same way as at the checkpoint and compare; if it differs, or either is `unknown`, tell the owner and establish compatibility as "Pause", "Factory update", says before step 2. If any of this cannot be established, keep `.stop` and report exactly what is missing.
+2. Take the lead: write this session's id on `Lead:`. If `<record>.handover/` names this Codex thread, it already leads: leave `Lead:` as it is (`host-codex.md`). If it names another session, the lead comes back only as "Lead" says; until then keep `.stop` and tell the owner. Never delete `.handover/` as incidental cleanup.
+3. Move `<record>.stop` aside in one step under a name of your own, without replacing anything: `mv -n <record>.stop <record>.stop.lifting-<your session id>`; if `.stop` did not move, end the resume and report. Compare the moved file with what you noted in step 1. If it differs, or a new `<record>.stop` has appeared, a newer stop arrived: append the moved file's lines to `<record>.stop` (creating it), delete the moved file, end the resume and tell the owner. Otherwise delete the moved file, then write `State: active` and look once more: if a `<record>.stop` exists now, write `State: stopped`, end the resume and tell the owner. Then deal with a `<record>.pause` still present: residue of the finish or of a stop during the drain (delete it), or a request made since (it stands; tell the owner).
+4. If no `<record>.stop` exists, restore the scheduled check (`health.md`); a Codex lead follows `host-codex.md`, "Stop check", instead. This is part of finishing the resume, not optional.
+
+A pending approval stays pending: wait on the work it covers, not on unrelated work. Keep approvals already given within their scope. Check Night Mode's stop rule before starting anything; at expiry follow `night.md`, "End". A resume never renews the delegation.
 
 ## Picking up work
 

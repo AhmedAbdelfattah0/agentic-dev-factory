@@ -56,3 +56,7 @@ claude --bg --settings <factory repository>/settings/factory-hooks.json '/factor
 ```
 
 Hooks passed this way survived a supervisor restart in an earlier test; `StopFailure` itself was not tested this way.
+
+## Pausing a busy lead
+
+Documented Claude Code behaviour, not yet observed in a Factory run. A slash command such as `/factory-run pause` typed while Claude works waits until the turn ends, and the Factory's Stop check can extend that turn. A plain message ("factory-run pause") typed while Claude runs tools reaches it within the same turn, once those tool calls finish; treat it as the owner's pause request (`SKILL.md`). `Ctrl+Enter` is not a general safe route: it can interrupt the turn. Another session on the run can also take the request and write it for the lead (`continuity.md`, "Pause"). A long foreground call delays the lead's acknowledgement, so keep long work in the background with the scheduled check (`health.md`). No delivery time is promised.
