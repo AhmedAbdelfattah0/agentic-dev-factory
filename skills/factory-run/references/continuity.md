@@ -27,7 +27,7 @@ Keep `State:` the same as the run state line. Update this working note when a de
 - for each review debate, the trigger, parties, evidence and resolution;
 - for each underlying cause, a short id, the findings it covers, which are open, and each round's fix and re-review result;
 - for each root cause analysis, the evidence, why each fix failed, the root cause, the materially different approach and how to verify the cause is resolved;
-- resources created and used, external actions (push, pull request, merge, deploy, ticket), distinguishing pending or queued requests from confirmed effects;
+- resources created, used, removed or retained (and why), and external actions (push, pull request, merge, deploy, ticket), distinguishing pending or queued requests from confirmed effects;
 - unavailable models or providers and the work waiting on them;
 - parked decisions and owner-only requests: the question, the state you checked and the authorised tools you tried first, and the work waiting on it;
 - failures met and how they were recovered;
@@ -58,4 +58,4 @@ A stopped run needs the owner's request to resume. A pending approval stays pend
 
 On resume, after compaction or when handing work to a fresh model or worker, check "Lead" first. Recover the current facts from the record and its references. Reopen sources that changed or are missing from context even if marked as read. Give implementers the relevant decisions, constraints and all applicable criteria, including what must stay true. Identify open work, evidence and the next action. Pass references they can access or the needed content, not the transcript. For an initial reviewer, including a replacement, use the same blind brief from `factory-review`, never the working note or another reviewer's findings.
 
-Before acting, check the actual worktree, head, running jobs and any worker results not yet accounted for. Compare the note with Git, the pull request, CI, tracker and deployment record as applicable. An unsent request is neither authority nor an action. Check pending requests at their destination; a queued merge is neither a merge nor a reason to request another. Use the results, keep work and proof that still apply, and redo only what changed inputs or conditions affect.
+Before acting, check the actual worktree, head, running jobs and any worker results not yet accounted for. Compare the note with Git, the pull request, CI, tracker and deployment record as applicable (`deliver.md`, "Ticket status"). An unsent request is neither authority nor an action. Check pending requests at their destination; a queued merge is neither a merge nor a reason to request another. On authorised resume, reconcile only this run's recorded leftovers against live state, even if a removal reply was lost. Use `deliver.md`, "Cleanup", to remove only what is still present and safe. Use the results, keep work and proof that still apply, and redo only what changed inputs or conditions affect.

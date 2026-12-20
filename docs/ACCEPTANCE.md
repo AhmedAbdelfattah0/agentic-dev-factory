@@ -1,6 +1,6 @@
 # Acceptance status
 
-As of 16 December 2026. "Passed" means observed; runs on small throwaway projects are marked *toy*. Pilot evidence comes from a private project and is summarised, not published.
+As of 16 December 2026, except where dated below. "Passed" means observed; runs on small throwaway projects are marked *toy*. Pilot evidence comes from a private project and is summarised, not published.
 
 | Scenario | Status |
 |---|---|
@@ -21,6 +21,7 @@ As of 16 December 2026. "Passed" means observed; runs on small throwaway project
 | Recovery: merge already made, stop and resume mid-work, reclassification, escalation, failed deployment | Passed (toy) |
 | Visual design verification of UI changes | Passed (toy); seen once on a pilot ticket |
 | Intake from Azure Boards, GitHub Issues, attachments | Passed once each |
+| v1 independent delivery, cleanup, and tracker transitions | Observed 20 Dec 2026 (toy): disposable ZadLoop Codex trials resumed synthetic runs with real local Git and Docker volumes, a file-based tracker, supplied PR state and checks, and a local release pointer rather than hosted integrations. An earlier Manual run cleaned up before refilling its slot; a targeted follow-up started the next task before unrelated cleanup in both modes. Manual kept its PR open (an earlier trial corrected premature closure); Full reconciled a lost tracker close reply. The trials kept the shared volume until last use, then removed it, saved ignored evidence, and reclaimed the workspace while an external criterion kept one ticket open. Not real sprint proof. |
 | A full real sprint | Run once on v0.1.0-beta.4 (pilot, 17 tickets, Full Ship, concurrency 2): every ticket closed, left open with its evidence, or parked for the owner. The run also broke written rules: it exceeded the concurrency cap, merged commits made after the last review, closed tickets with acceptance evidence still owed by the owner, deployed without a documented prerequisite, and parked engineering questions for the owner. v0.1.0-beta.5 states these rules at the point of action; not yet re-run on a real sprint |
 | Instructions corrected after the v0.1.0-beta.5 release candidate: root cause analysis (RCA), planning debate, review debate and targeted re-review, multi-provider work, removal of quantitative restrictions, checking before asking the owner, periodic status, Night-Mode-only plan pre-authorisation, active refresh and provider return, workspace protection, project discovery, parallel workers, existing-defect tracking | Wording corrected; not yet shown on a real run |
 | Hillclimb (unreleased, beta.5 development) | Source-parity and test-install checks passed; decision scenarios were exercised, including re-runs of a failed case after a wording fix. No live improvement demonstrated and no Codex-host Hillclimb run verified; BR-135 remains pending |
