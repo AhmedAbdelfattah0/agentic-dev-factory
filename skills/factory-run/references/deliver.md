@@ -31,9 +31,9 @@ Before marking the pull request ready, and before a Full Ship merge, read what r
 
 ## Ticket status
 
-Update the ticket as work progresses, when parking or resuming, when the pull request is ready, and at closure, using the original tracker's workflow found in intake. Use only the applicable transitions it permits for the actual state of the work; no status name is universal. Link the pull request when ready, after reading its review comments as above.
+When there is a ticket, update it as work progresses, when parking or resuming, when the pull request is ready, and at closure, using the original tracker's workflow found in intake. Make eligible updates without waiting for unrelated cleanup. Use only the applicable transitions the tracker permits for the actual state of the work; no status name is universal. Link the pull request when ready, after reading its review comments as above.
 
-Read the original tracker before changing the ticket and after each transition, including a reopen. Compare its actual status with the intended status before claiming success. Check again after actions that may trigger automation, including merge and deploy, and before retrying an unclear result. Keep the correct state if automation already set it. Resolve a mismatch only within authority, including reopening premature closure; never overwrite a newer change or force a transition. If the status cannot be read or reconciled, report the transition as unverified. If a read confirms there is no suitable status or authorised transition, comment where useful; a comment does not change status.
+Read the original tracker before changing the ticket and after each transition, including a reopen. Compare its actual status with the intended status before claiming success. Check again after actions that may trigger automation, including merge and deploy, and before retrying an unclear result. Keep the correct state if automation already set it. Resolve a mismatch only within authority, including reopening premature closure; never overwrite a newer change or force a transition. If the status cannot be read or reconciled, report the transition as unverified. If a read confirms there is no suitable status or authorised transition, comment where useful. For Manual Merge readiness that comment is required: link the ready pull request and verify the comment in the original tracker. A comment does not change status.
 
 ## Manual Merge
 
@@ -58,7 +58,7 @@ A failed merge or deployment step is fixed when it can be, within what is author
 
 Clean up each resource this run owns at its last actual use, not at ticket closure or the end of the wave. While waiting or monitoring, keep what that work still needs and release the rest. Preserve unsaved work, evidence (including ignored files) and everything needed to resume; verify any kept copy before removing the original.
 
-Immediately before removing anything, recheck its live identity, ownership and use against this run's record and current claims and notes. Leave user resources, stopped runs' resources, those needed by any task or session, and anything uncertain alone. For shared resources follow `parallel.md`, "Shared resources"; never sweep.
+Immediately before removing anything, recheck its live identity, ownership and use against this run's record and current claims and notes. Leave user resources, stopped runs' resources, anything a task or session still needs, explicitly claims or lists as needed, and anything uncertain alone. For shared resources follow `parallel.md`, "Shared resources"; never sweep.
 
 In either mode, remove the worktree or local branch only when no longer needed and the remote head matches the local tip (use the merged pull request's head if the merge removed the remote branch). Confirm required CI passed on that exact head. If no CI applies to this pull request, confirm the project's equivalent checks passed on that head instead; pending or unknown CI is not evidence that it does not apply. Never chain Git cleanup to a push. Disposable resources with no remaining use do not wait for a push or CI.
 
