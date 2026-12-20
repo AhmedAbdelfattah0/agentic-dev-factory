@@ -114,6 +114,7 @@ Status is one of: Reused directly, Partially reused, Duplicated (rewritten), Ove
 3. **Claude relay children cannot load skills** (V: `--disable-slash-commands`, no Agent tool, no MCP; read-only mode has no shell). So `factory-review`'s "Use `factory-quality`" fails for a `claude-delegate` reviewer unless the brief names the file path. The same applies to any by-path upstream reference given to such a reviewer.
 4. **The 14 Dec research overstated the relays**: upstream has **no fallback** (`lane.mjs:74-95` fails loudly). Fallback is entirely the Factory's.
 5. **review-skills' blind-then-chain design and silent-confirm validator** conflict with BR-073/BR-084 if adopted whole. Reuse prompts and the helper, not the orchestrator.
+
 > **[Gap — withheld]** Items 6–7 of §4 are withheld; the numbering is intentionally not renumbered. See [EXCERPTS.md](../EXCERPTS.md).
 
 8. **Factory text that is not interference but does neutralise value**: our summaries (`testing.md`, `docs.md`, `factory-quality`, `factory-review:34`) satisfy the rule's letter, so the agent never reaches for the method. This is the "extract a little, rewrite the rest" pattern the assessment was asked to find.

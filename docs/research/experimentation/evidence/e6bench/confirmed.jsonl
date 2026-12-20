@@ -1,2 +1,0 @@
-{"phase": "reference", "version": "R16", "total_reads": 89, "case_reads": {"C01": 14, "C02": 6, "C03": 12, "C04": 14, "C05": 8, "C06": 14, "C07": 3, "C08": 5, "C09": 13}, "mismatches": {}}
-{"phase": "selection", "version": "R17", "total_reads": 32, "case_reads": {"C01": 4, "C02": 4, "C03": 4, "C04": 4, "C05": 4, "C06": 4, "C07": 2, "C08": 3, "C09": 3}, "mismatches": {}}
