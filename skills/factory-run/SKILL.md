@@ -52,7 +52,7 @@ The user chose this workflow, so it drives the run even if project notes or memo
 2. **Plan only if needed** (`references/plan.md`). Resolve owner choices or park dependent work first. Debate where required, then show the complete final plan in the conversation for one approval unless explicitly pre-authorised in Night Mode. Before starting work on a task, planning included, claim it (`references/parallel.md`, "One owner per task"); for several tasks, a wave or a sprint, follow all of that file. Very simple low-risk work goes straight to implementation.
 3. **Implement** in a new worktree and branch, then verify with the project's commands: `references/execute.md`.
 4. **Review** independently with `factory-review` and fix proven findings. Use `factory-quality` while building.
-   Review also detects missed product-experimentation applicability and, when it applies, requires substantive review (FR-074): [details](references/experimentation.md).
+   Review also detects missed product-experimentation applicability and, when it applies, requires substantive review: [details](references/experimentation.md).
 5. **Deliver**: push, pull request, CI, merge and deploy where the mode allows, ticket status, cleanup, report: `references/deliver.md`. No pull request before local checks and review are done.
 
 These are outcomes, not fixed stages. Follow the approved objective, not a checklist of planned actions. At each meaningful result ask what is still unproven and take the next authorised step (`references/execute.md`, "Work from the outcome"). A completed run and an achieved objective are different claims (`references/deliver.md`).
@@ -63,7 +63,7 @@ Reassess product-experimentation applicability whenever new evidence, delegation
 
 Also: `references/continuity.md` (record, stop, resume), `references/health.md` (when something hangs or repeats), `references/routing.md` (which model does what), and your host: `references/host-claude.md` or `references/host-codex.md`.
 
-On hand-over, resume, delivery or stop follow `references/continuity.md`; for a comparison also [reconcile actual state](references/experiment-operations.md) first. No mode grants experiment permissions.
+On hand-over, resume, delivery or stop follow `references/continuity.md`; for a comparison on hand-over, resume or delivery also [reconcile actual state](references/experiment-operations.md) first. An owner stop is never delayed by it: no experiment actions until the owner resumes. No mode grants experiment permissions.
 
 ## Always
 

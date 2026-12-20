@@ -38,7 +38,7 @@ Change what the task needs and nothing else. Commit in the project's style. Labe
 
 ## Verify
 
-Run the project's own checks, the same ones CI runs where they can run locally. Fix failures at the cause. Tie each result to the commit it ran on; after a change, re-run what it affects. A check that cannot run here is recorded as not run, with the reason.
+Run the project's own checks, the same ones CI runs where they can run locally. Fix failures at the cause. Tie each result to the commit it ran on; after a change, re-run what it affects. A check that cannot run here is recorded as not run, with the reason; a required one blocks the pull request (`deliver.md`, "Pull request").
 
 Do [actual verification](actual-verification.md) whenever a task affects runnable behaviour or a criterion requires execution to prove it, even if no behaviour changes. Don't wait for a request to test or a named platform. Exercise each affected entry point with distinct behaviour in an authorised environment. Start the intended build or confirm that the running instance serves it. Use applicable positive and negative cases, follow the real consumer to its result and check the final effect where the promise crosses a boundary. Startup, imports, mocks or green checks alone don't establish that outcome. An existing test that runs the real path and observes the outcome is enough; don't repeat it for form's sake. This includes a journey step: leave it out of a new check if an existing test of the real path already observed that outcome on this head, and name the test. Fix observed defects in scope and recheck the same case and affected protections. Never deploy, release or migrate against a real environment to exercise an entry point.
 

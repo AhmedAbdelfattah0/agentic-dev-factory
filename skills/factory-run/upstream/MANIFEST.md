@@ -12,10 +12,11 @@ Ideas only, no copied text: [mattpocock/skills at 0cf239c](https://github.com/ma
 
 ## Method sources, ideas only
 
-Packs A–E cite these projects at pinned commits for a method, a failure mode or an example. No text, code or data is copied or vendored; each licence is read from the repository at that commit and noted so the claim can be checked. Papers cited by DOI or arXiv are citations and have no row.
+Packs A–E cite these projects at pinned commits for a method, a failure mode or an example. No text, code or data is copied or vendored; each licence is read from the repository at that commit and noted so the claim can be checked, except where a row says it is still to be verified. Papers cited by DOI or arXiv are citations and have no row.
 
 | Source | Used by pack and file | Licence |
 |---|---|---|
+| [amElnagdy/design-hillclimb b339976](https://github.com/amElnagdy/design-hillclimb/tree/b339976333ea47fb85fc8483bb823443a765912c) | E experimentation.md (pointer to the existing Hillclimb rules) | MIT, (c) 2026 Ahmed Mohammed (amElnagdy) |
 | [mattpocock/skills dc4eb4d](https://github.com/mattpocock/skills/tree/dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf) | A diagnosis.md | MIT, (c) 2026 Matt Pocock |
 | [mattpocock/skills 61703f8](https://github.com/mattpocock/skills/tree/61703f8f71d668e40369940cc95e0d758d02e67b) | B contracts.md | MIT, (c) 2026 Matt Pocock |
 | [obra/superpowers 522986d](https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195) | A diagnosis.md | MIT, (c) 2025 Jesse Vincent |
