@@ -176,6 +176,6 @@ A pause keeps claims, worktrees, branches and pull requests, changes no ticket, 
 
 **Resume** with `/factory-run resume` or `$factory-run resume` in the run's conversation (after the host's own resume if that session ended). Nothing else continues a paused or stopped run: invoking the skill again, asking it to continue, a hand-over or a scheduled check only reports that it is stopped. The run stays stopped while it checks what changed: branches, your edits, the base, the pull request, CI, the ticket, claims and the Factory version. If it cannot continue safely it says exactly what is missing. Work and evidence that still apply are reused.
 
-**Stop** is immediate: tell any session on the run to stop. It writes a stop marker that other sessions and the hand-over respect; the session running the work stops its workers, and a session that cannot reports what is still running. A stop always wins over a pause.
+**Stop** is immediate: tell any session on the run to stop. It writes a stop marker that other sessions and the hand-over respect; the session running the work stops its workers, and a session that cannot reports what is still running. A stop always wins over a pause. If you stop a run at the very moment it is resuming, check that it then says it is stopped; two sessions acting in the same instant are not fully protected.
 
 Returning the lead from a handed-over Codex is a separate step: see [Claude Code](#claude-code).
