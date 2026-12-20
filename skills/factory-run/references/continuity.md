@@ -47,7 +47,7 @@ Check them, then the `Lead:` line, before acting after any interruption, failure
 
 ## Stop
 
-When the owner says stop, to any session: first create `<record>.stop`, then write `State: stopped` and delete your scheduled check. The stop is immediate: it does not finish a pause drain or bring work to a safe point. The session that controls the outstanding work, including a lead that finds a `.stop` it did not create, stops its own workers and background jobs at once, confirms they have stopped (for a relay, its child too: `health.md`, "Relay runs") and reports each effect it cannot stop, such as a queued merge, a deployment under way or CI that merges or deploys. A session that does not control the work signals the lead any way it can (`.stop` itself reaches the lead at its next check) and reports what it could not stop and which session controls it. If `<record>.handover/` exists, also stop the Codex process named in its `info` file and whatever it started (check it is that process first). A stop supersedes a pending pause: once `.stop` exists, delete `<record>.pause` and note in the record that the stop interrupted a pause drain. Keep all work. Only the owner's `resume` continues the run ("Resume").
+When the owner says stop, to any session: first append one line to `<record>.stop` (creating it if needed) with the time and where the stop came from, then write `State: stopped` and delete your scheduled check. The stop is immediate: it does not finish a pause drain or bring work to a safe point. The session that controls the outstanding work, including a lead that finds a `.stop` it did not create, stops its own workers and background jobs at once, confirms they have stopped (for a relay, its child too: `health.md`, "Relay runs") and reports each effect it cannot stop, such as a queued merge, a deployment under way or CI that merges or deploys. A session that does not control the work signals the lead any way it can (`.stop` itself reaches the lead at its next check) and reports what it could not stop and which session controls it. If `<record>.handover/` exists, also stop the Codex process named in its `info` file and whatever it started (check it is that process first). A stop supersedes a pending pause: once `.stop` exists, delete `<record>.pause` and note in the record that the stop interrupted a pause drain. Keep all work. Only the owner's `resume` continues the run ("Resume").
 
 ## Pause
 
@@ -80,10 +80,11 @@ A pause brings the run to a verified safe point and stops it there with everythi
 
 - **Pause requested:** recorded; the lead's acknowledgement not yet observed.
 - **Pausing:** the lead has acknowledged and is waiting on a named operation, or cannot yet establish its state; `Factory run: active`.
-- **Paused safely:** checkpoint, `.stop` and record agree; `Factory run: stopped`. The message always contains these two lines as written, each value an absolute time with time zone or `unknown` (the request time is `unknown` unless you know when it was made; never copy the observation time into it):
+- **Paused safely:** checkpoint, `.stop` and record agree; `Factory run: stopped`. The message always contains these three lines as written, copying each time from the record's timeline, each value an absolute time with time zone or `unknown` (the request time is `unknown` unless you know when it was made; never copy the observation time into it; a field never holds a description instead of a time):
 
   ```text
   Timeline: requested <time|unknown> · observed <time> · last decision <time> · last effect <time> · checkpoint <time> · confirmed <time>
+  Between request and observation: <actions with their times | none | unknown>
   Factory update: ready | not ready because <what blocks it, and what you could not check>
   ```
 
@@ -106,9 +107,9 @@ A pause brings the run to a verified safe point and stops it there with everythi
 
 On the owner's `resume`, in this order:
 
-1. Keep `<record>.stop` and change nothing yet. Read the record (its `Paused` checkpoint, if any), the skill copy now loaded, the lead and `<record>.handover/`, and the live destinations. Reconcile as "Picking up work" says: heads, owner edits, base movement, pull request, CI and comments, ticket state and criteria (changed criteria are not adopted as approved scope without reconciliation), claims, resources, the Night window and the scope of approvals; after a stop that interrupted a pause drain, whatever the drain left mid-way; after a Factory update, compatibility ("Pause"). If any of this cannot be established, keep `.stop` and report exactly what is missing.
+1. Keep `<record>.stop` and change nothing yet; note its content. Read the record (its `Paused` checkpoint, if any), the skill copy now loaded, the lead and `<record>.handover/`, and the live destinations. Reconcile as "Picking up work" says: heads, owner edits, base movement, pull request, CI and comments, ticket state and criteria (changed criteria are not adopted as approved scope without reconciliation), claims, resources, the Night window and the scope of approvals; after a stop that interrupted a pause drain, whatever the drain left mid-way; after a Factory update, compatibility ("Pause"). If any of this cannot be established, keep `.stop` and report exactly what is missing.
 2. Take the lead: write this session's id on `Lead:`. If `<record>.handover/` names this Codex thread, it already leads: leave `Lead:` as it is (`host-codex.md`). If it names another session, the lead comes back only as "Lead" says; until then keep `.stop` and tell the owner. Never delete `.handover/` as incidental cleanup.
-3. Delete `<record>.stop`, then write `State: active`. A `<record>.pause` still present is either residue of the finish or of a stop during the drain (delete it) or a request made since (it stands; tell the owner).
+3. Read `<record>.stop` again: if its content changed since step 1, a newer stop arrived; keep it, stop the resume and tell the owner. Otherwise delete `<record>.stop`, then write `State: active`. A `<record>.pause` still present is either residue of the finish or of a stop during the drain (delete it) or a request made since (it stands; tell the owner).
 4. Restore the scheduled check (`health.md`); a Codex lead follows `host-codex.md`, "Stop check", instead. This is part of finishing the resume, not optional.
 
 A pending approval stays pending: wait on the work it covers, not on unrelated work. Keep approvals already given within their scope. Check Night Mode's stop rule before starting anything; at expiry follow `night.md`, "End". A resume never renews the delegation.
