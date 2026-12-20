@@ -4,15 +4,23 @@ The delivery mode is chosen in `intake.md`.
 
 ## Check the outcome
 
-Before calling a pull request ready and again when reporting the result, compare each criterion and protected behaviour with actual observations on the relevant revision and environment. For a measured target, give the baseline, target and observed result under comparable conditions. A green suite, a finished plan or a host's completion signal is not a substitute for missing proof. If a gap can be closed now, return to `execute.md`, "Work from the outcome". Otherwise name what is missing, why, and who or what can supply it. Never waive a delivery gate.
+Before calling a pull request ready and again when reporting the result, compare each criterion and protected behaviour with actual observations on the relevant revision and environment. For a measured target (size, accessibility score, performance), give the baseline, target, observed result and conditions, comparable with each other, unless the target is absolute, such as a new path with no predecessor. A green suite, a finished plan or a host's completion signal is not a substitute for missing proof. If a gap can be closed now, return to `execute.md`, "Work from the outcome". Otherwise name what is missing, why, and who or what can supply it. Never waive a delivery gate.
+
+For application performance, reliability or instrumentation, use [measurement](measurement.md) to check the result against the original workload, denominator and safeguards. Without a comparable baseline, leave a gain or no-regression claim unverified.
 
 Report the objective separately from the run state. Manual Merge can finish at a reviewed green pull request while production behaviour remains unverified. Night Mode can end with unfinished work. Neither means every criterion was met.
 
 ## Pull request
 
-Only after local checks, the security checks that apply and review are finished on the head you are pushing. This holds for every later push too, including a CI fix: a check that was interrupted or killed has not run, so run it again before pushing. Only a check that cannot run here at all is left to CI, and the report says which and why. Check for an existing branch and pull request first. Push with `git push --set-upstream <remote> HEAD` (usually `origin`) so the branch tracks its own remote branch, then open the pull request against the base branch using the project's template and conventions, with what changed, how it was verified and what was not, claiming only what was checked on that head. Check whether a closing keyword or tracker automation would mark the ticket done on merge; if so, refer to it without closing it.
+Push and open the pull request only after local checks, applicable security checks and review are complete on that head. This holds for every later push too, including a CI fix: rerun any interrupted or killed check before pushing. A required local check still blocks the push and pull request if only the owner can supply the device. Report the blocker; don't move the check to CI.
+
+Defer only evidence that cannot exist until a later stage. Say what must wait and why. For example, a forge-only check runs in CI; where deployment is required, verify the serving version after the authorised deployment.
+
+Check for an existing branch and pull request first. Push with `git push --set-upstream <remote> HEAD` (usually `origin`) so the branch tracks its own remote branch, then open the pull request against the base branch using the project's template and conventions, with what changed, how it was verified and what was not, claiming only what was checked on that head. Check whether a closing keyword or tracker automation would mark the ticket done on merge; if so, refer to it without closing it.
 
 ## CI
+
+When judging CI for either mode, match [the required checks](delivery.md#which-checks-count) to the current head and attempt. An empty view proves neither success nor absence of CI.
 
 Watch the required checks until they finish, in the background. On failure: read the log, fix, verify and review the fix locally, then push. Group related fixes into one push. A failure the change did not cause falls under `factory-review`, "Defects outside the task".
 
@@ -43,7 +51,7 @@ Manual Merge authorises delivery only up to a ready pull request. Never merge, e
 
 A fix made after the last review, including one for CI and your own small edits, is reviewed before the merge: a green run is not a review. Immediately before merging, and before a push too, compare the head with the head each required reviewer saw. Every change since that touches code, tests or behaviour is reviewed: by the reviewer whose finding it fixes, any other change is reviewed by at least one required reviewer, and also by each other required reviewer whose reviewed part it affects (`factory-review`, "Fix and re-review"). Only a change that cannot affect what was reviewed (a rebase whose `git range-diff` shows the reviewed commits unchanged, a version or record-only change) may instead be recorded with why. The required reviewers are those `factory-review`, "Who reviews", asks for the task's classification: a complex or sensitive task has two (`intake.md`, "Classify"). Merge only when all of this is true for the head being merged: local checks passed, the required reviews are complete, the security checks that apply ran on it, or on an earlier head with evidence that nothing since affects them (`execute.md`, "Security"), required CI passed, and every acceptance criterion is Met or can only be proven after the merge. A security risk that applies to the change and was not verified blocks the merge: park it. A check that does not apply (nothing running to attack, for instance) is recorded as not applicable with the evidence why, and does not block.
 
-Before any merge or deployment, look at the pull request, the base and the project's deployment record. What already happened is verified, not repeated. Read the pull request's review comments for the head being merged ("Review comments on the pull request").
+Before any merge or deployment, look at the pull request, the base and the project's deployment record. What already happened is verified, not repeated. Use [delivery evidence](delivery.md#what-reached-the-target) to reconcile an uncertain attempt and verify the result. Where a rollout is involved, check [recovery](delivery.md#what-would-recovery-preserve) before triggering it and if it goes wrong. Read the pull request's review comments for the head being merged ("Review comments on the pull request").
 
 Before merging, establish everything the merge would trigger (deployments, releases, ticket transitions) and what the project requires before them. If it would release somewhere this run is not authorised to, do not merge: park it. Authorisation is what both the project's policy and the owner's words for this run allow; the narrower one wins.
 
