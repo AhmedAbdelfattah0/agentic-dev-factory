@@ -21,7 +21,7 @@ The three install methods are in the [README](../README.md#install). `cli` below
 | `cli uninstall [--agent ...]` | remove the installer’s links; on final removal, restore unchanged delegates as described below |
 
 - **Notifications:** `factory-run` runs `cli check` when a run starts and mentions a newer release in its report. Nothing is ever updated automatically.
-- **When to update:** while no run is active or pausing, and nothing started from the installation is still running: relay or worker processes, a handed-over Codex, services or tools started from the skills or `~/.factory/vendor`, the hooks of a live session. A safely paused run is not active; its "Paused safely" message says whether the installation is ready and what blocks it. Skills are linked, so an update changes what running sessions read next. A run paused on a release older than pause support is protected only by its stop marker.
+- **When to update:** only when no run on the installation is active or draining (pausing), and no local process or resource that depends on the installation could be affected: relay or worker processes, a handed-over Codex, services or tools started from the skills or `~/.factory/vendor`, the hooks of a live session. A safely paused run is not active; its "Paused safely" message says whether the installation is ready and what blocks it. Skills are linked, so an update changes what running sessions read next. Going back to a release that predates pause support is not supported; the stop marker only keeps such a release from acting on the run.
 - **Your own clone:** `update` does a fast-forward pull and refuses if you have local changes; choose versions with git.
 - **Rerunning** an installer keeps the installed version and agents; only `update` or `--version` changes the version.
 - **A failed update** attempts to put the previous version back. Check any reported recovery paths before trying again.
@@ -44,7 +44,7 @@ On Windows use `npx` or a clone; `install.sh` is for macOS, Linux and WSL. In Po
 /factory-run <request>
 ```
 
-After resuming a session, invoke `factory-run` again. The skill registers its own hooks: it denies the `EnterWorktree` tool (which would prompt you mid-run) and checks before a turn ends that the run is not being abandoned. The check uses a small model on your account. The skill's hooks cover the invoking turn and later turns of the same session (measured headless), but not a resumed session until you invoke the skill again; an idle run is woken by a scheduled check the run creates.
+After resuming a session, invoke `/factory-run` again to reload the skill and its hooks. This continues an active run; a paused or stopped run only reports that it is stopped, and continues only with `/factory-run resume` ([below](#pausing-stopping-and-resuming)). The skill registers its own hooks: it denies the `EnterWorktree` tool (which would prompt you mid-run) and checks before a turn ends that the run is not being abandoned. The check uses a small model on your account. The skill's hooks cover the invoking turn and later turns of the same session (measured headless), but not a resumed session until you invoke the skill again; an idle run is woken by a scheduled check the run creates.
 
 The skill also registers the failure hook that can hand the run, with its conversation, to Codex (see the warning in the README).
 
@@ -54,7 +54,7 @@ Unattended background run, with the experimental hand-over to Codex also registe
 claude --bg --settings /path/to/agentic-dev-factory/settings/factory-hooks.json '/factory-run <request>'
 ```
 
-Hand-over needs the Codex CLI and the Codex plugin for Claude Code, and macOS or Linux. If the handed-over Codex dies with the run unfinished, return the lead by hand: stop its process, delete `.factory/sessions/<run>.handover/`, then resume your Claude session and invoke `factory-run` again. A run you ruled Codex out of is never handed over.
+Hand-over needs the Codex CLI and the Codex plugin for Claude Code, and macOS or Linux. If the handed-over Codex dies with the run unfinished, return the lead by hand: stop its process, delete `.factory/sessions/<run>.handover/`, then resume your Claude session and invoke `/factory-run` again, which returns the lead to it. If the run is paused or stopped, that only reports so; continue it with `/factory-run resume`. A run you ruled Codex out of is never handed over.
 
 ## Codex
 
@@ -174,8 +174,8 @@ A busy lead may not see a command until its turn ends. To reach it sooner, send 
 
 A pause keeps claims, worktrees, branches and pull requests, changes no ticket, does not stop an active product experiment's exposure, and neither stops nor extends a Night Mode window. It survives hand-over, compaction and crash recovery, and nothing resumes the run but you.
 
-**Resume** with `/factory-run resume` or `$factory-run resume` in the run's conversation (after the host's own resume if that session ended). The run stays stopped while it checks what changed: branches, your edits, the base, the pull request, CI, the ticket, claims and the Factory version. If it cannot continue safely it says exactly what is missing. Work and evidence that still apply are reused.
+**Resume** with `/factory-run resume` or `$factory-run resume` in the run's conversation (after the host's own resume if that session ended). Nothing else continues a paused or stopped run: invoking the skill again, asking it to continue, a hand-over or a scheduled check only reports that it is stopped. The run stays stopped while it checks what changed: branches, your edits, the base, the pull request, CI, the ticket, claims and the Factory version. If it cannot continue safely it says exactly what is missing. Work and evidence that still apply are reused.
 
-**Stop** is immediate: tell any session on the run to stop. It writes a stop marker that other sessions and the hand-over respect. A stop always wins over a pause.
+**Stop** is immediate: tell any session on the run to stop. It writes a stop marker that other sessions and the hand-over respect; the session running the work stops its workers, and a session that cannot reports what is still running. A stop always wins over a pause.
 
 Returning the lead from a handed-over Codex is a separate step: see [Claude Code](#claude-code).
