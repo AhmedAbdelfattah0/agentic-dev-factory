@@ -80,7 +80,12 @@ A pause brings the run to a verified safe point and stops it there with everythi
 
 - **Pause requested:** recorded; the lead's acknowledgement not yet observed.
 - **Pausing:** the lead has acknowledged and is waiting on a named operation, or cannot yet establish its state; `Factory run: active`.
-- **Paused safely:** checkpoint, `.stop` and record agree; `Factory run: stopped`. This message always gives the timeline and its own line `Factory update: ready` or `Factory update: not ready because <what blocks it>`, naming what you could not check.
+- **Paused safely:** checkpoint, `.stop` and record agree; `Factory run: stopped`. The message always contains these two lines as written, each value an absolute time with time zone or `unknown` (the request time is `unknown` unless you know when it was made; never copy the observation time into it):
+
+  ```text
+  Timeline: requested <time|unknown> · observed <time> · last decision <time> · last effect <time> · checkpoint <time> · confirmed <time>
+  Factory update: ready | not ready because <what blocks it, and what you could not check>
+  ```
 
 **Factory update.** A safely paused run is not active; a requested or draining one is. An installation is ready for an update only when no run on it is active or draining and no local process or resource that depends on it could be affected: relay or worker processes, a handed-over Codex process, services or tools started from the installed skills or `~/.factory/vendor`, the hooks of a live session. Name what you could not check, such as runs in other projects. Never update automatically. On resume after an update, the recorded version is evidence, not proof: the run is compatible only if the loaded version can interpret its identity, lead and hand-over controls, stop and pause, owner authorisation and provider limits, work and evidence, external requests, resources and Night Mode. Never infer authority from Git, a pull request or a ticket state; park what cannot be established. Going back to a version that predates `.pause` is not supported; `.stop` only keeps such a version from acting on the run.
 
@@ -103,7 +108,7 @@ On the owner's `resume`, in this order:
 
 1. Keep `<record>.stop` and change nothing yet. Read the record (its `Paused` checkpoint, if any), the skill copy now loaded, the lead and `<record>.handover/`, and the live destinations. Reconcile as "Picking up work" says: heads, owner edits, base movement, pull request, CI and comments, ticket state and criteria (changed criteria are not adopted as approved scope without reconciliation), claims, resources, the Night window and the scope of approvals; after a stop that interrupted a pause drain, whatever the drain left mid-way; after a Factory update, compatibility ("Pause"). If any of this cannot be established, keep `.stop` and report exactly what is missing.
 2. Take the lead: write this session's id on `Lead:`. If `<record>.handover/` names this Codex thread, it already leads: leave `Lead:` as it is (`host-codex.md`). If it names another session, the lead comes back only as "Lead" says; until then keep `.stop` and tell the owner. Never delete `.handover/` as incidental cleanup.
-3. Delete `<record>.stop` and write `State: active`. A `<record>.pause` still present is either residue of the finish or of a stop during the drain (delete it) or a request made since (it stands; tell the owner).
+3. Delete `<record>.stop`, then write `State: active`. A `<record>.pause` still present is either residue of the finish or of a stop during the drain (delete it) or a request made since (it stands; tell the owner).
 4. Restore the scheduled check (`health.md`); a Codex lead follows `host-codex.md`, "Stop check", instead. This is part of finishing the resume, not optional.
 
 A pending approval stays pending: wait on the work it covers, not on unrelated work. Keep approvals already given within their scope. Check Night Mode's stop rule before starting anything; at expiry follow `night.md`, "End". A resume never renews the delegation.
