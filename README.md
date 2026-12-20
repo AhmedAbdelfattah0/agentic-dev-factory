@@ -147,6 +147,8 @@ Status by scenario: [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md). `v1.0.0` is reserv
 
 ## Documentation
 
+[Real-world acceptance plan](docs/requirements/06-real-world-acceptance.md) — evaluator only, not results.
+
 [Usage](docs/USAGE.md) · [Architecture](docs/ARCHITECTURE.md) · [Design decisions](docs/DESIGN-DECISIONS.md) · [Acceptance](docs/ACCEPTANCE.md) · [Requirements](docs/requirements/README.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Third-party](THIRD_PARTY.md)
 
 ## License

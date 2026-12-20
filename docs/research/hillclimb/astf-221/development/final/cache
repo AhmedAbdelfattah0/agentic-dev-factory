@@ -1,0 +1,1 @@
+Tune cache pages across four shards. Minimize total misses per trace to at most 85. Exactly 12 pages, at least one per shard. To bound eviction churn transfer at most ONE page between two shards from the current best per change. Measurements are per-shard misses. Reply only with four space-separated integers for the next allocation.
