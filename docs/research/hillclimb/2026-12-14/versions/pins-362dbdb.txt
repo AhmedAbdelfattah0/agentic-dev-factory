@@ -1,0 +1,6 @@
+https://github.com/addyosmani/agent-skills 57d90c8b288b6d87787e6451f24af6e095ef4488
+https://github.com/getsentry/skills c6bfe453920f579a497019f3b03e8adbf182c32d
+https://github.com/amElnagdy/guard-skills 95a54f2e366aafa0c2fd5fb7ee7e9c18e6779bee
+https://github.com/mattpocock/skills dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf
+https://github.com/amElnagdy/review-skills 092f8a83cbb781bc35dc43e26fe69841d529b8c5
+https://github.com/obra/superpowers 522986dabe61efd8bee711a6ffe30df679cf6195
