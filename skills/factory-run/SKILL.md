@@ -1,7 +1,7 @@
 ---
 name: factory-run
 description: Run a piece of software work end to end with the Factory - understand it, implement it in its own worktree, check, get an independent review, open a pull request, get CI green, deliver it in the chosen mode and report. Use when the user invokes /factory-run or $factory-run, asks to run a task or ticket with the Factory, or resumes such a run.
-argument-hint: "<prompt | ticket | task file> | --night [scope/priorities] [until ...] [Full Ship|Manual Merge]"
+argument-hint: "<prompt | ticket | task file> | --night [scope/priorities] [until ...] [Full Ship|Manual Merge] | pause | resume"
 hooks:
   PreToolUse:
     - matcher: "EnterWorktree"
@@ -47,6 +47,8 @@ The user chose this workflow, so it drives the run even if project notes or memo
 
 ## The run
 
+**`pause` and `resume` are control requests, not tasks.** When the request after the skill name is `pause` or `resume`, or the owner asks the same in a plain message (for example "factory-run pause"), act on an existing run before intake: no new run, claim, classification or plan. Bind it to this conversation's run, else to a record the owner names, else to the only run in this project it can apply to; otherwise say so and create nothing. A repeat changes nothing, and a completed run is not reopened. Follow `references/continuity.md`, "Pause" and "Resume".
+
 1. **Understand and classify** complexity and severity before anything else: `references/intake.md`. Start the session record (and keep `.factory/` out of Git) before any change, and keep it current: `references/continuity.md`.
    Before choosing direct work or planning, ask for each objective: **Could evidence of benefit or harm to people change a decision in scope? What would we do without it?** If so, use [product experimentation](references/experimentation.md) without waiting to be asked; don't launch during planning or require an experiment for a definite fix.
 2. **Plan only if needed** (`references/plan.md`). Resolve owner choices or park dependent work first. Debate where required, then show the complete final plan in the conversation for one approval unless explicitly pre-authorised in Night Mode. Before starting work on a task, planning included, claim it (`references/parallel.md`, "One owner per task"); for several tasks, a wave or a sprint, follow all of that file. Very simple low-risk work goes straight to implementation.
@@ -61,9 +63,9 @@ Reassess product-experimentation applicability whenever new evidence, delegation
 
 **Night Mode**, only when the owner explicitly asks for it (`--night`): also read `references/night.md`.
 
-Also: `references/continuity.md` (record, stop, resume), `references/health.md` (when something hangs or repeats), `references/routing.md` (which model does what), and your host: `references/host-claude.md` or `references/host-codex.md`.
+Also: `references/continuity.md` (record, stop, pause, resume), `references/health.md` (when something hangs or repeats), `references/routing.md` (which model does what), and your host: `references/host-claude.md` or `references/host-codex.md`.
 
-On hand-over, resume, delivery or stop follow `references/continuity.md`; for a comparison on hand-over, resume or delivery also [reconcile actual state](references/experiment-operations.md) first. An owner stop is never delayed by it: no experiment actions until the owner resumes. No mode grants experiment permissions.
+On hand-over, resume, delivery, pause or stop follow `references/continuity.md`; for a comparison on hand-over, resume or delivery also [reconcile actual state](references/experiment-operations.md) first. An owner stop is never delayed by it: no experiment actions until the owner resumes. No mode grants experiment permissions.
 
 ## Always
 
@@ -75,6 +77,7 @@ On hand-over, resume, delivery or stop follow `references/continuity.md`; for a 
 - When only the owner can settle something, record the question, park only the work that depends on it, continue the rest and list it in the report. The run waits for the owner only when nothing else can proceed.
 - While a run is active, give a short status when work changes state or a wait continues, without stopping work. Keep updates short and readable, and answer status questions without stopping the work.
 - Before ending any turn while the run is active, follow `references/health.md`, "Keeping a run alive".
+- While a pause is pending (`<record>.pause`), it overrides all ordinary progress, slot refill included (`references/parallel.md`): only the drain to a safe point continues. Hand-over, compaction, recovery and wake-ups are not a resume (`references/continuity.md`, "Pause").
 
 ## Run state line
 

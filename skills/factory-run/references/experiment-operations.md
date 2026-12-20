@@ -10,7 +10,7 @@ Load for active risk, readiness, execution, a change of operator or an uncertain
 
 A repeated confirmation for one operation is not two charges. Two actual debits for one intended payment are harm, even if the account counts once as paid. Preventing the next debit doesn't refund the previous one. Preserve allowed history, transfer reconciliation and any remediation to the responsible operator, verify acceptance and leave unresolved recovery open. A safety stop alone doesn't establish a statistical effect.
 
-**An owner stop of the Factory run is different.** Follow the existing stop rule immediately, no further experiment actions or self-resume. The previously secured external protection covers continuing risk. Never describe stopping the agent as stopping exposure.
+**An owner stop of the Factory run is different.** Follow the existing stop rule immediately, no further experiment actions or self-resume. The previously secured external protection covers continuing risk. Never describe stopping the agent as stopping exposure. A Factory pause (`continuity.md`, "Pause") likewise neither stops exposure nor moves authority: before confirming it, establish the external protection and the responsible operator, or name the comparison as what blocks the pause.
 
 ## Reconcile before acting
 

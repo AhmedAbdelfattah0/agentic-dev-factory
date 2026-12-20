@@ -72,8 +72,12 @@ While the run is active, stay in the foreground for what you can await. Use tool
 
 If your turn must end anyway with the run still active, record what you are waiting for. Tell the owner that automatic continuation is not guaranteed and how to resume (`continuity.md`, "Resume").
 
+## Pausing a busy lead
+
+Documented Codex behaviour, not yet observed in a Factory run. A message sent with `Enter` while Codex works is injected into the current turn; whether a `$factory-run` mention loads the skill there is unproven, so treat a plain "factory-run pause" as the owner's pause request by the rule already loaded in `SKILL.md`. `Tab` queues a message for the next turn, and `codex queue` submits a message without proving it was delivered. A `codex exec` run and a lead that took over from Claude have no composer: they see the request only when another session writes it (`continuity.md`, "Pause"). Check `<record>.stop` and `<record>.pause` at each return from a wait. No delivery time is promised; add no polling loop or timeout for it.
+
 ## Taking over from Claude
 
-`../../scripts/handover.sh` (beside the skills folder of the Factory repository this skill links to) starts you as `codex exec` on a thread that holds the Claude lead's conversation; `<record>.handover/` names your thread, so you lead even though the record's `Lead:` line still names Claude. Resume as `continuity.md`, "Resume", says, and check `<record>.stop` before each step. Claude's provider has just failed, so expect Claude workers and the Claude reviewer to fail too; use the fallbacks above and record them.
+`../../scripts/handover.sh` (beside the skills folder of the Factory repository this skill links to) starts you as `codex exec` on a thread that holds the Claude lead's conversation; `<record>.handover/` names your thread, so you lead even though the record's `Lead:` line still names Claude. Resume as `continuity.md`, "Resume", says, and check `<record>.stop` and `<record>.pause` before each step. The hand-over is not a resume of a pause: with a pause pending, only drain and checkpoint (`continuity.md`, "Pause"). Claude's provider has just failed, so expect Claude workers and the Claude reviewer to fail too; use the fallbacks above and record them.
 
 Never rewrite the `Lead:` line: the `.handover/` directory names you. Your process ends with your turn. Set `State:` truthfully before your process ends. If you cannot go on, write why in the record; set `State: waiting for owner` only when what is missing is something only the owner can give, and leave it `active` for an external wait; only the owner returns the lead.

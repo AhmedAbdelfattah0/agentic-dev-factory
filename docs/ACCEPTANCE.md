@@ -23,6 +23,7 @@ As of 16 December 2026, except where dated below. "Passed" means observed; runs 
 | Skill hooks after the invoking turn | Persist across later turns (measured headless); not after a resume until the skill is invoked again; interactive and `--bg` not tested |
 | Automatic hand-over of a Codex-led run | None |
 | Recovery: merge already made, stop and resume mid-work, reclassification, escalation, failed deployment | Passed (toy) |
+| Safe Pause and Resume (`pause`, `resume`; ASTF-259) | Not yet observed: no run, scenario or host delivery probe on either host |
 | Visual design verification of UI changes | Passed (toy); seen once on a pilot ticket |
 | Intake from Azure Boards, GitHub Issues, attachments | Passed once each |
 | v1 independent delivery, cleanup, and tracker transitions | Observed 20 Dec 2026 (toy): disposable ZadLoop Codex trials resumed synthetic runs with real local Git and Docker volumes, a file-based tracker, supplied PR state and checks, and a local release pointer rather than hosted integrations. An earlier Manual run cleaned up before refilling its slot; a targeted follow-up started the next task before unrelated cleanup in both modes. Manual kept its PR open (an earlier trial corrected premature closure); Full reconciled a lost tracker close reply. The trials kept the shared volume until last use, then removed it, saved ignored evidence, and reclaimed the workspace while an external criterion kept one ticket open. Not real sprint proof. |

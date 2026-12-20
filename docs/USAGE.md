@@ -21,7 +21,7 @@ The three install methods are in the [README](../README.md#install). `cli` below
 | `cli uninstall [--agent ...]` | remove the installer’s links; on final removal, restore unchanged delegates as described below |
 
 - **Notifications:** `factory-run` runs `cli check` when a run starts and mentions a newer release in its report. Nothing is ever updated automatically.
-- **When to update:** while no run is active. Skills are linked, so an update changes what running sessions read next.
+- **When to update:** while no run is active or pausing, and nothing started from the installation is still running: relay or worker processes, a handed-over Codex, services or tools started from the skills or `~/.factory/vendor`, the hooks of a live session. A safely paused run is not active; its "Paused safely" message says whether the installation is ready and what blocks it. Skills are linked, so an update changes what running sessions read next. A run paused on a release older than pause support is protected only by its stop marker.
 - **Your own clone:** `update` does a fast-forward pull and refuses if you have local changes; choose versions with git.
 - **Rerunning** an installer keeps the installed version and agents; only `update` or `--version` changes the version.
 - **A failed update** attempts to put the previous version back. Check any reported recovery paths before trying again.
@@ -155,6 +155,27 @@ If you use [delegate-skills](https://github.com/amElnagdy/delegate-skills) lanes
 
 In your project: branches, worktrees beside the checkout, pull requests, and `.factory/` (session records, claims, notes, reports and Hillclimb logs in `.factory/hillclimb/`), which it excludes from Git. `.factory/` can contain details of your work; do not publish it.
 
-## Stopping
+## Pausing, stopping and resuming
 
-Tell any session on the run to stop. It writes a stop marker that other sessions and the hand-over respect.
+**Pause** brings the run to a verified safe point and stops it there, keeping what is needed to resume:
+
+```text
+/factory-run pause      # Claude Code
+$factory-run pause      # Codex
+```
+
+The answer is one of three, each only when true:
+
+- **Pause requested:** recorded; the lead has not acknowledged it yet.
+- **Pausing:** the lead has acknowledged it and is waiting for a named operation to reach a safe point (a worker stopping, a merge already in a queue, a protected deployment step). Nothing new starts meanwhile.
+- **Paused safely:** the run is stopped with a checkpoint in its session record. The message also says whether the installation is ready for a Factory update, and what blocks it if not.
+
+A busy lead may not see a command until its turn ends. To reach it sooner, send the same words as a plain message (`factory-run pause`): in Claude Code it arrives once the running tool calls finish; in Codex press `Enter`, since `Tab` waits for the next turn. Avoid `Ctrl+Enter` in Claude Code: it can interrupt the turn. A `codex exec` run or a Codex that took over from Claude has no input box: ask another session on the project to pause the run, and it passes the request on. Only if no session can reach the lead, create an empty `.factory/sessions/<run>.pause` yourself. These delivery routes are documented host behaviour not yet observed with the Factory, and no delivery time is promised.
+
+A pause keeps claims, worktrees, branches and pull requests, changes no ticket, does not stop an active product experiment's exposure, and neither stops nor extends a Night Mode window. It survives hand-over, compaction and crash recovery, and nothing resumes the run but you.
+
+**Resume** with `/factory-run resume` or `$factory-run resume` in the run's conversation (after the host's own resume if that session ended). The run stays stopped while it checks what changed: branches, your edits, the base, the pull request, CI, the ticket, claims and the Factory version. If it cannot continue safely it says exactly what is missing. Work and evidence that still apply are reused.
+
+**Stop** is immediate: tell any session on the run to stop. It writes a stop marker that other sessions and the hand-over respect. A stop always wins over a pause.
+
+Returning the lead from a handed-over Codex is a separate step: see [Claude Code](#claude-code).
