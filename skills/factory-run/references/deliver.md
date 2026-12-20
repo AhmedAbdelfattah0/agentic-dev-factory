@@ -29,9 +29,15 @@ Before marking the pull request ready, and before a Full Ship merge, read what r
 - **Never** post, reply, resolve, dismiss, request or re-trigger a review, or wait for comments. No comments is not a review. An unresolved thread or a silent bot blocks nothing by itself; the project's own protections decide (Full Ship, step 1), and one that only a write here could satisfy is reported to the owner.
 - **Coverage.** List what was read by kind: threads with their replies, review bodies, general comments. What you could not read (no tool, no access, a forge with no reader, replies or general comments not fetched) is reported as not read, separately from "read, nothing found". Unread comments hold up neither the ready status nor the merge, and the owner is not asked to supply a reader.
 
+## Ticket status
+
+Update the ticket as work progresses, when parking or resuming, when the pull request is ready, and at closure, using the original tracker's workflow found in intake. Use only the applicable transitions it permits for the actual state of the work; no status name is universal. Link the pull request when ready, after reading its review comments as above.
+
+Read the original tracker before changing the ticket and after each transition, including a reopen. Compare its actual status with the intended status before claiming success. Check again after actions that may trigger automation, including merge and deploy, and before retrying an unclear result. Keep the correct state if automation already set it. Resolve a mismatch only within authority, including reopening premature closure; never overwrite a newer change or force a transition. If the status cannot be read or reconciled, report the transition as unverified. If a read confirms there is no suitable status or authorised transition, comment where useful; a comment does not change status.
+
 ## Manual Merge
 
-Never merge, enable auto-merge or deploy. Set the ticket status the project uses for work awaiting review or merge, and link the pull request; with no such status, comment. Never mark it done. Set ready status only once the pull request is actually ready. Read its review comments first (above).
+Manual Merge authorises delivery only up to a ready pull request. Never merge, enable auto-merge, deploy or mark the ticket done.
 
 ## Full Ship
 
@@ -41,25 +47,27 @@ Before any merge or deployment, look at the pull request, the base and the proje
 
 Before merging, establish everything the merge would trigger (deployments, releases, ticket transitions) and what the project requires before them. If it would release somewhere this run is not authorised to, do not merge: park it. Authorisation is what both the project's policy and the owner's words for this run allow; the narrower one wins.
 
-1. **Merge** the project's way: its method, queue and protections, never around them, pinned to the reviewed head (for example `gh pr merge --match-head-commit <sha>`). If the head changed, the evidence for what changed no longer counts. A conflict or a moved base: resolve it, then verify, review what it affects and pass CI again.
-2. **Deploy** only as the project's release policy already authorises agents to. A step the project's documents, including those this change adds, require before a deployment (a check, a drain, a backup) is done before the action that triggers it; steps that run during the deployment keep the project's order. If a required step cannot be done, recover within what is authorised or park the action that would trigger the deployment (the merge, when it deploys) for the owner, with what is needed; an unperformed required step is never accepted as "no worse than before". Where the merge deploys by itself, follow that run and start no second one. Never deploy to production unless both the policy and the owner allow it for this run. With nothing to deploy, say so.
+1. **Merge** each eligible pull request as soon as it can proceed, the project's way: its method, queue and protections, never around them, pinned to the reviewed head (for example `gh pr merge --match-head-commit <sha>`). If the head changed, the evidence for what changed no longer counts. A conflict or a moved base: resolve it, then verify, review what it affects and pass CI again.
+2. **Deploy** as soon as this deployment is eligible, only as the project's release policy already authorises agents to. Batch only work already ready for the same action; never hold an eligible merge or deployment for another task or review. A step the project's documents, including those this change adds, require before a deployment (a check, a drain, a backup) is done before the action that triggers it; steps that run during the deployment keep the project's order. If a required step cannot be done, recover within what is authorised or park the action that would trigger the deployment (the merge, when it deploys) for the owner, with what is needed; an unperformed required step is never accepted as "no worse than before". Where the merge deploys by itself, follow that run and start no second one. Never deploy to production unless both the policy and the owner allow it for this run. With nothing to deploy, say so.
 3. **Verify** the deployment the project's way, and every criterion that could only be proven after the merge. The evidence must name the intended environment and the merged commit, or a later one that contains it; another task's earlier deployment proves nothing.
-4. **Close the ticket** only when the merge, any required deployment and every acceptance criterion are verified with evidence. A criterion still waiting for the owner or another outside party keeps the ticket open, also when the change is merged and deployed. A ticket that stays open gets a comment on what remains and who must act. Read the ticket's actual status after the merge and the deployment; if something closed it early, reopen it.
+4. **Close the ticket** automatically through "Ticket status" as soon as the merge, any required deployment and every acceptance criterion are verified with evidence. A criterion still waiting for outside evidence keeps the ticket open, even after merge and deploy. On an open ticket, comment on what remains and who must act.
 
 A failed merge or deployment step is fixed when it can be, within what is authorised; a code fix goes through a new pull request with the same checks. Roll back only as the policy allows.
 
 ## Cleanup
 
-Manual Merge: when CI has passed (or the project has none) and every commit is on the remote. Full Ship: after verification, when nothing still needs the worktree.
+Clean up each resource this run owns at its last actual use, not at ticket closure or the end of the wave. While waiting or monitoring, keep what that work still needs and release the rest. Preserve unsaved work, evidence (including ignored files) and everything needed to resume; verify any kept copy before removing the original.
 
-Never chain cleanup to a push. Push on its own, confirm the remote head matches the local head (the merged pull request's head, if the merge removed the branch), and only then remove anything.
+Immediately before removing anything, recheck its live identity, ownership and use against this run's record and current claims and notes. Leave user resources, stopped runs' resources, those needed by any task or session, and anything uncertain alone. For shared resources follow `parallel.md`, "Shared resources"; never sweep.
+
+In either mode, remove the worktree or local branch only when no longer needed and the remote head matches the local tip (use the merged pull request's head if the merge removed the remote branch). Confirm required CI passed on that exact head. If no CI applies to this pull request, confirm the project's equivalent checks passed on that head instead; pending or unknown CI is not evidence that it does not apply. Never chain Git cleanup to a push. Disposable resources with no remaining use do not wait for a push or CI.
 
 - look at `git status --porcelain --ignored` in this run's worktree first, because `git worktree remove` deletes ignored files. Delete only what this run produced (dependencies, build output, its own config copies). If anything else is there or ownership is unclear, keep the worktree and report it;
 - remove this run's worktree with `git worktree remove` (no `--force`);
 - delete this run's local branch with `git branch -d`. After a squash or rebase merge it may refuse: use `-D` only when the host shows the pull request merged and its head is this branch's tip;
 - remove temporary files this run created, and Docker resources as in `parallel.md`, "Shared resources". Delete by literal full paths: a recursive delete built from variables is held by the host's safety check and stalls an unattended run.
 
-In Manual Merge the remote branch and pull request stay. After a merge the remote branch follows the project's convention. When a removal of something this run created fails, find why, clear a cause that is this run's own (without force, and touching nothing else), and continue safe corrective steps while they make progress, before the closing report. If something still refuses or is in doubt, keep it and report it.
+In Manual Merge the remote branch and pull request stay. After a merge the remote branch follows the project's convention. Verify actual absence from Git's worktree registration, the worktree path, local branches, temporary paths and Docker as applicable; check what is still present and record why it stays. If removal fails, clear only a cause that is this run's own, without force or touching anything else. Continue safe corrective steps while they make progress; if still blocked or unsure, keep it and report it.
 
 ## Report
 
