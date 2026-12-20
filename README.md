@@ -4,7 +4,7 @@
 
 Agentic Dev Factory is a small set of Skills for [Claude Code](https://docs.claude.com/en/docs/claude-code) and [Codex CLI](https://github.com/openai/codex) that takes software work from request to delivery: one task, a wave of tasks or a sprint. It is built skills-first: no engine, server or workflow language, only instructions your agent loads, one installer and one small hand-over script.
 
-> **Beta.** The latest published release is [v0.1.0-beta.4](https://github.com/AhmedAbdelfattah0/agentic-dev-factory/releases/tag/v0.1.0-beta.4). This documentation also describes the unreleased beta.5 changes on `main`, including the new Hillclimb skill. Merging to `main` does not update a managed installation. Read [current limits](#current-limits) first: the Factory edits code, pushes branches and, in Full Ship, merges and deploys.
+> **Beta.** The latest published release is [v0.1.0-beta.6](https://github.com/AhmedAbdelfattah0/agentic-dev-factory/releases/tag/v0.1.0-beta.6), a pre-release: it is not v1 acceptance. Merging to `main` does not update a managed installation. Read [current limits](#current-limits) first: the Factory edits code, pushes branches and, in Full Ship, merges and deploys.
 
 ## Quick start
 
@@ -46,7 +46,7 @@ flowchart LR
 - **Reviews independently.** Across providers when both are installed; two reviewers for sensitive or complex work; each finding is checked before anything is changed.
 - **Checks security** when a change has security impact, including attacks on a disposable instance.
 - **Runs tasks in parallel** in separate worktrees, with sessions coordinating through plain files. In Full Ship, a merged task still occupies a slot until delivery, unless parked.
-- **Improves measured outcomes when useful.** On `main`, the optional Hillclimb skill compares changes against a baseline, checks for regressions and keeps only verified gains.
+- **Improves measured outcomes when useful.** The optional Hillclimb skill compares changes against a baseline, checks for regressions and keeps only verified gains.
 - **Reports honestly** what was verified and what was not.
 
 ## Modes
@@ -120,13 +120,13 @@ On Windows:
 | `factory-hillclimb` | measured, iterative improvement that keeps only proven gains, built from quoted open-source methods |
 | `factory-security-audit` | Cloudflare's audit skill (third party); some hosts show its own name, `security-audit` |
 
-All except `factory-run` can be used on their own. `factory-hillclimb` is on `main` for beta.5; it is not included in the published beta.4 release.
+All except `factory-run` can be used on their own. `factory-hillclimb` is first published in v0.1.0-beta.6.
 
-### Hillclimb (unreleased)
+### Hillclimb
 
 Use it when an improvement can be measured, such as faster CI or reduced token use. It is not a mandatory step for ordinary bug fixes or a goal already met. Agree on the metric, smallest worthwhile gain, baseline, budget and guards before experimenting. The skill measures each candidate, reverts unproven changes and reports the confirmed result or why it stopped.
 
-See [Hillclimb usage](docs/USAGE.md#hillclimb-unreleased) and the [upstream methods and licences](skills/factory-hillclimb/upstream/MANIFEST.md).
+See [Hillclimb usage](docs/USAGE.md#hillclimb) and the [upstream methods and licences](skills/factory-hillclimb/upstream/MANIFEST.md).
 
 ## Current limits
 
@@ -136,9 +136,11 @@ See [Hillclimb usage](docs/USAGE.md#hillclimb-unreleased) and the [upstream meth
 - A Codex-led run has no automatic hand-over.
 - A crashed interactive lead is resumed by you.
 - Visual verification of UI changes has passed in toy runs, and been seen once on a pilot ticket.
-- One real sprint has been run (on v0.1.0-beta.4). It delivered or accounted for every ticket but broke several written rules; v0.1.0-beta.5 corrects the wording and has not yet been re-run on a real sprint.
+- One real sprint has been run (on v0.1.0-beta.4). It delivered or accounted for every ticket but broke several written rules; v0.1.0-beta.5 corrects the wording and has not yet completed a real sprint.
 - After the v0.1.0-beta.5 release candidate, the instructions were corrected for root cause analysis (RCA), planning debate, review debate and targeted re-review, multi-provider work, removal of quantitative restrictions, checking before asking the owner, periodic status, Night-Mode-only plan pre-authorisation, active refresh and provider return, workspace protection, project discovery, parallel workers and existing-defect tracking. None of these corrections has yet been shown on a real run.
-- Hillclimb on `main` has source-parity tests, test-install evidence and decision-scenario checks. A live optimisation has not yet demonstrated an improvement (BR-135 remains pending).
+- v0.1.0-beta.6 adds the v1 instructions: quality, contracts and data, actual verification, reliability, experimentation and measurement (A–E); independent delivery, cleanup at last use and verified tracker state; evidence of mandatory skill work with recovery scoped to the actual blocker; and adaptive delivery units. They were checked with local tests, independent reviews and synthetic or toy runs only. The [real-world acceptance plan](docs/requirements/06-real-world-acceptance.md) has not been run.
+- Pausing a run safely still needs explicit instructions to the lead; a dedicated pause and resume command is not included ([NEXT-RELEASE.md](docs/NEXT-RELEASE.md)).
+- Hillclimb has source-parity tests, test-install evidence and decision-scenario checks. A live optimisation has not yet demonstrated an improvement (BR-135 remains pending).
 - Azure Boards and GitHub Issues intake, recovery and Night Mode were shown on small projects only.
 - Platform support means installation and supporting scripts; no agent run has been tried on Windows, Linux or WSL. Automatic hand-over is not supported on Windows.
 - No full run has been verified on a machine without the author's own agent rules and plugins.

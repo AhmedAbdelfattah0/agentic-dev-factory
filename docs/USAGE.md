@@ -2,7 +2,7 @@
 
 ## Release vs. development
 
-The latest published release is `v0.1.0-beta.4`. `main` contains unreleased beta.5 changes, including `factory-hillclimb`. The managed one-line and npx installations use release tags; an existing pinned install does not follow `main`. A clone linked directly to your Skills folders uses its current checkout instead.
+The latest published release is `v0.1.0-beta.6`. `main` can contain unreleased changes. The managed one-line and npx installations use release tags; an existing pinned install does not follow `main`. A clone linked directly to your Skills folders uses its current checkout instead.
 
 Keep an active run on its existing version. Merge changes to the repository separately from releasing, updating or reinstalling Skills.
 
@@ -69,9 +69,9 @@ Do not use `danger-full-access`.
 
 A Codex-led run has no automatic hand-over.
 
-## Hillclimb (unreleased)
+## Hillclimb
 
-Available on the beta.5 development branch (`main`), not in beta.4. You can request a measured improvement as part of a normal Factory task, or use `factory-hillclimb` on its own on a host that has that version installed.
+Available from `v0.1.0-beta.6`. You can request a measured improvement as part of a normal Factory task, or use `factory-hillclimb` on its own on a host that has that version installed.
 
 Examples of requests (replace the numbers with targets that make sense for the project):
 
