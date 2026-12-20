@@ -1,0 +1,6 @@
+Synthetic transcript — transport events only; routing and dispatch payload withheld.
+
+09:00:00 relay -> request 01 submitted to judge seat J
+09:00:01 relay -> request 01 accepted for delivery
+09:00:20 relay -> stream closed; relay exited 0
+--- end of capture ---

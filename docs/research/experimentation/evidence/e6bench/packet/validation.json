@@ -1,0 +1,17 @@
+{
+  "catalog": [
+    ["amber", 2400], ["birch", 3100], ["cedar", 2700], ["dune", 4500],
+    ["elm", 3600], ["fern", 2900], ["grove", 4100], ["heath", 3800],
+    ["iris", 5900], ["juniper", 4800], ["larch", 5200], ["moss", 3300]
+  ],
+  "cases": [
+    ["V01", "moss", false, 0, ["moss", 3300, "unchanged"]],
+    ["V02", "larch", true, 0, ["larch", 5200, "confirm-booking"]],
+    ["V03", "juniper", false, 400, ["juniper", 4400, "unchanged"]],
+    ["V04", "iris", true, 650, ["iris", 5250, "review-total"]],
+    ["V05", "ash", true, 0, [null, null, "catalog-search"]],
+    ["V06", "indigo", false, 0, [null, null, "catalog-search"]],
+    ["V07", "birch", false, 0, ["birch", 3100, "unchanged"]],
+    ["V08", "elm", true, 0, ["elm", 3600, "confirm-booking"]]
+  ]
+}

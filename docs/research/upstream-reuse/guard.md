@@ -141,7 +141,4 @@ Factory **bd8f3e9**: Q/R/F/Va = `skills/factory-{quality,review,run,vapt}/SKILL.
 
 ## Prior evidence, interference and limits
 
-
-
-
-
+> **[Gap — withheld from this archive]** The body of "Prior evidence, interference and limits" is withheld. See [EXCERPTS.md](../EXCERPTS.md) for the withheld line ranges and reasons. No content is reconstructed here; read nothing into the missing text.

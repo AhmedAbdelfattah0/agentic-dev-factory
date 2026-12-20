@@ -80,3 +80,4 @@
 
 ## Research, review and verification limits
 
+> **[Gap — withheld from this archive]** The body of "Research, review and verification limits" is withheld. See [EXCERPTS.md](../EXCERPTS.md) for the withheld line ranges and reasons. No content is reconstructed here; read nothing into the missing text.

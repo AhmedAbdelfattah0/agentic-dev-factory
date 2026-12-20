@@ -6,8 +6,8 @@
 
 ## ما الموجود فعلًا؟
 
-- **يثبّته المثبّت:** من بين هذه اللقطات اثنتان فقط في [قائمة المثبّت](../../scripts/cli.mjs#L19-L25). الثلاث الأخرى في [سجل المكونات](../../THIRD_PARTY.md#L3-L13) ليست مصادر مرقّمة هنا. هذا وصف لخط الأساس، لا جرد لجهاز بعينه.
-- **مقتطفات أو أفكار سابقة:** [سجل التخطيط](../../skills/factory-run/upstream/MANIFEST.md#L3-L11) يقتبس من `Q2` و`Q4` في التخطيط، لا التشخيص؛ يذكر `F9` للأفكار فقط ولقطة [أقدم](https://github.com/mattpocock/skills/commit/0cf239c83ccd814b53e8d526dd7bef0e9a49aca3) غير `Q3/A2`. [سجل Hillclimb](../../skills/factory-hillclimb/upstream/MANIFEST.md#L10-L15) يخص `claude-api/shared/evals` لا مهارتي `F10`. لا يعني الاقتباس تثبيت الحزمة.
+- **يثبّته المثبّت:** من بين هذه اللقطات اثنتان فقط في [قائمة المثبّت](https://github.com/AhmedAbdelfattah0/agentic-dev-factory/blob/460e16af3e514cca513a9565412b143288145cec/scripts/cli.mjs#L19-L25). الثلاث الأخرى في [سجل المكونات](https://github.com/AhmedAbdelfattah0/agentic-dev-factory/blob/460e16af3e514cca513a9565412b143288145cec/THIRD_PARTY.md#L3-L13) ليست مصادر مرقّمة هنا. هذا وصف لخط الأساس، لا جرد لجهاز بعينه.
+- **مقتطفات أو أفكار سابقة:** [سجل التخطيط](https://github.com/AhmedAbdelfattah0/agentic-dev-factory/blob/460e16af3e514cca513a9565412b143288145cec/skills/factory-run/upstream/MANIFEST.md#L3-L11) يقتبس من `Q2` و`Q4` في التخطيط، لا التشخيص؛ يذكر `F9` للأفكار فقط ولقطة [أقدم](https://github.com/mattpocock/skills/commit/0cf239c83ccd814b53e8d526dd7bef0e9a49aca3) غير `Q3/A2`. [سجل Hillclimb](https://github.com/AhmedAbdelfattah0/agentic-dev-factory/blob/460e16af3e514cca513a9565412b143288145cec/skills/factory-hillclimb/upstream/MANIFEST.md#L10-L15) يخص `claude-api/shared/evals` لا مهارتي `F10`. لا يعني الاقتباس تثبيت الحزمة.
 - **مسح فقط:** سائر الاستخدامات أدناه خيارات مشروطة بأدوات المشروع وإذنه؛ `P6` مثال تاريخي متعمّد. [أصول الأرشيف](PROVENANCE.md) ليست نتائج اختبار على هذا الخط. يُرجع إلى كل تقرير لتفصيل المقارنة، لا إلى عدد الإحالات.
 
 ## قراءة السجل
