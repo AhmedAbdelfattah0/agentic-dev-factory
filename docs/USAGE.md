@@ -153,7 +153,7 @@ If you use [delegate-skills](https://github.com/amElnagdy/delegate-skills) lanes
 
 ## What a run writes
 
-In your project: branches, worktrees beside the checkout, pull requests, and `.factory/` (session records, claims, notes, reports and, on `main`, Hillclimb logs in `.factory/hillclimb/`), which it excludes from Git. `.factory/` can contain details of your work; do not publish it.
+In your project: branches, worktrees beside the checkout, pull requests, and `.factory/` (session records, claims, notes, reports and Hillclimb logs in `.factory/hillclimb/`), which it excludes from Git. `.factory/` can contain details of your work; do not publish it.
 
 ## Stopping
 
