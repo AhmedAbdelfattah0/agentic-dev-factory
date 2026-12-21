@@ -39,6 +39,7 @@ new_case() {
 import fs from "node:fs";
 fs.writeFileSync(process.env.STUB_DIR + "/companion.args", process.argv.slice(2).join("\n") + "\n");
 if (process.env.STUB_STOP_DURING) fs.writeFileSync(process.env.STUB_STOP_DURING, "");
+if (process.env.STUB_PENDING_DURING) fs.appendFileSync(process.env.STUB_PENDING_DURING, "Stop pending: id=new\n");
 if (process.env.STUB_TRANSFER_FAIL) { console.error("Codex app-server not available"); process.exit(1); }
 console.log(JSON.stringify({ threadId: "$thread", resumeCommand: "codex resume $thread" }, null, 2));
 EOF
@@ -133,6 +134,34 @@ run_hook rate_limit
 no_op "stop file present"
 check "stop file present: no hand-over directory" '[ ! -e "$hdir" ]'
 
+new_case lifting
+write_record "claude $sid" active
+: >"$stopfile.lifting-other"
+run_hook rate_limit
+no_op "resume still lifting the stop"
+
+new_case pending
+write_record "claude $sid" active
+printf 'Stop pending: id=a\nStop pending: id=b\nStop confirmed: id=b\nStop confirmed: id=ab\n' >>"$record"
+cp "$record" "$record.before"
+run_hook rate_limit
+no_op "unmatched intent before marker, despite other confirmations"
+
+new_case confirmation-before-intent
+write_record "claude $sid" active
+printf 'Stop confirmed: id=a\nStop pending: id=a\n' >>"$record"
+cp "$record" "$record.before"
+run_hook rate_limit
+no_op "earlier identical confirmation cannot clear a later intent"
+
+for header in 'State: stopped' 'Lead: claude someone-else'; do
+  new_case "conflicting-${header%%:*}"
+  printf '%s\nLead: claude %s\nState: active\n' "$header" "$sid" >"$record"
+  cp "$record" "$record.before"
+  run_hook rate_limit
+  no_op "conflicting header: $header"
+done
+
 new_case taken
 write_record "claude $sid" active
 mkdir "$hdir"
@@ -155,8 +184,15 @@ check "stop during transfer: codex never started" '[ ! -e "$STUB_DIR/codex.args"
 check "stop during transfer: hand-over directory removed" '[ ! -e "$hdir" ]'
 check "stop during transfer: record unchanged" 'cmp -s "$record" "$record.before"'
 
-new_case success
+new_case pending-during-transfer
 write_record "claude $sid" active
+STUB_PENDING_DURING="$record" run_hook rate_limit
+check "intent during transfer prevents launch before marker" \
+  'grep -qx "Stop pending: id=new" "$record" && [ ! -e "$STUB_DIR/codex.args" ] && [ ! -e "$hdir" ]'
+
+new_case success
+printf 'Lead: claude %s\n#tate: stopped\nStop pending: id=old\nStop confirmed: id=old\nState: active\n' "$sid" >"$record"
+cp "$record" "$record.before"
 run_hook model_not_found
 wait_codex
 check "success: exits 0" '[ "$(cat "$case_dir/exit")" = 0 ]'
@@ -199,8 +235,6 @@ run_hook rate_limit
 check "stop while starting: thread, pid and log kept" 'grep -qx "thread $thread" "$hdir/info" && grep -qx "pid $(cat "$STUB_DIR/stub.pid")" "$hdir/info" && grep -qx "startup output" "$hdir/codex.log"'
 check "stop while starting: no codex left running" 'wait_stub_exit'
 
-new_case codex-does-not-exit-on-term
-write_record "claude $sid" active
 cat >"$bin/codex" <<'EOF'
 #!/usr/bin/env node
 const fs = require('node:fs');
@@ -210,16 +244,22 @@ setInterval(() => { if (fs.existsSync(dir + '/release')) process.exit(0); }, 100
 setTimeout(() => process.exit(1), 20000);
 console.log('startup output');
 fs.writeFileSync(dir + '/stub.pid', String(process.pid));
-fs.writeFileSync(process.env.STUB_STOP_AT_START, '');
+if (process.env.STUB_PENDING_AT_START) fs.appendFileSync(process.env.STUB_PENDING_AT_START, 'Stop pending: id=launch\n');
+else fs.writeFileSync(process.env.STUB_STOP_AT_START, '');
 EOF
 chmod +x "$bin/codex"
-STUB_STOP_AT_START="$stopfile" run_hook rate_limit
-check "stop while starting with TERM ignored: child received TERM and is still alive" \
-  'for _ in 1 2 3 4 5 6 7 8 9 10; do [ ! -f "$STUB_DIR/term" ] || break; sleep 0.1; done; [ -f "$STUB_DIR/term" ] && kill -0 "$(cat "$STUB_DIR/stub.pid")" 2>/dev/null'
-check "stop while starting with TERM ignored: identity and log retained; cessation pending" \
-  'grep -qx "thread $thread" "$hdir/info" && grep -qx "pid $(cat "$STUB_DIR/stub.pid")" "$hdir/info" && grep -qx "startup output" "$hdir/codex.log" && grep -q "verification pending.*descendants" "$case_dir/stderr"'
-: >"$STUB_DIR/release"
-check "TERM fixture released: no codex left running" 'wait_stub_exit'
+for control in marker pending; do
+  new_case "codex-does-not-exit-on-term-$control"
+  write_record "claude $sid" active
+  if [ "$control" = pending ]; then STUB_PENDING_AT_START="$record" run_hook rate_limit
+  else STUB_STOP_AT_START="$stopfile" run_hook rate_limit; fi
+  check "$control while starting with TERM ignored: child received TERM and is still alive" \
+    'for _ in 1 2 3 4 5 6 7 8 9 10; do [ ! -f "$STUB_DIR/term" ] || break; sleep 0.1; done; [ -f "$STUB_DIR/term" ] && kill -0 "$(cat "$STUB_DIR/stub.pid")" 2>/dev/null'
+  check "$control while starting with TERM ignored: identity and log retained; cessation pending" \
+    'grep -qx "thread $thread" "$hdir/info" && grep -qx "pid $(cat "$STUB_DIR/stub.pid")" "$hdir/info" && grep -qx "startup output" "$hdir/codex.log" && grep -q "verification pending.*descendants" "$case_dir/stderr"'
+  : >"$STUB_DIR/release"
+  check "TERM fixture released: no codex left running" 'wait_stub_exit'
+done
 
 new_case replaced-while-codex-starts
 write_record "claude $sid" active

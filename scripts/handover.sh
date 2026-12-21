@@ -5,8 +5,8 @@
 # settings/factory-hooks.json for `claude --bg`) with the hook JSON on stdin.
 # It never edits the session record. It acts only on a provider or account
 # error, when exactly one record under <main-checkout>/.factory/sessions/ has
-# "Lead: claude <this session id>" and "State: active", and <record>.stop does
-# not exist. It takes the run with `mkdir <record>.handover` (if that exists, it
+# unique headers "Lead: claude <this session id>" and "State: active", with no
+# pending Stop, marker or lift. It takes the run with `mkdir <record>.handover` (if that exists, it
 # does nothing), transfers the Claude transcript with the Codex plugin and
 # starts `codex exec ... resume` in the background (workspace sandbox, network,
 # automatic approval review). It writes the thread, pid and log into that
@@ -60,7 +60,25 @@ done
 
 stop="${record%.md}.stop"
 dir="${record%.md}.handover"
-[ ! -e "$stop" ] || { note "stop marker present; hand-over skipped"; exit 0; }
+# A request can precede the marker. Only a later exact confirmation clears it.
+no_stop() {
+  local lift
+  awk '
+    sub(/^Stop pending: /, "")   { pending[$0] = 1; next }
+    sub(/^Stop confirmed: /, "") { delete pending[$0] }
+    END { for (line in pending) exit 1 }
+  ' "$record" || return 1
+  [ ! -e "$stop" ] || return 1
+  for lift in "$stop".lifting-*; do [ ! -e "$lift" ] || return 1; done
+}
+still_mine() {
+  awk -v lead="Lead: claude $sid" '
+    /^Lead:/  { leads++; mine = ($0 == lead) }
+    /^State:/ { states++; active = ($0 == "State: active") }
+    END { exit !(leads == 1 && mine && states == 1 && active) }
+  ' "$record"
+}
+still_mine && no_stop || { note "run not eligible; hand-over skipped"; exit 0; }
 mkdir "$dir" 2>/dev/null || { note "$dir exists; nothing done"; exit 0; }
 # The owner may remove the directory and a later failure create a new one, so
 # everything written or removed below first checks it is still this process's.
@@ -74,8 +92,7 @@ give_up() {
   exit 0
 }
 # The owner may have resumed or reassigned the run since it was read.
-still_mine() { grep -qxF "Lead: claude $sid" "$record" && grep -qx "State: active" "$record"; }
-still_mine || give_up "the lead or state changed"
+still_mine && no_stop || give_up "run no longer eligible"
 
 companion=${FACTORY_CODEX_COMPANION:-}
 if [ -z "$companion" ]; then
@@ -95,14 +112,13 @@ thread=$(printf '%s' "$out" | node -e '
 case "$thread" in
   ""|*[!A-Za-z0-9._-]*) give_up "transfer gave no thread id" ;;
 esac
-[ ! -e "$stop" ] || give_up "stop marker noticed after transfer; hand-over cancelled"
+owns && still_mine && no_stop || give_up "run changed during transfer"
 
 log="$dir/codex.log"
 printf 'thread %s\nfrom claude %s after %s, %s\n' "$thread" "$sid" "$error" "$(date)" >"$dir/info"
 prompt="\$factory-run Continue this Factory run as its lead. You are Codex thread $thread. The Claude lead (session $sid) stopped on $error; this thread holds its conversation. The session record is $record. Follow the skill's resume rules."
 cd "$cwd" || give_up "cannot enter $cwd"
-[ ! -e "$stop" ] || give_up "stop marker noticed before Codex launch; hand-over cancelled"
-still_mine || give_up "the lead or state changed during the transfer"
+owns && still_mine && no_stop || give_up "run changed before Codex launch"
 nohup codex exec --approve-for-me -c sandbox_workspace_write.network_access=true \
   resume "$thread" "$prompt" </dev/null >>"$log" 2>&1 &
 codex_pid=$!
@@ -114,7 +130,7 @@ request_codex_term() {
 }
 # A launch that dies at once is not a hand-over: give the lead back.
 sleep 5
-if [ -e "$stop" ]; then
+if ! no_stop; then
   if request_codex_term; then
     note "stop noticed during startup; TERM sent to Codex pid $codex_pid"
   else
