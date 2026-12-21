@@ -3,7 +3,7 @@
 | Decision | Why |
 |---|---|
 | Skills and native agent capabilities first; no engine, DAG or harness | agents already plan, delegate and use tools; extra machinery added constraints without better results |
-| One approval, on the final plan only, and only when the work needs a plan | routine questions stall autonomous work |
+| One strategic approval when needed, none for engineering-only plans (candidate, not yet released) | the owner decides reserved outcomes and commitments, not implementation details |
 | No limits on files, lines or change size | arbitrary numbers block legitimate work; judge behaviour and risk |
 | Independent review of every change; two for sensitive or complex work | the implementer's own check misses defects |
 | Each review finding is checked before fixing | reviewers can invent requirements |

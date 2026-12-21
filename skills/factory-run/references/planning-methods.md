@@ -4,6 +4,8 @@ Use the parts that resolve a real uncertainty. These are ways to investigate, pl
 
 ## Find the decision
 
+For material product work, follow the ticket, prior decisions, code and dependencies through real scenarios before approval. Who uses the result, who operates it and who supports the platform? Use the project's actual roles. On success, denial, partial failure and recovery, what does each see, owe or have to put right? Check applicable promises, permissions, costs and legal obligations. Trace downstream effects even outside the edit; don't expand scope to fix them.
+
 Trace a comparable case from entry point through state changes to the result the user sees. Read the decisive code, tests and decisions yourself. Which behaviour is required, which is incidental, and which would be wrong to carry over? An existing implementation shows what happens, not necessarily what should happen.
 
 When the request leaves gaps, scan the relevant categories in `planning-examples.md`, "Ambiguity". Distinguish settled facts, partial answers and unknowns. Start where both uncertainty and consequences are high. Try to construct two results that fit the words but disagree in practice. Use the project's terms and check whether two sources mean the same thing by them.
@@ -33,6 +35,7 @@ Check for unowned criteria, contradictory assumptions, missing negative cases an
 
 Give the existing independent debater the relevant challenges below with the draft and sources, not the lead's desired verdict. Include needed text when the worker cannot read a reference. No separate panel or review workflow.
 
+- **Completeness.** Which affected party, business outcome or obligation is missing? Trace dependencies both ways. Could all acceptance checks pass while an owner condition fails, a negative case harms someone or an incomplete path goes live? Name the missing decision or proof.
 - **Buildability.** For missing decisions use `planning-examples.md`, "Builder check". Its questions-only instruction applies to this lens alone. Distinguish a consequential guess from an implementation choice. A missing answer isn't automatically a question for the owner.
 - **Alternative.** Test the premise against a real caller, rule or failure. Could an existing facility meet the goal with less risk? Could a small patch leave a broken boundary in place? Give the competing solution and the observation that would favour it.
 - **Failure.** For a consequential new path, trace a plausible failure through handling, resulting state, user-visible effect and test. Look especially for partial effects, retries, races, permission changes and failures invisible to the user. For multi-step writes, what can others observe between steps? At each publication boundary, how would you recover without undoing someone else's later change? Which check could pass even though the goal failed?

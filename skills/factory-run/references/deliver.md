@@ -6,6 +6,8 @@ Adapt the planned delivery and deployment units within scope and authority witho
 
 ## Check the outcome
 
+For a permitted split (`plan.md`, “Strategy”), give reviewers the full parent obligation map. For review and merge, the current head's criteria include its assigned outcomes and **every parent protection it affects**. Apply all mandatory gates to that head. Later increments' work stays explicitly outstanding, not Met or evidence obtainable only after merge. Never activate an unsafe partial path or report the parent complete while obligations remain.
+
 Before calling a pull request ready and again when reporting the result, compare each criterion and protected behaviour with actual observations on the relevant revision and environment. For a measured target (size, accessibility score, performance), give the baseline, target, observed result and conditions, comparable with each other, unless the target is absolute, such as a new path with no predecessor. A green suite, a finished plan or a host's completion signal is not a substitute for missing proof. If a gap can be closed now, return to `execute.md`, "Work from the outcome". Otherwise name what is missing, why, and who or what can supply it. Never waive a delivery gate.
 
 For application performance, reliability or instrumentation, use [measurement](measurement.md) to check the result against the original workload, denominator and safeguards. Without a comparable baseline, leave a gain or no-regression claim unverified.

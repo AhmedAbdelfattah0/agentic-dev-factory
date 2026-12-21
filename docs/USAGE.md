@@ -69,6 +69,12 @@ Do not use `danger-full-access`.
 
 A Codex-led run has no automatic hand-over.
 
+## What you approve (next-release candidate, not `v0.1.0-beta.6`)
+
+On either host, the Factory checks prior decisions and asks unresolved business questions together, separately from status. When approval is needed, you see the whole saved strategy in chat: goal, scope and exclusions, behaviour and answers, material consequences for users, operators and platform or support teams, acceptance, material risks, decisions and commitments reserved to you (including risk acceptance or architecture where applicable), dependencies, initial delivery path and parked work. Approve that strategy once, not each technical plan or pull request.
+
+Explicit Night Mode delegation replaces only routine strategy approval within already approved requirements, scope and architecture. It grants no new business authority. Very simple low-risk implementation needs no plan. Complex or sensitive work still gets independent critique, even for engineering-only plans that need no approval. Request just an engineering plan to receive it in full in chat without execution. Conditions you add at approval change acceptance and the affected critique before implementation. Full Ship never overrides narrower ticket limits.
+
 ## Hillclimb
 
 Available from `v0.1.0-beta.6`. You can request a measured improvement as part of a normal Factory task, or use `factory-hillclimb` on its own on a host that has that version installed.
