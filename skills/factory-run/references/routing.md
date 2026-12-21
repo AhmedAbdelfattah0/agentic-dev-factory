@@ -135,6 +135,7 @@ Before answering a failed or stalled worker, establish whether it has ended or i
 | Login refused or expired | a login, not a missing client: another eligible route, then "Fallback". A login check can be wrong inside a sandbox (`host-codex.md`) |
 | Network | check the access your host gives; if the error persists with access confirmed, "Fallback" |
 | Model not found or not supported there, or a tool the route lacks | choose again ("Choose"); the provider is not unavailable |
+| Any other operational error, a `server_error` at a hand-over for instance | by itself evidence about that attempt on its route: cause and wider scope stay unknown, so it shows no outage of the model or provider and is no refusal. An effect it may have had is uncertain, neither done nor absent: reconcile it at its source before repeating the work (`health.md`, "Keeping a run alive"). Then another eligible route, or "Fallback" for work that should not wait |
 | No solution or no progress on a working route | "Escalate" |
 | Sandbox, permission or approval refused | your host's rules and `SKILL.md`, "Always"; never a looser setting or another route past it |
 | Refusal under a binding policy or an owner limit | never retry, reroute or reword past it (`health.md`) |
