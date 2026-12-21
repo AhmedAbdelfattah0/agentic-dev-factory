@@ -132,7 +132,7 @@ See [Hillclimb usage](docs/USAGE.md#hillclimb) and the [upstream methods and lic
 
 - Hand-over of a failed Claude lead to Codex was shown once, with a simulated trigger. The hand-over hook also fired on a later turn of a headless session with an injected provider error.
 - The skill's hooks persist across later turns of the same session (measured headless), but not after a resume until the skill is invoked again; interactive and `--bg` sessions are untested.
-- If a handed-over Codex dies with the run unfinished, you return the lead by hand (stop its process, delete the `.handover` directory, resume). The session that handed over reports it.
+- If a handed-over Codex exits with the run unfinished, the originating session may report a verified exit if it has coverage. To return the lead, verify the named Codex process is no longer running (stop it if necessary), remove the run's `.handover` directory, then reopen the Claude session and invoke `/factory-run` again. This does not lift a Stop or Pause. See [Claude Code usage](docs/USAGE.md#claude-code).
 - A Codex-led run has no automatic hand-over.
 - A crashed interactive lead is resumed by you.
 - Visual verification of UI changes has passed in toy runs, and been seen once on a pilot ticket.

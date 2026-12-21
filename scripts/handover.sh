@@ -10,8 +10,9 @@
 # does nothing), transfers the Claude transcript with the Codex plugin and
 # starts `codex exec ... resume` in the background (workspace sandbox, network,
 # automatic approval review). It writes the thread, pid and log into that
-# directory for information. If the transfer fails or a stop appears, it
-# removes the directory. It never retries, waits on Codex or restarts anything.
+# directory for information. A stop before launch releases the hand-over;
+# a stop after launch requests termination and keeps the evidence. It never
+# retries, waits for termination or restarts anything.
 #
 # Needs: git, node, codex, the Codex plugin for Claude Code.
 # FACTORY_CODEX_COMPANION overrides where codex-companion.mjs is found.
@@ -59,7 +60,7 @@ done
 
 stop="${record%.md}.stop"
 dir="${record%.md}.handover"
-[ ! -e "$stop" ] || { note "run is stopped; nothing done"; exit 0; }
+[ ! -e "$stop" ] || { note "stop marker present; hand-over skipped"; exit 0; }
 mkdir "$dir" 2>/dev/null || { note "$dir exists; nothing done"; exit 0; }
 # The owner may remove the directory and a later failure create a new one, so
 # everything written or removed below first checks it is still this process's.
@@ -94,13 +95,13 @@ thread=$(printf '%s' "$out" | node -e '
 case "$thread" in
   ""|*[!A-Za-z0-9._-]*) give_up "transfer gave no thread id" ;;
 esac
-[ ! -e "$stop" ] || give_up "run stopped during the transfer"
+[ ! -e "$stop" ] || give_up "stop marker noticed after transfer; hand-over cancelled"
 
 log="$dir/codex.log"
 printf 'thread %s\nfrom claude %s after %s, %s\n' "$thread" "$sid" "$error" "$(date)" >"$dir/info"
 prompt="\$factory-run Continue this Factory run as its lead. You are Codex thread $thread. The Claude lead (session $sid) stopped on $error; this thread holds its conversation. The session record is $record. Follow the skill's resume rules."
 cd "$cwd" || give_up "cannot enter $cwd"
-[ ! -e "$stop" ] || give_up "run stopped before Codex started"
+[ ! -e "$stop" ] || give_up "stop marker noticed before Codex launch; hand-over cancelled"
 still_mine || give_up "the lead or state changed during the transfer"
 nohup codex exec --approve-for-me -c sandbox_workspace_write.network_access=true \
   resume "$thread" "$prompt" </dev/null >>"$log" 2>&1 &
@@ -109,6 +110,17 @@ codex_pid=$!
 owns && printf 'pid %s\nlog %s\n' "$codex_pid" "$log" >>"$dir/info"
 # A launch that dies at once is not a hand-over: give the lead back.
 sleep 5
+if [ -e "$stop" ]; then
+  if ! owns; then
+    note "stop noticed during startup; $dir was returned or replaced and is left alone"
+  elif [ "$(jobs -p %+ 2>/dev/null)" = "$codex_pid" ] && kill -TERM %+ 2>/dev/null; then
+    note "stop noticed during startup; TERM sent to Codex pid $codex_pid"
+  else
+    note "stop noticed during startup; no signal confirmed for Codex pid $codex_pid"
+  fi
+  note "cessation verification pending for Codex pid $codex_pid and its descendants; inspect the hand-over evidence"
+  exit 0
+fi
 if ! kill -0 "$codex_pid" 2>/dev/null && ! wait "$codex_pid"; then
   owns || give_up "Codex did not start"
   # One rename releases the lead and keeps the log.
@@ -116,10 +128,6 @@ if ! kill -0 "$codex_pid" 2>/dev/null && ! wait "$codex_pid"; then
   mv "$dir" "$failed" || give_up "Codex did not start and its log could not be kept"
   [ -e "$dir" ] || note "Codex did not start; see $failed/codex.log"
   exit 0
-fi
-if [ -e "$stop" ]; then
-  kill "$codex_pid" 2>/dev/null
-  give_up "run stopped while Codex was starting; process $codex_pid ended"
 fi
 owns || { note "$dir was returned or replaced while Codex was starting"; kill "$codex_pid" 2>/dev/null; exit 0; }
 note "Codex thread $thread now leads (pid $codex_pid)"

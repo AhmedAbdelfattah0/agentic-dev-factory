@@ -14,6 +14,8 @@ Settle these in one question, only for what the request leaves out: the scope (w
 
 Write in the session record: Night Mode, the owner's words, scope, priorities, stop time (with date and time zone) or condition, delivery mode and concurrency. A resume or hand-over of this run reads them there.
 
+If an already identified operation needs a backstop and the host requires an explicit owner request, include that permission once in the opening only (`health.md`, "Keeping a run alive"). Later gaps use the permitted fallback without asking.
+
 ## What it delegates
 
 - **Plan approval:** explicit delegation replaces only routine strategy approval within already approved requirements, ticket scope and architecture (`plan.md`, "Approval"). Record pre-authorisation, not personal approval. It grants no new business authority. Save required plans and independently debate each complex or sensitive task's strategy and relevant engineering before code.
@@ -29,7 +31,7 @@ The run ends at the owner's time or condition, or when no useful authorised work
 
 A pause (`continuity.md`, "Pause") neither stops the clock nor extends the window. If the stop time or condition came before the lead first saw the request, or comes during the drain, finish the drain, then apply this section instead of the pause's finish, and delete `<record>.pause` once the run is `complete`. If it comes while the run is paused, nothing wakes the run; when the owner resumes, apply this section before any work. A stop condition that became true outside the run counts the same way.
 
-At the end, start no new task, merge or deployment. Bring a step already started to a safe, verified point. A push after the stop time is allowed only to finish a step already started: that step is finished safely, nothing new starts, and unfinished work stays unpushed. A task that cannot complete its plan, checks and review in time is unfinished: keep it, do not push it or mark it ready, record it, and give up its claims (`parallel.md`). Then write the report, set the state to `complete` (also when questions remain parked: they are listed, not waited on) and end the scheduled check (`health.md`) if there is one.
+At the end, start no new task, merge or deployment. Bring a step already started to a safe, verified point. A push after the stop time is allowed only to finish a step already started: that step is finished safely, nothing new starts, and unfinished work stays unpushed. A task that cannot complete its plan, checks and review in time is unfinished: keep it, do not push it or mark it ready, record it, and give up its claims (`parallel.md`). Confirm monitor cleanup or disclose what remains (`health.md`), write the report and set the state to `complete` (also when questions remain parked: they are listed, not waited on).
 
 The delegation ends with the run. Later work in this or any other session is a normal run: nothing is pre-authorised and the set is fixed. Only a new explicit activation starts Night Mode again.
 
