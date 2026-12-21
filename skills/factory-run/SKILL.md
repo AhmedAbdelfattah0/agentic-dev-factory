@@ -1,7 +1,7 @@
 ---
 name: factory-run
 description: Run a piece of software work end to end with the Factory - understand it, implement it in its own worktree, check, get an independent review, open a pull request, get CI green, deliver it in the chosen mode and report. Use when the user invokes /factory-run or $factory-run, asks to run a task or ticket with the Factory, or resumes such a run.
-argument-hint: "<prompt | ticket | task file> | --night [scope/priorities] [until ...] [Full Ship|Manual Merge] | stop | pause | resume"
+argument-hint: "<prompt | ticket | task file> | --night [scope/priorities] [until ...] [Full Ship|Manual Merge] | stop | pause | resume [code]"
 hooks:
   PreToolUse:
     - matcher: "EnterWorktree"
@@ -36,8 +36,8 @@ hooks:
             - work announced as starting or running, with nothing started for it;
             - a finished result that has not been used;
             - authorised work still left to do, with no real obstacle.
-            In the reason, name the next action. If it truly cannot be done, the agent
-            should say why and set the state to "waiting for owner".
+            In the reason, name the next action. Use "waiting for owner" only for an
+            owner blocker. Never press for a state change or confirmation during Stop.
   StopFailure:
     - matcher: "rate_limit|billing_error|server_error|authentication_failed|model_not_found|oauth_org_not_allowed|account_on_hold|cloud_credential_error"
       hooks:
@@ -53,11 +53,18 @@ The user chose this workflow, so it drives the run even if project notes or memo
 
 ## The run
 
-**Stop, Pause and Resume are control requests, not tasks.** Handle them, including plain owner messages, on an existing run before intake: no new run, claim, classification or plan. Bind to this conversation's run, else to a record the owner names, else to the only applicable run in this project; otherwise say so and create nothing. Do not reopen a completed run or repeat effects on a duplicate control request. Stop wins and blocks dispatch before cessation is verified. Only a fresh, explicit `factory-run resume` request in the form given after confirmation can resume stopped work; “continue” cannot. Follow `references/continuity.md`, "Stop", "Pause" and "Resume".
+**Stop, Pause and Resume are controls, not tasks.** Handle them before intake, including plain owner messages. No new run, claim, classification or plan. Bind to the run the owner identifies or an unambiguous conversation or project match. For any ambiguous control ask which run; never pick the latest or select by code. Never reopen completed work or repeat effects on duplicate requests. On bare invocation or “continue”, check existing controls first: report a verified stop and its explicit Resume route (code optional), or the pending blocker, without lifting it.
+
+**Stop wins.** Cease dispatch and initiate stopping immediately. Read `references/continuity.md`, “Stop”. Record the intent and marker even as a signaller; notify the controlling lead and return `Factory run: active` unless authorised to finish Stop there. Only that lead or the owner's explicit Stop-only replacement for a verified dead ordinary lead may confirm after separate proof of cessation, state preservation and accounting for external effects. A missing session ID in `ps` proves neither exit nor authority.
+
+**Resume** requires a fresh explicit owner request after verified Stop or safe Pause, in this or a new conversation. No code needed; validate any supplied four-character code against the current stop, never ignore or fill it in. Discard early or known pre-confirmation queued requests. Follow `references/continuity.md`, “Resume”, to reconcile and restore before acting. Opening a conversation, bare invocation, “continue”, recovery or notification never lifts a stop.
+
+**After each wait and immediately before ordinary dispatch, claim, push, merge, deploy, ticket or state change**, wait for a separate read-only result confirming leadership and state permit it, no `.stop`, `.stop.lifting-*` or `.pause` and no unmatched `Stop pending:` in the record. Never check and act in one command or in parallel. Without clearance start nothing ordinary (`references/continuity.md`, “Lead”).
 
 1. **Understand and classify** complexity and severity before anything else: `references/intake.md`. Start the session record (and keep `.factory/` out of Git) before any change, and keep it current: `references/continuity.md`.
    Before choosing direct work or planning, ask for each objective: **Could evidence of benefit or harm to people change a decision in scope? What would we do without it?** If so, use [product experimentation](references/experimentation.md) without waiting to be asked; don't launch during planning or require an experiment for a definite fix.
-2. **Plan only if needed or requested** (`references/plan.md`). Before starting work on a task, planning included, claim it (`references/parallel.md`, "One owner per task"); for several tasks, a wave or a sprint, follow all of that file. Very simple low-risk implementation goes straight to code. Resolve owner choices early. Seek one complete inline strategic approval when needed, never technical sign-off. Explicit Night delegation replaces only routine strategy approval within already approved requirements, scope and architecture, not business decisions. For planned work, design each increment in depth before building it. In every mode independently debate each complex or sensitive task's strategy before approval and affected engineering before code. For planning only, deliver the requested plan inline after required critique and stop there.
+   **At every task entry**, even one task, cap one or follow-up, read `references/parallel.md`, “Order” and “One owner per task”. Before planning or work, claim exclusively or verify this run's claim. After claiming and after each park, wait for a separate read-only result following the claim pointer to that task's own claim or park entry, including its deployment and approval where applicable, before any next mutation. Keep parked claims through cleanup. For several tasks follow the whole file.
+2. **Plan only if needed or requested** (`references/plan.md`). Very simple low-risk implementation goes straight to code. Resolve owner choices early. Seek one complete inline strategic approval when needed, never technical sign-off. Explicit Night delegation replaces only routine strategy approval within already approved requirements, scope and architecture, not business decisions. For planned work, design each increment in depth before building it. In every mode independently debate each complex or sensitive task's strategy before approval and affected engineering before code. For planning only, deliver the requested plan inline after required critique and stop there.
 3. **Implement** in a new worktree and branch, then verify with the project's commands: `references/execute.md`.
 4. **Review** independently with `factory-review` and fix proven findings. Use `factory-quality` while building.
    Review also detects missed product-experimentation applicability and, when it applies, requires substantive review: [details](references/experimentation.md).
@@ -95,6 +102,10 @@ While a run is open, end every message that ends your turn with exactly one of:
 `Factory run: active` · `Factory run: waiting for owner` · `Factory run: stopped` · `Factory run: complete`
 
 While Stop is pending, report what remains to stop or verify and use `Factory run: active`, even if a stale header says stopped; this permits no ordinary work. Use `Factory run: stopped` only after confirmed Stop or safe Pause under `references/continuity.md`. Otherwise "active" includes waiting for your own background work, CI, a deploy, another session or a resource. "waiting for owner" is only for something that only the owner can give. Omit the line in turns unrelated to the run.
+
+Outside Night Mode, when only parked deployment approvals remain, build the wait report **after park and tracker writes, before setting `State: waiting for owner`**. For each retained claim get a separate read-only result: follow its pointer to that task's park entry and match it to the provider. Write state separately and read it back separately. Then report each task's pending deployment ID and approver from those results and ask the owner to notify you when granted.
+
+On return use this run before intake (`references/parallel.md`, “Deployment approval”). Repeat those reads for every retained claim. Use the results to report what still waits and what can proceed. When work can proceed, reacquire capacity, write `State: active` separately and verify it in a separate read. Close each ticket only after a separate result proves the commit serving the target covers that task's merge. Never combine proof and closure. Report the deployment and commit now serving; describe superseded deployments only as history.
 
 ## Lead
 

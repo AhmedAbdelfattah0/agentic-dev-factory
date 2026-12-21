@@ -66,7 +66,7 @@ Isolate a relay reviewer only when `factory-review`, "Isolating a relay reviewer
 
 ## Stop check
 
-Whether Codex runs the hook in this skill is not verified; assume it does not. Before ending a turn, apply `health.md` yourself.
+Whether Codex runs the hook in this skill is not verified; assume it does not. Before ending a turn, apply `health.md` yourself. On Stop, including at hand-over or return from a wait, verify cessation or report the blocker under `continuity.md`, “Stop”. While pending, `active` means stopping only: no ordinary wait, retry or Resume advice.
 
 Do not rely on a scheduled wake-up. In a disposable Codex 0.177.3 app-server probe, a paused thread goal survived a process restart and activation could start a turn immediately. That does not establish unattended recovery or safe coordination with approval, stop and hand-over. Do not activate a goal for the run. If a host continues a turn, check `continuity.md` before acting; preserve the owner's goal settings.
 
@@ -84,4 +84,4 @@ Documented Codex behaviour, not yet observed in a Factory run. A message sent wi
 
 The detached process writes output to `codex.log`, not the owner's conversation. Record the visibility gap and unanswered owner decisions for delivery through the first available owner-facing route on authorised return. Do not count log output as delivered progress, a question or approval. Park only dependent work (Night Mode parks as usual); do not create a reporting relay or wake-up.
 
-Never rewrite the `Lead:` line: the `.handover/` directory names you. Your process ends with your turn. Set `State:` truthfully before your process ends. If you cannot go on, write why in the record; set `State: waiting for owner` only when what is missing is something only the owner can give, and leave it `active` for an external wait; only the owner returns the lead.
+Never rewrite the `Lead:` line: the `.handover/` directory names you. Your process ends with your turn. Set `State:` truthfully before your process ends. If you cannot go on, write why in the record; set `State: waiting for owner` only when the owner must act, including notification when only parked deployment approvals remain outside Night Mode (`SKILL.md`). Other external waits stay `active`; only the owner returns the lead.

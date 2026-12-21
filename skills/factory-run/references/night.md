@@ -25,15 +25,17 @@ If an already identified operation needs a backstop and the host requires an exp
 
 A decision only the owner can make is parked (`SKILL.md`, "Always") and the rest continues. Hangs, failures and unavailable providers: `health.md` and `routing.md`, "Fallback". Check the stop time or condition before starting anything. A stop time never shortens or skips planning, review, security checks or testing. Never give a plan debater, reviewer or security pass the stop time, a time or length limit, or a request to hurry; if the work cannot finish in time, the task is unfinished.
 
+Before merging onto a target awaiting deployment approval, check whether the project queues, replaces or combines deployments. Assess both changes and [what recovery would preserve](delivery.md#what-would-recovery-preserve); hold an unsafe merge and continue independent work.
+
 ## End
 
-The run ends at the owner's time or condition, or when no useful authorised work is left, or all that is left is parked for the owner. However it ends, an owner stop apart, read the tracker again in a step of its own, then write the final report from what that read returned: list the items still ready, or that none are, with the time of the read. If ready work remains and time allows, the run is not over. Work waiting on CI, a deploy, a provider or another session is not the end: the run stays active (`health.md`). Owner stop works as usual (`continuity.md`, "Stop").
+The run ends at the owner's time or condition, or when no useful authorised work is left, or all that is left is parked for the owner. However it ends, an owner stop apart, read the tracker again in a step of its own, then write the final report from what that read returned: list the items still ready, or that none are, with the time of the read. If ready work remains and time allows, the run is not over. Work waiting on CI, a deploy (unless parked for external approval), a provider or another session is not the end: the run stays active (`health.md`). Owner stop works as usual (`continuity.md`, "Stop").
 
 A pause (`continuity.md`, "Pause") neither stops the clock nor extends the window. If the stop time or condition came before the lead first saw the request, or comes during the drain, finish the drain, then apply this section instead of the pause's finish, and delete `<record>.pause` once the run is `complete`. If it comes while the run is paused, nothing wakes the run; when the owner resumes, apply this section before any work. A stop condition that became true outside the run counts the same way.
 
-At the end, start no new task, merge or deployment. Bring a step already started to a safe, verified point. A push after the stop time is allowed only to finish a step already started: that step is finished safely, nothing new starts, and unfinished work stays unpushed. A task that cannot complete its plan, checks and review in time is unfinished: keep it, do not push it or mark it ready, record it, and give up its claims (`parallel.md`). Confirm monitor cleanup or disclose what remains (`health.md`), write the report and set the state to `complete` (also when questions remain parked: they are listed, not waited on).
+At the end, start no new task, merge or deployment. Bring a step already started to a safe, verified point. A push after the stop time is allowed only to finish a step already started: that step is finished safely, nothing new starts, and unfinished work stays unpushed. A task that cannot complete its plan, checks and review in time is unfinished: keep it, do not push it or mark it ready. Save unfinished work and parked follow-up in the record and report first. Only at this actual end give up all remaining task claims including parked ones, leaving unfinished tickets open. Verify and record each release in both places. Confirm monitor cleanup or disclose what remains (`health.md`), write the report and set the state to `complete` (also when questions remain parked: they are listed, not waited on).
 
-The delegation ends with the run. Later work in this or any other session is a normal run: nothing is pre-authorised and the set is fixed. Only a new explicit activation starts Night Mode again.
+The delegation ends with the run. Later work in this or any other session is a normal run: nothing is pre-authorised and the set is fixed. For explicitly authorised follow-up reconcile saved work with live ticket, deployment and ownership. Create a fresh claim pointing to the new run’s record and verify it before delivery verification or closure (`parallel.md`). Never take an existing claim. Only a new explicit activation starts Night Mode again.
 
 ## Report
 
@@ -43,4 +45,4 @@ One report for the whole window, in `<main-checkout>/.factory/reports/<id>.md` (
 - when it started and ended, and why it ended;
 - what was taken, in order and why, and what was skipped;
 - for each ticket, what `deliver.md`, "Report", asks, including plans that were pre-authorised;
-- parked decisions, unfinished work, failures and recoveries, and what the owner should do next.
+- parked decisions, unfinished work, failures and recoveries, and what the owner should do next. For each pending deployment approval name the approval, evidence retained and how a later normal run can verify delivery and close the ticket.
