@@ -1,47 +1,49 @@
 # Planning and approval
 
-Start analysis and planning at once: investigate, explore options and plan what is already clear. None of this needs approval.
+Investigate, explore alternatives and plan clear work immediately. Very simple low-risk implementation needs neither plan nor approval. Otherwise follow `intake.md` for when to plan. Planning depth follows risk; approval follows decision authority. Engineering alone needs no owner sign-off, even when complex.
 
-## How much
-
-- Very simple and low risk: no plan and no approval.
-- Complex or sensitive: always write and debate the plan before asking for approval and before code (before more code, when a task is reclassified as complex or sensitive later), even if no design question is apparent.
-- Other work that needs a plan: write it and ask for approval. Debate is optional. Skip it if there is no real design question.
+If planning is the deliverable, save and present the complete requested plan inline. For an engineering plan, apply the engineering guidance below across the requested scope now, at full depth, with required independent critique before presentation. Don't substitute a strategy summary, seek technical sign-off or proceed to execution.
 
 ## Owner choices
 
-After checking the sources in `intake.md`, ask in the conversation about unresolved owner choices that affect the proposed work: product or business behaviour, scope, acceptance, reserved values, permissions, spending, legal obligations or a genuine blocker. Say what depends on the answer and recommend an option where useful. Ask related questions together when possible; an answer may settle later questions. Never put the questions only in a file or save them for the approval request.
+Before proposing material product work, use `planning-methods.md`, “Find the decision”. Resolve known choices from the sources in `intake.md`; decide HOW yourself. Ask early only about unresolved owner decisions: behaviour, scope, acceptance, owner-reserved values, risk acceptance or architecture decisions, permissions, spending, obligations or a genuine blocker. Decide ordinary technical risks and design yourself.
 
-Apply the answers before drafting and debating the affected plan. A recommendation, silence or an answer to a different question settles nothing. If an answer is unavailable, record the open question and park only what depends on it, outside the scope put forward for approval. Continue independent work under its usual rules. In Night Mode park owner choices instead of waiting (`night.md`).
+Group related choices in the host's native question UI when it fits; otherwise send a standalone question, not a status update, file or approval request. Give concrete business options, consequences, what depends on each and your recommendation with reasons. Apply answers before debating affected work. Silence, a recommendation or an unrelated reply settles nothing. Record unanswered choices and park only dependent scope outside the proposal; continue independent work. In Night Mode park instead of asking.
 
-## The plan
+For a late question, identify what changed. If the evidence was available earlier, record the planning miss and check for related omissions. For genuinely new evidence, cite it and identify invalidated assumptions. In either case correct affected plans and dependencies; never guess a reserved answer.
 
-The plan is for a human. State the objective and what would prove it, scope and exclusions, material decisions with their sources and the owner's answers. Cover what applies: current and wanted behavior, scenarios, business rules, affected areas, approach and significant tradeoffs, security, tests, dependencies and order, risks, acceptance criteria and how to verify them, delivery mode and boundaries, and any parked work. State shared facts once and group task-specific details by task. File-level detail must not bury the point.
+## Strategy
 
-For each material criterion, name the work that will establish it and what you will observe if it holds. Check the reverse too: drop work that serves no criterion, necessary prerequisite or standing obligation. For interacting changes, uncertain targets or dependencies, or a material decision about a contract, technology, shared resource, recovery or data semantics, use `planning-methods.md`, "Plan from the proof backwards". Save the plan as `<main-checkout>/.factory/plans/<id>.md`.
+Save required plans in `<main-checkout>/.factory/plans/<id>.md`. Keep the human strategy distinct from evolving engineering detail. State shared facts once and group specifics by task:
 
-Plan how to deliver the work separately from how to execute it. Each task remains its own execution unit; what goes through delivery together need not be what deploys together. Choose the most efficient delivery unit that safely meets the objective without unjustified delay to eligible work or loss of required checks, reviews or evidence. Weigh project policy, real dependencies, risk and the costs of integration, CI, deployment and reversal. Use independent pull requests, shared deployment of separate pull requests, the project's native merge queue or an integrated batch pull request, combining them where useful. Explain why the choice fits; do not favour a particular batch size, require an integration branch or wait for a wave or sprint just to batch.
+- Goal, scope and non-goals; current and intended behaviour, scenarios, decisions with sources and owner answers; material consequences for users, operators and platform or support teams as applicable; observable acceptance including failure cases.
+- Material risks and any risk acceptance, architecture decisions or commitments reserved to the owner; dependencies, initial delivery path and limits, and parked scope. Resolve feasibility and consequential tradeoffs now, not after approval.
+
+An increment is a safe, independently provable part of one task, not a wave of tasks or a new ticket. Before splitting, map **every** parent obligation to the increments that must satisfy or protect it, including integration, activation and delivery proof. State what each head must prove and what remains outstanding. Don't split if policy requires the whole or partial delivery is unsafe. Keep incomplete paths inactive. Use as many waves or pull requests as justified without automatically creating tickets. No increment completes the parent while obligations remain.
+
+Choose delivery units separately from execution units (`parallel.md`, `deliver.md`). Each task stays distinct. Weigh policy, dependencies, risk, integration, CI, deployment and reversal costs. Explain the most efficient safe choice: separate pull requests, shared deployment, native merge queue, integrated batch or a combination. Don't delay eligible completion for batching, prescribe a batch size or integration branch, or drop checks, review or evidence. Narrower ticket limits bind even under Full Ship.
 
 ## Debate
 
-A second model, preferably from the other provider and read-only, gets the task with its comments, linked tickets and recorded decisions (`intake.md`), the criteria and the draft. It criticizes the plan and proposes alternatives. Set no word, line or size limit on its critique. Settle the points yourself on evidence. Record the debater's provider and model, the points raised, the evidence and how you settled each point in the session record. No approval is needed to debate. Plan and debate add no requirement, limit or scope.
+For **each complex or sensitive task separately**, even without an apparent design question, independently challenge strategy before seeking approval (or proceeding without it) and relevant engineering before dispatch or code. On reclassification do this before more code. One debate can cover both if both are ready. Otherwise debate is optional when useful. Neither self-assessment, owner approval nor later code review substitutes for required critique.
 
-Use `planning-methods.md`, "Challenge the plan", in that same debate. In a wave or sprint, debate each complex or sensitive task's plan separately before asking for the single approval. A single-model assessment, a later code review or the owner's approval cannot replace the debate. Before implementing a complex or sensitive task yourself or dispatching it, check that the session record shows that task's debate.
+1. Start with a deep plan. Give a second model, preferably from the other provider and read-only, the actual revision, task, comments, links, decisions, criteria and evidence. Use `planning-methods.md`, “Challenge the plan”, including alternatives. Don't limit the critique. Settle findings on evidence and incorporate resolutions.
+2. Where revision is needed, have the independent debater assess the revised plan and affected conclusions, including dependent tasks. Reuse what still holds. Return missing choices to “Owner choices”.
 
-If debate exposes a missing owner choice, return to "Owner choices". When an answer or new evidence changes a premise, revisit the affected conclusions with the debater, including those of dependent tasks. Keep the rest. Incorporate the resolutions into the plan.
+If material problems remain or appear at that second assessment, **even with different causes**, stop ordinary revision cycles. Trace each to evidence: which assumption or omission led to it, why the earlier challenge missed it and what else it affects. Change approach materially or shrink the increment safely without dropping obligations. Have the independent debater verify the diagnosis, remedy and affected conclusions against the evidence. Don't reset rounds on a rename, split or handover, loop on rewrites or proceed on unresolved risk. Park unsafe work if no verified path remains. This planning RCA is neither a cap on investigation nor the code review rule.
+
+Record debate evidence under `continuity.md`. Check coverage of the actual task and revision before approval and before implementation; an earlier verdict alone isn't coverage.
 
 ## Approval
 
-Unless pre-authorised below, show the **complete saved plan in the conversation** after clarification and any required debate. The owner must not need to open a file or reconstruct the plan from earlier messages. A summary, link or list of changes is not the plan. If it takes several messages, finish presenting it before asking. Check that no material owner choice remains open inside the proposed scope.
+For material product strategy or commitments requiring owner approval, show the **complete saved strategy inline** after clarification and required debate. No material owner choice may remain open inside it. A summary, link or earlier messages won't do. Finish presenting it before asking **once** for the consolidated strategy across tasks. Wait only on what it covers. Native plan mode must show it all without a second prompt. Tool permission isn't approval.
 
-Ask **once** for approval of that final plan and wait for it before implementing the work it covers. In a wave or sprint, one approval covers all the plans that need it, and tasks that need no plan do not wait for it. Use native plan mode only if it can show the whole plan without a second prompt. A tool permission prompt is not this approval.
+Only explicit Night Mode delegation replaces routine strategy approval within already approved requirements, ticket scope and architecture (`night.md`). Don't ask; write `pre-authorised by owner delegation` in the plan, never `approved by the owner`. No new business authority follows; park reserved choices and keep required debate.
 
-Plans are pre-authorised only when the owner explicitly starts Night Mode for this run (`night.md`). In that case, do not ask. Write `pre-authorised by owner delegation` in the plan file, never `approved by the owner`. The delegation covers only a plan inside the approved requirements, the ticket scope and the architecture. Anything outside them is a decision for the owner.
+A reply approves only what it names. Feedback alone isn't approval. Preserve the exact authorised revision and reply. Turn conditions, **including those given with approval**, into acceptance criteria and proof. Update affected strategy, engineering and dependencies and repeat affected independent critique before dispatch, not just the builder brief. Honour clear conditional approval within its terms. If revised authority is needed, save and present the whole revised strategy again. A later answer never adds explicitly excluded work; leave it for a separately authorised follow-up.
 
-Add nothing to the functional scope that no requirement, acceptance criterion, project rule, engineering necessity or owner decision supports; a reviewer suggestion alone is not one.
+## Engineering for the current increment
 
-A reply approves only what it names. Clarification or feedback alone is not approval. Investigate new information, update affected decisions and debate, then save and show the **whole revised plan** when seeking approval again. Record which version was authorised and how in the session record. Keep the approved version identifiable.
+Before building each planned increment, check current code, dependencies and evidence. Reuse valid conclusions; plan only new or affected parts, at full depth. Use `planning-methods.md`, “Plan from the proof backwards”. Resolve applicable interfaces, invariants, edge cases, migration and recovery, security and integration. Map each criterion to work and observable proof, including negative tests. Drop work serving no criterion, necessary prerequisite or standing obligation. Neither a plan nor debate creates requirements.
 
-Include newly clarified work in the consolidated plan before approval. A later answer cannot extend an approval to work explicitly excluded from it: leave excluded work needing a plan for a separately authorised follow-up. This does not hold up work already authorised.
-
-After approval, carry on to delivery. Change the technical approach when you need to without asking again; ask only if the goal or functional scope would change.
+As evidence changes, revise the method, order or split within authority without asking. Save the changes and revisit affected debate before further implementation. Keep every applicable verification, review and delivery obligation. Return only changed goals, functional scope or reserved decisions to the owner.

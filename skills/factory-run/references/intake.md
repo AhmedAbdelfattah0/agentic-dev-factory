@@ -21,7 +21,7 @@ Compare current and wanted behaviour. Write down the objective, acceptance crite
 
 If intake or planning reveals a material engineering risk or a decision about what to simplify, use `factory-quality`, including its simplification method (`factory-quality/references/simplification.md`), before settling the approach.
 
-When plausible readings lead to different outcomes, use `planning-methods.md`, "Find the decision", before asking. For several tasks, a wave or a sprint: `parallel.md`.
+For material product work or plausible readings with different outcomes, use `planning-methods.md`, "Find the decision", before asking or proposing approval. For several tasks, a wave or a sprint: `parallel.md`.
 
 If the work involves a performance or reliability claim, a material risk to either, a change to how durable jobs resume or readers handle stored data, or a change to how the application is observed, use [measurement](measurement.md) before planning or implementing directly. Establish the target, workload, denominator and safeguards before changing the affected path. For comparisons, establish the baseline too. Pass these and the relevant guidance to whoever works on it. If the impact first appears later, do this then, before the next affected change. Otherwise no measurement exercise is needed.
 
@@ -38,8 +38,8 @@ Judge two things from context, not from the size of the text or diff:
 
 A change to how money or permissions are computed or decided (a total or a sum included) is sensitive, however small.
 
-Record both with the reason. Very simple and low risk: implement directly. Complex or sensitive: plan. In between: plan when a plan would change what you build. Reclassify as soon as the facts change, and adjust planning, model choice, checks and review depth to match, keeping the work already done; if goal and scope are the same, continue without a new approval.
+Record both with the reason. Very simple and low risk: implement directly. Complex or sensitive: plan. In between: plan for material product decisions or when a plan would change what you build. Reclassify as soon as the facts change, and adjust planning, model choice, checks and review depth before further work. Keep valid work and approvals within their authority; reclassification alone needs no approval.
 
 ## Delivery mode
 
-Manual Merge or Full Ship (`deliver.md`). If the request does not say, ask once for the whole session, in your first message to the owner, and keep working: nothing differs before the pull request is ready. Choosing Full Ship authorises the merge and the ticket update; a deployment still follows the project's release policy. Without an answer, never merge. A reply that does not say which option it accepts never authorises merging or deploying. An unclear reply also never lifts a restriction the owner set, such as which models or providers to use.
+Manual Merge or Full Ship (`deliver.md`). If the request does not say, ask once for the whole session, in your first message to the owner, and keep working: nothing differs before the pull request is ready. Full Ship authorises merge and ticket update only within each ticket's narrower limits; deployment still follows project policy and those limits. Without an answer, never merge. A reply that does not say which option it accepts never authorises merging or deploying. An unclear reply also never lifts a restriction the owner set, such as which models or providers to use.

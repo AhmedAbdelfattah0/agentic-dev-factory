@@ -12,7 +12,7 @@ The new worktree has no untracked files: install dependencies the project's way,
 
 ## Work from the outcome
 
-Before dispatch, after a significant result or failure, when returning to work and before declaring a blocker, check authority first (`continuity.md`); a goal never grants permission. Compare current evidence with the intended behaviour and constraints in the approved plan, or the intake criteria for direct work. Identify what is still owed, not just what was started. Do the work each applicable mandatory skill calls for. Loading or invoking the skill is not proof; use evidence that fits the scope, revision and conditions.
+Before dispatch, after a significant result or failure, when returning to work and before declaring a blocker, check authority first (`continuity.md`); a goal never grants permission. Compare current evidence with the authorised criteria, conditions and ticket limits. Before dispatch or coding each planned increment, check `plan.md` for current engineering decisions and required debate covering this revision. Identify what is still owed, not just what was started. Do the work each applicable mandatory skill calls for. Loading or invoking the skill is not proof; use evidence that fits the scope, revision and conditions.
 
 Keep criterion status, delivery readiness and run state distinct. Note the open obligation and the next authorised action that can satisfy it or clear the blocker in the existing session record. Block only what depends on the gap. Continue eligible independent work within and across tasks; follow `parallel.md` for parking and slot release. Don't declare the run blocked while authorised mandatory work can proceed.
 

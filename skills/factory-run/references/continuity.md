@@ -18,8 +18,8 @@ When the owner rules out Codex, or limits which providers may see the work, add 
 Keep `State:` the same as the run state line. Update this working note when a decision, dispatch, result, blocker or external action changes what comes next, and before yielding. Keep it short; point to the detail:
 
 - objective, references, acceptance criteria and which remain open;
-- classification, delivery mode, plan file, revision awaiting approval or exact revision authorised and how;
-- for each task's planning debate, the debater's provider and model, points raised, evidence and how each point was settled;
+- classification, delivery limits, plan file, strategic revision pending or authorised and how, conditions and affected criteria;
+- per task, strategy or increment and revision debated, independent model and provider, rounds, findings, evidence, resolutions and any planning RCA and independent verification; note which conclusions still apply;
 - with several tasks, each task's status;
 - who did what (`routing.md`, "Record"), workers still running, where their results are and which you have yet to act on;
 - base, branch, worktree, commits;

@@ -42,7 +42,7 @@ flowchart LR
 ```
 
 - **Reads your project.** Commands, rules, CI and release policy come from the repository, not from a Factory config file.
-- **Asks only what it must.** One approval of the final plan when needed. It looks for recorded decisions before asking, makes engineering decisions itself and parks unresolved owner decisions.
+- **Asks only what it must.** It checks recorded decisions first. The next-release candidate (not `v0.1.0-beta.6`) asks for one strategic approval when needed, never engineering sign-off. Unresolved choices hold up only dependent work.
 - **Reviews independently.** Across providers when both are installed; two reviewers for sensitive or complex work, their findings settled by a separate adjudicator; each finding is checked before anything is changed. After a second review round, further repair needs a root cause analysis of the process and covers blockers only; valid non-blockers become linked follow-ups. These two review rules are candidates for the next release, not in v0.1.0-beta.6 and not yet shown on a real run.
 - **Checks security** when a change has security impact, including attacks on a disposable instance.
 - **Runs tasks in parallel** in separate worktrees, with sessions coordinating through plain files. In Full Ship, a merged task still occupies a slot until delivery, unless parked.
@@ -55,7 +55,7 @@ flowchart LR
 |---|---|
 | **Manual Merge** | a reviewed pull request with its CI passing; you merge |
 | **Full Ship** | merged, delivered as your release policy allows, ticket closed only when delivery and every acceptance criterion are verified |
-| **Night Mode** (`--night`) | unattended, inside a scope you give; engineering plans go ahead, your decisions are parked |
+| **Night Mode** (`--night`) | unattended within your scope; your decisions are parked. In the next-release candidate (not `v0.1.0-beta.6`), delegation replaces only routine strategy approval within already approved requirements, scope and architecture. |
 
 ## Install
 
