@@ -1,7 +1,7 @@
 ---
 name: factory-run
 description: Run a piece of software work end to end with the Factory - understand it, implement it in its own worktree, check, get an independent review, open a pull request, get CI green, deliver it in the chosen mode and report. Use when the user invokes /factory-run or $factory-run, asks to run a task or ticket with the Factory, or resumes such a run.
-argument-hint: "<prompt | ticket | task file> | --night [scope/priorities] [until ...] [Full Ship|Manual Merge] | pause | resume"
+argument-hint: "<prompt | ticket | task file> | --night [scope/priorities] [until ...] [Full Ship|Manual Merge] | stop | pause | resume"
 hooks:
   PreToolUse:
     - matcher: "EnterWorktree"
@@ -19,10 +19,16 @@ hooks:
             Judge only from this input, mainly last_assistant_message.
             A Factory run reports its state on a line starting "Factory run:".
 
+            A pending owner Stop is not ordinary active work. If the message says
+            dispatch has ceased and what cancellation or verification is pending
+            or blocked, return {"ok": true}. If the message instead proposes
+            ordinary work during Stop, return {"ok": false, "reason": "Follow Stop only; do not dispatch ordinary work."}.
+            Never treat a stop marker as verified cessation.
+
             Return {"ok": true} when any of these holds:
             - there is no "Factory run:" line, so this is not about an active run;
             - the state is "waiting for owner", "stopped" or "complete";
-            - background_tasks or session_crons hold the work the message is waiting for;
+            - background_tasks or session_crons cover the actual operation being waited on;
             - stop_hook_active is true and the message explains why it cannot go on;
             - you are unsure.
 
@@ -47,7 +53,7 @@ The user chose this workflow, so it drives the run even if project notes or memo
 
 ## The run
 
-**`pause` and `resume` are control requests, not tasks.** When the request after the skill name is `pause` or `resume`, or the owner asks the same in a plain message (for example "factory-run pause"), act on an existing run before intake: no new run, claim, classification or plan. Bind it to this conversation's run, else to a record the owner names, else to the only run in this project it can apply to; otherwise say so and create nothing. A repeat changes nothing, and a completed run is not reopened. A stopped run continues only on the owner's `resume`: any other invocation or prompt on it only reports that it is stopped and that `factory-run resume` continues it. Follow `references/continuity.md`, "Pause" and "Resume".
+**Stop, Pause and Resume are control requests, not tasks.** Handle them, including plain owner messages, on an existing run before intake: no new run, claim, classification or plan. Bind to this conversation's run, else to a record the owner names, else to the only applicable run in this project; otherwise say so and create nothing. Do not reopen a completed run or repeat effects on a duplicate control request. Stop wins and blocks dispatch before cessation is verified. Only a fresh, explicit `factory-run resume` request in the form given after confirmation can resume stopped work; “continue” cannot. Follow `references/continuity.md`, "Stop", "Pause" and "Resume".
 
 1. **Understand and classify** complexity and severity before anything else: `references/intake.md`. Start the session record (and keep `.factory/` out of Git) before any change, and keep it current: `references/continuity.md`.
    Before choosing direct work or planning, ask for each objective: **Could evidence of benefit or harm to people change a decision in scope? What would we do without it?** If so, use [product experimentation](references/experimentation.md) without waiting to be asked; don't launch during planning or require an experiment for a definite fix.
@@ -63,7 +69,7 @@ Reassess product-experimentation applicability whenever new evidence, delegation
 
 **Night Mode**, only when the owner explicitly asks for it (`--night`): also read `references/night.md`.
 
-Also: `references/continuity.md` (record, stop, pause, resume), `references/health.md` (when something hangs or repeats), `references/routing.md` (which model does what), and your host: `references/host-claude.md` or `references/host-codex.md`.
+Also: `references/continuity.md` (record, stop, pause, resume), `references/health.md` (completion, waits and recovery), `references/routing.md` (which model does what), and the guide for the program hosting this session, not its model: `references/host-claude.md` for Claude Code or `references/host-codex.md` for Codex. On other hosts use their supported tools under `references/health.md`.
 
 On hand-over, resume, delivery, pause or stop follow `references/continuity.md`; for a comparison on hand-over, resume or delivery also [reconcile actual state](references/experiment-operations.md) first. An owner stop is never delayed by it: no experiment actions until the owner resumes. No mode grants experiment permissions.
 
@@ -75,9 +81,10 @@ On hand-over, resume, delivery, pause or stop follow `references/continuity.md`;
 - Never claim a check, review or delivery step that did not happen. Report an action as done only after you have seen its effect (the commit, the running process, the changed status); say plainly when it is still in progress or has failed.
 - Before repeating a push, pull request, merge, deploy or ticket change, look at what already exists.
 - Before saying that only the owner can give something (a permission, an approval, access), read its current state and try the authorised tools and permissions you have, and record what you checked. Never get around an approval the owner or the project requires.
-- When only the owner can settle something, record the question, park only the work that depends on it, continue the rest and list it in the report. The run waits for the owner only when nothing else can proceed.
-- While a run is active, give a short status when work changes state or a wait continues, without stopping work. Keep updates short and readable, and answer status questions without stopping the work.
-- Before ending any turn while the run is active, follow `references/health.md`, "Keeping a run alive".
+- Discover owner-only choices early and ask as soon as there is an owner-facing channel, separately from progress and strategic approval. Follow [Owner choices](references/plan.md#owner-choices): group related options, consequences, dependencies and your recommendation in the host's native question UI when it fits, otherwise in a standalone message. Without that channel, queue unanswered questions in the run record for presentation there, without assuming delivery. Park only dependent work and continue the rest; in Night Mode park rather than ask. Wait for the owner only when nothing else can proceed. Seek one consolidated strategic approval when required, never engineering sign-off.
+- While the run is active and an owner-facing channel is available, the lead writes concise, unsolicited conversational updates between tool calls: at meaningful transitions, before long waits and at proportionate intervals during extended work even if nothing has closed. Group related work by phase or task: what finished, what is happening, what remains and any real blocker or last verified state. Avoid duplicate chatter, distinguish evidence from estimates and make no unsupported promises. Records, tracker comments, tool output and the run state line are not these updates. Disclose any visibility gap at the first available owner-facing route. Answer status questions without stopping work; do not dispatch agents, call tools, reload references or schedule wakes just to report.
+- Before waiting or ending an active turn, follow `references/health.md`, "Keeping a run alive". On authorised return reconcile coverage as `references/continuity.md`, "Picking up work", says.
+- On normal completion verify run monitor cleanup and disclose any unresolved coverage or cleanup limits before reporting (`references/health.md`).
 - While a pause is pending (`<record>.pause`), it overrides all ordinary progress, slot refill included (`references/parallel.md`): only the drain to a safe point continues. Hand-over, compaction, recovery and wake-ups are not a resume (`references/continuity.md`, "Pause").
 
 ## Run state line
@@ -86,11 +93,11 @@ While a run is open, end every message that ends your turn with exactly one of:
 
 `Factory run: active` · `Factory run: waiting for owner` · `Factory run: stopped` · `Factory run: complete`
 
-"active" includes waiting for your own background work, CI, a deploy, another session or a resource. "waiting for owner" is only for something that only the owner can give. Omit the line in turns unrelated to the run.
+While Stop is pending, report what remains to stop or verify and use `Factory run: active`, even if a stale header says stopped; this permits no ordinary work. Use `Factory run: stopped` only after confirmed Stop or safe Pause under `references/continuity.md`. Otherwise "active" includes waiting for your own background work, CI, a deploy, another session or a resource. "waiting for owner" is only for something that only the owner can give. Omit the line in turns unrelated to the run.
 
 ## Lead
 
-This Claude session's id is `${CLAUDE_SESSION_ID}` (in Codex this stays unfilled). Only the lead acts on a run: `references/continuity.md`, "Lead".
+This Claude session's id is `${CLAUDE_SESSION_ID}` (in Codex this stays unfilled). Only the lead does ordinary work on a run; for control requests and the hand-over exit observer see `references/continuity.md`, "Lead".
 
 ## This version
 

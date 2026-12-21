@@ -44,7 +44,7 @@ On Windows use `npx` or a clone; `install.sh` is for macOS, Linux and WSL. In Po
 /factory-run <request>
 ```
 
-After resuming a session, invoke `/factory-run` again to reload the skill and its hooks. This continues an active run; a paused or stopped run only reports that it is stopped, and continues only with `/factory-run resume` ([below](#pausing-stopping-and-resuming)). The skill registers its own hooks: it denies the `EnterWorktree` tool (which would prompt you mid-run) and checks before a turn ends that the run is not being abandoned. The check uses a small model on your account. The skill's hooks cover the invoking turn and later turns of the same session (measured headless), but not a resumed session until you invoke the skill again; an idle run is woken by a scheduled check the run creates.
+After resuming a session, invoke `/factory-run` again to reload the skill and its hooks. Follow [Pausing, stopping and resuming](#pausing-stopping-and-resuming) for a paused or stopped run. The skill denies the `EnterWorktree` tool (which would prompt you mid-run) and checks before a turn ends that the run is not being abandoned. The check uses a small model on your account. The skill's hooks cover the invoking turn and later turns of the same session (measured headless), but not a resumed session until you invoke the skill again. The Stop check does not wake an idle session.
 
 The skill also registers the failure hook that can hand the run, with its conversation, to Codex (see the warning in the README).
 
@@ -54,7 +54,7 @@ Unattended background run, with the experimental hand-over to Codex also registe
 claude --bg --settings /path/to/agentic-dev-factory/settings/factory-hooks.json '/factory-run <request>'
 ```
 
-Hand-over needs the Codex CLI and the Codex plugin for Claude Code, and macOS or Linux. If the handed-over Codex dies with the run unfinished, return the lead by hand: stop its process, delete `.factory/sessions/<run>.handover/`, then resume your Claude session and invoke `/factory-run` again, which returns the lead to it. If the run is paused or stopped, that only reports so; continue it with `/factory-run resume`. A run you ruled Codex out of is never handed over.
+Hand-over needs the Codex CLI and the Codex plugin for Claude Code, and macOS or Linux. If the handed-over Codex exits with the run unfinished, the originating session may report a verified exit if it has coverage; it never takes over automatically. To return the lead, verify the named Codex process is no longer running (stop it if necessary), delete `.factory/sessions/<run>.handover/`, then reopen your Claude session and invoke `/factory-run` again. This does not lift a [Stop or Pause](#pausing-stopping-and-resuming). A run you ruled Codex out of is never handed over.
 
 ## Codex
 
@@ -69,9 +69,15 @@ Do not use `danger-full-access`.
 
 A Codex-led run has no automatic hand-over.
 
+## Progress and unattended waits (next-release candidate, not `v0.1.0-beta.6`)
+
+When an owner-facing conversation is available, the lead posts short, grouped updates without being asked: at meaningful changes, before long waits and at intervals suited to extended work, even without a new result. Detached Codex hand-over writes to a log, not your conversation. The Factory records that gap and any unanswered decisions for the first available owner-facing route; it does not assume the log reached you.
+
+The Factory uses the host program's reliable completion features first. A specific operation may need a backstop in the same session, only with a host-enforced bound and permission. There is no recurring run-wide check. If the host requires you to ask for the backstop explicitly, the lead asks once (only at the opening in Night Mode). Without that coverage the lead uses bounded checks when useful and tells you what is uncovered. It accounts for outstanding waits at the final check or next authorised return if a check or notice was missed. Don't rely on a reminder to interrupt work, wake a frozen lead or resume stopped work.
+
 ## What you approve (next-release candidate, not `v0.1.0-beta.6`)
 
-On either host, the Factory checks prior decisions and asks unresolved business questions together, separately from status. When approval is needed, you see the whole saved strategy in chat: goal, scope and exclusions, behaviour and answers, material consequences for users, operators and platform or support teams, acceptance, material risks, decisions and commitments reserved to you (including risk acceptance or architecture where applicable), dependencies, initial delivery path and parked work. Approve that strategy once, not each technical plan or pull request.
+On either host, the Factory checks prior decisions and, when it can reach you, asks unresolved business questions together, separately from status. If it cannot, it records them and parks dependent work; Night Mode parks rather than asking. When approval is needed, the Factory presents the whole saved strategy in chat before asking: goal, scope and exclusions, behaviour and answers, material consequences for users, operators and platform or support teams, acceptance, material risks, decisions and commitments reserved to you (including risk acceptance or architecture where applicable), dependencies, initial delivery path and parked work. Approve that strategy once, not each technical plan or pull request.
 
 Explicit Night Mode delegation replaces only routine strategy approval within already approved requirements, scope and architecture. It grants no new business authority. Very simple low-risk implementation needs no plan. Complex or sensitive work still gets independent critique, even for engineering-only plans that need no approval. Request just an engineering plan to receive it in full in chat without execution. Conditions you add at approval change acceptance and the affected critique before implementation. Full Ship never overrides narrower ticket limits.
 
@@ -180,8 +186,8 @@ A busy lead may not see a command until its turn ends. To reach it sooner, send 
 
 A pause keeps claims, worktrees, branches and pull requests, changes no ticket, does not stop an active product experiment's exposure, and neither stops nor extends a Night Mode window. It survives hand-over, compaction and crash recovery, and nothing resumes the run but you.
 
-**Resume** with `/factory-run resume` or `$factory-run resume` in the run's conversation (after the host's own resume if that session ended). Nothing else continues a paused or stopped run: invoking the skill again, asking it to continue, a hand-over or a scheduled check only reports that it is stopped. The run stays stopped while it checks what changed: branches, your edits, the base, the pull request, CI, the ticket, claims and the Factory version. If it cannot continue safely it says exactly what is missing. Work and evidence that still apply are reused.
+**Resume** only after the Factory confirms a Stop or safe Pause. Send a fresh `/factory-run resume` (Claude Code), `$factory-run resume` (Codex), or plain `factory-run resume`, using the exact form in the confirmation, including its current token if required. A request sent before confirmation is not saved for later. “Continue”, reopening, hand-over and reminders cannot resume the run; repeating a successful Resume does not repeat work. The Factory checks what changed before continuing and names anything that blocks it.
 
-**Stop** is immediate: tell any session on the run to stop. It writes a stop marker that other sessions and the hand-over respect; the session running the work stops its workers, and a session that cannot reports what is still running. A stop always wins over a pause. If you stop a run at the very moment it is resuming, check that it then says it is stopped; two sessions acting in the same instant are not fully protected.
+**Stop** takes precedence over Pause and Resume. Tell any session on the run to stop. It ceases dispatch and starts stopping the work it controls, including monitors. A marker or acknowledgement does not prove cessation. The Factory keeps your work, reports external effects it cannot stop, and confirms Stop only after verifying cessation of controlled work. Until then it reports what is pending, not `Factory run: stopped`.
 
 Returning the lead from a handed-over Codex is a separate step: see [Claude Code](#claude-code).

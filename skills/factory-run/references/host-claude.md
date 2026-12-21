@@ -2,7 +2,7 @@
 
 - Claude workers: the `Agent` tool with an explicit `model`, not a fork when independence matters.
 - Long commands and relay runs: Bash with `run_in_background`; you are notified when they end.
-- Keep the existing Stop check and single scheduled check (`health.md`). Do not start `/goal` alongside them or replace an owner's goal. Their interaction is unverified. If a host goal continues or ends, check run authority and actual evidence (`continuity.md`); a transcript judgement cannot establish delivery.
+- Keep the existing Stop check. Prefer native background completion and follow `health.md` for any operation-specific coverage gap; a hook is not a wake-up. Do not start `/goal` for the run or replace an owner's goal. If a host goal continues or ends, check run authority and actual evidence (`continuity.md`); a transcript judgement cannot establish delivery.
 
 ## Codex relay
 
@@ -61,4 +61,4 @@ Hooks passed this way survived a supervisor restart in an earlier test; `StopFai
 
 ## Pausing a busy lead
 
-Documented Claude Code behaviour, not yet observed in a Factory run. A slash command such as `/factory-run pause` typed while Claude works waits until the turn ends, and the Factory's Stop check can extend that turn. A plain message ("factory-run pause") typed while Claude runs tools reaches it within the same turn, once those tool calls finish; treat it as the owner's pause request (`SKILL.md`). `Ctrl+Enter` is not a general safe route: it can interrupt the turn. Another session on the run can also take the request and write it for the lead (`continuity.md`, "Pause"). A long foreground call delays the lead's acknowledgement, so keep long work in the background with the scheduled check (`health.md`). No delivery time is promised.
+Documented Claude Code behaviour, not yet observed in a Factory run. A slash command such as `/factory-run pause` typed while Claude works waits until the turn ends, and the Factory's Stop check can extend that turn. A plain message ("factory-run pause") typed while Claude runs tools reaches it within the same turn, once those tool calls finish; treat it as the owner's pause request (`SKILL.md`). `Ctrl+Enter` is not a general safe route: it can interrupt the turn. Another session on the run can also take the request and write it for the lead (`continuity.md`, "Pause"). Prefer native background completion for long work (`health.md`). No delivery time is promised.

@@ -73,6 +73,15 @@ no_op() { # name
   check "$1: neither stub called" '[ ! -e "$STUB_DIR/companion.args" ] && [ ! -e "$STUB_DIR/codex.args" ]'
 }
 wait_codex() { for _ in 1 2 3 4 5 6 7 8 9 10; do [ -e "$STUB_DIR/codex.args" ] && break; sleep 0.5; done; }
+wait_stub_exit() {
+  local pid
+  pid=$(cat "$STUB_DIR/stub.pid") || return 1
+  for _ in 1 2 3 4 5 6 7 8 9 10; do
+    kill -0 "$pid" 2>/dev/null || return 0
+    sleep 0.2
+  done
+  return 1
+}
 
 new_case stopped
 write_record "claude $sid" stopped
@@ -185,15 +194,52 @@ check "codex dies at launch: failure log kept" 'ls "${record%.md}".handover-fail
 
 new_case stopped-while-codex-starts
 write_record "claude $sid" active
-printf '#!/usr/bin/env bash\ntouch "%s"\necho $$ >"%s/stub.pid"; exec sleep 60\n' "$stopfile" "$STUB_DIR" >"$bin/codex"; chmod +x "$bin/codex"
+printf '#!/usr/bin/env bash\necho $$ >"%s/stub.pid"; echo "startup output"; touch "%s"; exec sleep 20\n' "$STUB_DIR" "$stopfile" >"$bin/codex"; chmod +x "$bin/codex"
 run_hook rate_limit
-check "stop while starting: hand-over directory removed" '[ ! -e "$hdir" ]'
-check "stop while starting: no codex left running" '! kill -0 "$(cat "$STUB_DIR/stub.pid")" 2>/dev/null'
+check "stop while starting: thread, pid and log kept" 'grep -qx "thread $thread" "$hdir/info" && grep -qx "pid $(cat "$STUB_DIR/stub.pid")" "$hdir/info" && grep -qx "startup output" "$hdir/codex.log"'
+check "stop while starting: no codex left running" 'wait_stub_exit'
+
+new_case codex-does-not-exit-on-term
+write_record "claude $sid" active
+cat >"$bin/codex" <<'EOF'
+#!/usr/bin/env node
+const fs = require('node:fs');
+const dir = process.env.STUB_DIR;
+process.on('SIGTERM', () => fs.writeFileSync(dir + '/term', ''));
+setInterval(() => { if (fs.existsSync(dir + '/release')) process.exit(0); }, 100);
+setTimeout(() => process.exit(1), 20000);
+console.log('startup output');
+fs.writeFileSync(dir + '/stub.pid', String(process.pid));
+fs.writeFileSync(process.env.STUB_STOP_AT_START, '');
+EOF
+chmod +x "$bin/codex"
+STUB_STOP_AT_START="$stopfile" run_hook rate_limit
+check "stop while starting with TERM ignored: child received TERM and is still alive" \
+  'for _ in 1 2 3 4 5 6 7 8 9 10; do [ ! -f "$STUB_DIR/term" ] || break; sleep 0.1; done; [ -f "$STUB_DIR/term" ] && kill -0 "$(cat "$STUB_DIR/stub.pid")" 2>/dev/null'
+check "stop while starting with TERM ignored: identity and log retained; cessation pending" \
+  'grep -qx "thread $thread" "$hdir/info" && grep -qx "pid $(cat "$STUB_DIR/stub.pid")" "$hdir/info" && grep -qx "startup output" "$hdir/codex.log" && grep -q "verification pending.*descendants" "$case_dir/stderr"'
+: >"$STUB_DIR/release"
+check "TERM fixture released: no codex left running" 'wait_stub_exit'
 
 new_case replaced-while-codex-starts
 write_record "claude $sid" active
 printf '#!/usr/bin/env bash\nrm -rf "%s"; mkdir "%s"; echo other >"%s/owner"; echo keep >"%s/info"\nexit 1\n' "$hdir" "$hdir" "$hdir" "$hdir" >"$bin/codex"; chmod +x "$bin/codex"
 run_hook rate_limit
 check "replaced while starting: newer hand-over left alone" '[ "$(cat "$hdir/owner")" = other ] && [ "$(cat "$hdir/info")" = keep ]'
+
+# ASTF-262: losing the directory does not release the hook's own child.
+new_case stopped-and-replaced-while-codex-starts
+write_record "claude $sid" active
+replacement="$case_dir/replacement"
+mkdir "$replacement"
+printf 'other\n' >"$replacement/owner"
+printf 'keep info\n' >"$replacement/info"
+printf 'keep log\n' >"$replacement/codex.log"
+printf '#!/usr/bin/env bash\necho $$ >"%s/stub.pid"\nmv "%s" "%s/original" && cp -R "%s" "%s" && touch "%s" || exit 1\nexec sleep 15\n' \
+  "$STUB_DIR" "$hdir" "$case_dir" "$replacement" "$hdir" "$stopfile" >"$bin/codex"
+chmod +x "$bin/codex"
+run_hook rate_limit
+check "stop with replacement: replacement directory and stop marker kept" '[ -f "$stopfile" ] && diff -r "$replacement" "$hdir"'
+check "stop with replacement: original child exited" 'wait_stub_exit'
 
 if [ "$fails" -eq 0 ]; then echo "all passed"; else echo "$fails failed"; exit 1; fi
