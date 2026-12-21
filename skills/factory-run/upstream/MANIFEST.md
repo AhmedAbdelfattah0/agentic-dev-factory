@@ -12,7 +12,7 @@ Ideas only, no copied text: [mattpocock/skills at 0cf239c](https://github.com/ma
 
 ## Method sources, ideas only
 
-Packs A–E cite these projects at pinned commits for a method, a failure mode or an example. No text, code or data is copied or vendored; each licence is read from the repository at that commit and noted so the claim can be checked, except where a row says it is still to be verified. Papers cited by DOI or arXiv are citations and have no row.
+The Factory cites these projects at pinned commits for a method, a failure mode or an example. No text, code or data is copied or vendored; each licence is read from the repository at that commit and noted so the claim can be checked, except where a row says it is still to be verified. Papers cited by DOI or arXiv are citations and have no row.
 
 | Source | Used by pack and file | Licence |
 |---|---|---|
@@ -53,6 +53,8 @@ Packs A–E cite these projects at pinned commits for a method, a failure mode o
 | [spotify/confidence 0f12dd3](https://github.com/spotify/confidence/tree/0f12dd39afd15c48baf24e9d28fcbe72a905bb53) | E experiment-inference.md | Apache-2.0 |
 | [statsmodels/statsmodels 278ff99](https://github.com/statsmodels/statsmodels/tree/278ff9950636cdd4939b4055e339a8e681d79cab) | E | BSD-3-Clause (LICENSE.txt, multiple copyright holders) |
 | [tw-experimentation 0.1.2.4 (PyPI)](https://pypi.org/project/tw-experimentation/0.1.2.4/#files) | E | Licence to verify: the package metadata on PyPI gives none; the pack records Apache-2.0 from the source archive (SHA-256 recorded there). Not confirmed here. No text copied |
+| [AhmedAbdelfattah0/ai-agent-skills e3e1a83](https://github.com/AhmedAbdelfattah0/ai-agent-skills/tree/e3e1a83) (logger/restorer last changed at [bce7c22](https://github.com/AhmedAbdelfattah0/ai-agent-skills/commit/bce7c22)) | continuity.md: decisions with reasons, deferred items and next steps; heading-bounded reads adapted to anchored labels and their entry ranges. No separate write or skill invocation | MIT, (c) 2026 AhmedAbdelfattah0 |
+| [obra/episodic-memory a432bcbf](https://github.com/obra/episodic-memory/tree/a432bcbf) | continuity.md: short result with a source path and line range, not transcript archiving, a database or embeddings | MIT, (c) 2025 Jesse Vincent |
 
 ## Refreshing
 
