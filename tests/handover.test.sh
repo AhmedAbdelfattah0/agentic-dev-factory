@@ -227,4 +227,19 @@ printf '#!/usr/bin/env bash\nrm -rf "%s"; mkdir "%s"; echo other >"%s/owner"; ec
 run_hook rate_limit
 check "replaced while starting: newer hand-over left alone" '[ "$(cat "$hdir/owner")" = other ] && [ "$(cat "$hdir/info")" = keep ]'
 
+# ASTF-262: losing the directory does not release the hook's own child.
+new_case stopped-and-replaced-while-codex-starts
+write_record "claude $sid" active
+replacement="$case_dir/replacement"
+mkdir "$replacement"
+printf 'other\n' >"$replacement/owner"
+printf 'keep info\n' >"$replacement/info"
+printf 'keep log\n' >"$replacement/codex.log"
+printf '#!/usr/bin/env bash\necho $$ >"%s/stub.pid"\nmv "%s" "%s/original" && cp -R "%s" "%s" && touch "%s" || exit 1\nexec sleep 15\n' \
+  "$STUB_DIR" "$hdir" "$case_dir" "$replacement" "$hdir" "$stopfile" >"$bin/codex"
+chmod +x "$bin/codex"
+run_hook rate_limit
+check "stop with replacement: replacement directory and stop marker kept" '[ -f "$stopfile" ] && diff -r "$replacement" "$hdir"'
+check "stop with replacement: original child exited" 'wait_stub_exit'
+
 if [ "$fails" -eq 0 ]; then echo "all passed"; else echo "$fails failed"; exit 1; fi

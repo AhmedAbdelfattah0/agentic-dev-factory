@@ -108,17 +108,20 @@ nohup codex exec --approve-for-me -c sandbox_workspace_write.network_access=true
 codex_pid=$!
 # Recorded at once, so a stop issued from now on can find the process.
 owns && printf 'pid %s\nlog %s\n' "$codex_pid" "$log" >>"$dir/info"
+# The shell's own job, not the hand-over directory, identifies what we can signal.
+request_codex_term() {
+  [ "$(jobs -p %+ 2>/dev/null)" = "$codex_pid" ] && kill -TERM %+ 2>/dev/null
+}
 # A launch that dies at once is not a hand-over: give the lead back.
 sleep 5
 if [ -e "$stop" ]; then
-  if ! owns; then
-    note "stop noticed during startup; $dir was returned or replaced and is left alone"
-  elif [ "$(jobs -p %+ 2>/dev/null)" = "$codex_pid" ] && kill -TERM %+ 2>/dev/null; then
+  if request_codex_term; then
     note "stop noticed during startup; TERM sent to Codex pid $codex_pid"
   else
     note "stop noticed during startup; no signal confirmed for Codex pid $codex_pid"
   fi
-  note "cessation verification pending for Codex pid $codex_pid and its descendants; inspect the hand-over evidence"
+  owns || note "$dir was returned or replaced and is left alone"
+  note "cessation verification pending for Codex pid $codex_pid and its descendants"
   exit 0
 fi
 if ! kill -0 "$codex_pid" 2>/dev/null && ! wait "$codex_pid"; then
@@ -129,6 +132,6 @@ if ! kill -0 "$codex_pid" 2>/dev/null && ! wait "$codex_pid"; then
   [ -e "$dir" ] || note "Codex did not start; see $failed/codex.log"
   exit 0
 fi
-owns || { note "$dir was returned or replaced while Codex was starting"; kill "$codex_pid" 2>/dev/null; exit 0; }
+owns || { note "$dir was returned or replaced while Codex was starting"; request_codex_term; exit 0; }
 note "Codex thread $thread now leads (pid $codex_pid)"
 exit 0
