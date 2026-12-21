@@ -115,7 +115,7 @@ No configuration is required. There is one optional profile file, described belo
 | Which models do what | your own or your project's rules, and the optional model profile and lanes below; otherwise [routing.md](../skills/factory-run/references/routing.md) |
 | Tracker and pull requests | whatever your agent already has: `gh`, an MCP server, or Markdown task files |
 
-Production deployment happens only if your release policy allows it for an agent.
+Production deployment requires both your authorisation and release policy permission for an agent. A Full Ship approval applied only after the deployment is triggered does not block an otherwise authorised merge. When only external approval remains, the task keeps its claim and open ticket but frees its slot. Notify the waiting run when approval is granted. It checks which changes are live before closing each ticket. After Night Mode ends, authorise follow-up in a normal run instead.
 
 ### Model profile (optional)
 
@@ -186,8 +186,14 @@ A busy lead may not see a command until its turn ends. To reach it sooner, send 
 
 A pause keeps claims, worktrees, branches and pull requests, changes no ticket, does not stop an active product experiment's exposure, and neither stops nor extends a Night Mode window. It survives hand-over, compaction and crash recovery, and nothing resumes the run but you.
 
-**Resume** only after the Factory confirms a Stop or safe Pause. Send a fresh `/factory-run resume` (Claude Code), `$factory-run resume` (Codex), or plain `factory-run resume`, using the exact form in the confirmation, including its current token if required. A request sent before confirmation is not saved for later. “Continue”, reopening, hand-over and reminders cannot resume the run; repeating a successful Resume does not repeat work. The Factory checks what changed before continuing and names anything that blocks it.
+**Resume** only after the Factory confirms a Stop or safe Pause. Send a fresh `/factory-run resume` (Claude Code), `$factory-run resume` (Codex) or plain `factory-run resume` in the same or a new conversation. If any Stop, Pause or Resume request is ambiguous, the Factory asks which run you mean rather than picking the latest.
 
-**Stop** takes precedence over Pause and Resume. Tell any session on the run to stop. It ceases dispatch and starts stopping the work it controls, including monitors. A marker or acknowledgement does not prove cessation. The Factory keeps your work, reports external effects it cannot stop, and confirms Stop only after verifying cessation of controlled work. Until then it reports what is pending, not `Factory run: stopped`.
+No code is needed, even for a verified older stop without one. You can append the current four-character code, for example `/factory-run resume K7Q4`. A malformed, wrong or stale code rejects the request; the Factory never fills one in. Send a new request without it or with the correct code.
 
-Returning the lead from a handed-over Codex is a separate step: see [Claude Code](#claude-code).
+Requests received during stopping or draining, or known to have been queued before confirmation, are discarded. Opening a conversation, invoking the skill alone, “continue”, recovery, hand-over and notifications never lift a stop. A bare invocation or “continue” reports the verified stop and how to resume, or what is pending. Before lifting the stop the Factory restores the saved execution state, checks live work and verifies skill compatibility even for older records. Repeating a successful Resume does not repeat work.
+
+If Pause interrupts Resume, the run stays stopped. Once the lead verifies that work has ceased, it acknowledges the Pause without starting work. Send a fresh Resume after confirmation.
+
+**Stop** takes precedence over Pause and Resume. Tell any session on the run to stop. On receipt it ceases dispatch and starts stopping work it controls, including monitors. Another session may already be sending work. “Stop requested” or a marker is not confirmation. The controlling lead preserves your work, reports external effects it cannot stop and verifies all controllers have ceased dispatch and controlled work has stopped. Only then does it confirm and give a fresh optional code. Until then it reports what remains pending with `Factory run: active`.
+
+If an unreachable lead is verified dead and there is no hand-over, including during recovery of an interrupted Resume, tell the chosen session: “Finish Stop only for run <id>.” This authorises verification and Stop bookkeeping only. Send a separate fresh Resume after confirmation. Returning the lead from a handed-over Codex is a separate step: see [Claude Code](#claude-code).
