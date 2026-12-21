@@ -2,6 +2,8 @@
 
 Choose a model for each worker by its responsibility, what the job needs it to be able to do and the task's classification, not one model for the whole task.
 
+Judge each job on its own complexity and severity. A distinct mechanical job inside a complex or sensitive task (a search, a listing, a status, a mechanical check) may take a light route. A responsibility that is itself complex or sensitive (design, the sensitive change, review, adjudication, root cause) never does, and the task's planning, checks, review and gates stay as classified (`intake.md`, "Classify").
+
 | Role | For | Claude | Codex |
 |---|---|---|---|
 | Light | searches, listing, status, mechanical checks | `haiku` | configured model, low effort |
@@ -65,11 +67,24 @@ node ~/.factory/vendor/delegate-skills/skills/delegate-setup/scripts/lane.mjs re
 
 Use `--lane <name>` only when this succeeds and gives the same implementer, model, effort and restrictions as the trusted lane you chose, with no `timeout` and no setting your host file forbids. For Codex, a lane's `readOnly: true` is printed there as `sandbox: "read-only"`: that is the same restriction. Otherwise pass the chosen lane's values as explicit flags (`--model`, `--effort`, and `--read-only` or `--sandbox`), with no timeout, no setting your host file forbids and no restriction loosened, or choose another eligible candidate. Record which you did.
 
-Use the same fleet selection when dispatching as when reading. If you read with `--agent <name>`, set `DELEGATE_ORCHESTRATOR=<name>` for the `lane.mjs` and relay commands. For a worker you start natively, apply the lane's model, effort and restrictions directly, under the same host rules. If the native route cannot apply one of them (the model, the effort or a read-only restriction), use that implementer's relay with explicit flags, where your host file gives one, or another eligible candidate: never a looser or weaker setting, and never a mapping you invent. Record it.
+Use the same fleet selection when dispatching as when reading. If you read with `--agent <name>`, set `DELEGATE_ORCHESTRATOR=<name>` for the `lane.mjs` and relay commands. For a worker you start natively, apply the lane's model, effort and restrictions directly, under the same host rules. If the native route cannot apply one of them (the model, the effort or a read-only restriction), use that implementer's relay with explicit flags, where your host supports one ("Availability"), or another eligible candidate: never a looser or weaker setting, and never a mapping you invent. Record it.
 
 ## Availability
 
-Do not probe on every intake. Take a route as available until evidence says otherwise. The evidence that counts most is what the route did in this run: a dispatch that worked, or one that failed, with its status and error.
+A provider is reached by a route: your host's native worker, or a relay your host supports. Prefer the native route where it suits the job, otherwise the relay. Claude Code and Codex name their relays in the host file. On another host (`SKILL.md`) a pinned relay is a route only where that host supports running it and the owner or the project authorises it there: use the relay's documented mechanics, and take no permission or authorisation from another host's file. Never invent a route.
+
+Keep these apart. Each is a fact about one route and proves only itself:
+
+- **installed** or **discoverable**: the route's own lookup finds the client, or a host or script lists it. A `PATH` miss alone is not absence;
+- **authenticated**: it reports a login. A failed login is not a missing client;
+- **advertised**: a host or CLI lists the model;
+- **operational**: a dispatch on that route worked in this run.
+
+**Eligible** (the owner's rules, this run's provider limits, your host's rules and reviewer independence allow it) and **suitable** (its strengths and tools cover the job, "Choose") are judgements about a job. No fact above settles them, and neither makes a route available. A capability is likewise the model's (the profile) or the route's (your host): the job needs both.
+
+One route's absence or failure says nothing about another. Before excluding a provider, check the evidence for each eligible supported route to it: a host with no native worker for a provider, or whose native route failed, has not shown that provider's relay unavailable.
+
+Do not probe on every intake. An untried route is a tentative candidate, not a verified one. The evidence that counts most is what the route did in this run: a dispatch that worked, or one that failed, with its status and error. Reuse it: do not repeat discovery or a comparison that nothing has changed, read more into a preflight than the one fact it reports, or start a worker only to see whether a route answers.
 
 The vendor discovery script reports which implementer CLIs are installed, their versions, whether each is logged in and models where the CLI lists them (Claude returns a fixed alias set):
 
@@ -95,13 +110,13 @@ In the session record, keep the facts that matter to the choice and what stays u
 
 Choose for each worker yourself. Do not ask the owner per dispatch.
 
-1. **State the job:** what it is, its complexity and severity (`intake.md`, "Classify"), and the tools it requires, for example image input to compare screenshots, a shell to run checks, web access or a read-only mode.
-2. **List the candidates:** the lanes and profile entries, and the rows of the table. Remove any that the owner's rules, this run's provider limits or reviewer independence rule out. For a reviewer, the provider comes from your host file's "Independent reviewer" order, and fit chooses the model within it.
+1. **State the job:** what it is, its own complexity and severity (`intake.md`, "Classify"), and the tools it requires, for example image input to compare screenshots, a shell to run checks, web access or a read-only mode.
+2. **List the candidates:** the lanes and profile entries, and the rows of the table. Remove any that the owner's rules, this run's provider limits or reviewer independence rule out. For a reviewer or adjudicator, the provider comes from the order in `factory-review`, "Who reviews", and fit chooses the model within it.
 3. **Take the best fit:** the candidate whose strengths and tools cover the job at its complexity and severity.
    - **Route limits.** A route's known limits win over the profile: where your host file (`host-claude.md`, `host-codex.md`) says a route lacks a tool, the route lacks it, and a profile `yes` cannot establish it there. For example, a profile may say Claude has a shell, but the Claude relay in read-only mode has none (`host-codex.md`).
    - **Tools in doubt.** A required tool is in doubt for a route when the profile marks it `no` or `unknown`. Do not assume it; a model's name, a path or a file list does not settle it. Take a candidate where it is established, by the profile or by what the route did in this run, or test that one capability on the route first and record the result. A tool the profile does not mention needs no test: the route has what your host normally gives a worker. Image input on a relay route is the exception: a relay has no option to attach an image, so the worker has to open the file with its own tools. Only this run's evidence on that route establishes it: a passed test (ask for a detail that is only in the image) or an earlier image task. A profile `yes` there means the test is worth trying first, not that it can be skipped.
    - **Cost and strength.** Cost decides only between candidates that fit equally, by the owner's cost notes. Never take a weaker model for complex or sensitive work, for cost or for any other reason.
-4. **When nothing fits:** if no candidate has something the job requires, keep the requirement. Save the work, record what waits and why, continue the work that does not depend on it and retry, as in "Fallback". For a worker that cannot solve its job: "Escalate". When the task is reclassified (`intake.md`), choose again for the work that remains.
+4. **When nothing fits:** if no candidate has something the job requires, keep the requirement. Save the work, record what waits and why, continue the work that does not depend on it and retry, as in "Fallback". For a worker that fails: "Failures". When the task is reclassified (`intake.md`), choose again for the work that remains.
 5. **Keep the requirements:** a retry, a fallback and a default choice meet the same requirements as the first choice.
 6. **Record it:** "Record".
 
@@ -109,14 +124,35 @@ Choose for each worker yourself. Do not ask the owner per dispatch.
 
 Record two things separately and as they are: what the owner says about cost (the profile's `Cost`, their rules), and any cost or token figure a tool reported for a run. Never estimate, convert or guess a price, quota or balance. What nothing reported is unknown.
 
+## Failures
+
+Before answering a failed or stalled worker, establish whether it has ended or is still working and preserve its work (`health.md`). Take the cause and its scope (a model, a route, an account or the provider) from the attempt's own evidence, not from the kind of failure; what it does not show is unknown. Never retry blind, and never dispatch a job a live worker may still hold. In the record keep the status or code, a sanitised summary and a pointer to the output, under its task: no raw output, secret or transcript.
+
+| The evidence shows | Then |
+|---|---|
+| Quota, billing or a rate limit (429) | what it names is limited, until any reset it gives. "Fallback" for work that should not wait; otherwise wait for the reset, never in a loop |
+| The route's own lookup finds no client | that route only: another eligible route to the provider, then "Fallback" |
+| Login refused or expired | a login, not a missing client: another eligible route, then "Fallback". A login check can be wrong inside a sandbox (`host-codex.md`) |
+| Network | check the access your host gives; if the error persists with access confirmed, "Fallback" |
+| Model not found or not supported there, or a tool the route lacks | choose again ("Choose"); the provider is not unavailable |
+| No solution or no progress on a working route | "Escalate" |
+| Sandbox, permission or approval refused | your host's rules and `SKILL.md`, "Always"; never a looser setting or another route past it |
+| Refusal under a binding policy or an owner limit | never retry, reroute or reword past it (`health.md`) |
+
 ## Escalate
 
-When a worker cannot solve it or stops progressing, move up and give the stronger one the task, what was tried and the evidence. Never save tokens by dropping coverage, security or quality.
+When the evidence shows a worker cannot solve its job or has stopped progressing, move up and give the stronger one the task, what was tried, the evidence and the kept work. Slowness or silence alone is not that evidence (`health.md`). Never save tokens by dropping coverage, security or quality.
 
 ## Fallback
 
-When a model or provider is not available (missing, login, quota, error), use a suitable model of the other or the same provider with the same context, keeping the reviewer independent. If none is suitable, save the work, note in the session record what waits on the unavailable model or provider and continue what you can. While the run is active, try it again at each health check (`health.md`) and return the waiting work to it when it is back. Claim nothing that did not happen.
+When a model or provider is not available ("Failures"), use a suitable eligible model of the other or the same provider with the same context and the kept work, without asking, keeping the reviewer independent (`factory-review`, "Who reviews"). If none is suitable, save the work, note in the session record what waits on the unavailable model or provider and continue what you can. That is an active wait, not an owner decision or a parked approval (`health.md`, "Keeping a run alive"; `parallel.md`, "Deployment approval"). While the run is active, at each health check (`health.md`) first apply the controls (`continuity.md`, "Lead") and any permission or approval the route needs. Then retry only recorded waiting work whose earlier attempt has ended, as the probe itself, and not before a reset or condition the evidence named. Return the work when the route is back. Claim nothing that did not happen.
 
 ## Record
 
-In the session record, note for each worker: its job, provider, model, the lane, profile entry or table row it came from, why it fits the job, the availability evidence, anything untested it relied on, and any escalation or fallback.
+In the session record, under the task it served, note for each worker attempt:
+
+- its job, the route, provider, model and effort you requested, the lane, profile entry or table row they came from and why they fit the job;
+- the actual route, provider, model and effort, from the attempt's authoritative metadata only: your host's own record of that worker, or what the provider's CLI itself reported for the run. A relay's `result.json` `model` and `effort` repeat the options you passed (`null` is the CLI's default), so they show the request. What a worker says it is, is not evidence. What nothing authoritative reports is `unknown`;
+- the availability evidence, anything untested it relied on, and any failure, escalation or fallback, each as a sanitised fact with a pointer to its evidence.
+
+Enforce the limits in effect (`intake.md`) and the job's requirements on what is known: the request always, the actual when reported. An actual that is weaker than the job requires, or that a limit excludes, does not meet the requirement: stop using that route as configured, choose again and report it. An `unknown` actual stays unknown, neither compliant nor a breach. Kept per task, this evidence lets a pickup or a later worker on that task continue without repeating discovery (`continuity.md`, "Picking up work").
