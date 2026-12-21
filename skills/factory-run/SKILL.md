@@ -76,7 +76,7 @@ Reassess product-experimentation applicability whenever new evidence, delegation
 
 **Night Mode**, only when the owner explicitly asks for it (`--night`): also read `references/night.md`.
 
-Also: `references/continuity.md` (record, stop, pause, resume), `references/health.md` (completion, waits and recovery), `references/routing.md` (which model does what), and the guide for the program hosting this session, not its model: `references/host-claude.md` for Claude Code or `references/host-codex.md` for Codex. On other hosts use their supported tools under `references/health.md`.
+Also: `references/continuity.md` (record, stop, pause, resume), `references/health.md` (completion, waits and recovery), `references/routing.md` (which model does what), and the guide for the program hosting this session, not its model: `references/host-claude.md` for Claude Code or `references/host-codex.md` for Codex. On other hosts use their supported tools under `references/health.md` and the routes `references/routing.md`, "Availability", allows there.
 
 On hand-over, resume, delivery, pause or stop follow `references/continuity.md`; for a comparison on hand-over, resume or delivery also [reconcile actual state](references/experiment-operations.md) first. An owner stop is never delayed by it: no experiment actions until the owner resumes. No mode grants experiment permissions.
 
