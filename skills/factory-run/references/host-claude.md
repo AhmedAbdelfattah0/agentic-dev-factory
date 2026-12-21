@@ -32,16 +32,12 @@ Not taken from it: the writable-review workaround (`dispatch-and-poll.md:122–1
 
 ## Independent reviewer
 
-1. Respect the provider limits set by the owner or in the record (`intake.md`). Choose the provider that did not implement the change. If both implemented parts of it, use either provider in a fresh context that implemented none of it. For Codex, use the relay with `--read-only`, `--cd` the run's worktree. For Claude, use a fresh `Agent` (general-purpose, strong model, never a fork).
-2. If the chosen provider is unavailable, not allowed or gives no usable review (missing, login, quota, error, empty), give the same brief to the other provider in a fresh context. Record why and mark it as `same-provider review (<provider>)` where applicable.
-3. When `factory-review` needs two reviewers, use one from each provider where both are available and allowed. If only one provider is available and allowed, use separate fresh contexts. If one gives no usable review, keep the valid review and ask the provider that gave it for the missing review in one more fresh context. Record same-provider reviews as in step 2.
-4. If neither works, the task is not reviewed: keep the work, open no pull request, report it.
+`factory-review`, "Who reviews", decides who reviews or adjudicates, in what order and with which fallback. This section is only how each route starts and resumes; an adjudicator starts the same way.
 
-Start an adjudicator (`factory-review`, "After the report") as in steps 1–2, in a fresh context that neither implemented nor reviewed the change.
+- **Codex:** the relay with `--read-only`, `--cd` the run's worktree.
+- **Claude:** a fresh `Agent` (general-purpose, strong model, never a fork).
 
-Send a debate point, an adjudicator's clarification question or a targeted re-review back to the session of the reviewer who raised the finding. For Codex, take `threadId` from that review's `result.json` and use the relay with `--session <threadId> --read-only`. For a Claude `Agent`, use `SendMessage` to that agent where available.
-
-If you cannot reach that session, give a suitable independent reviewer in a fresh context the original finding, the review it came from, the fix (if any) and, for a debate point or question, the counter-evidence or the question. Record the fallback and why.
+Send a debate point, an adjudicator's clarification question or a targeted re-review back to the session of the reviewer who raised the finding. For Codex, take `threadId` from that review's `result.json` and use the relay with `--session <threadId> --read-only`. For a Claude `Agent`, use `SendMessage` to that agent where available. A session you cannot reach: "Who reviews", item 5.
 
 The reviewer may be unable to run tests; give it your check results.
 
