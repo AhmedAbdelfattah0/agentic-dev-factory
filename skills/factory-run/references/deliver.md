@@ -18,7 +18,7 @@ For grouped work, verify interactions on the actual integrated candidate, includ
 
 Push and open the pull request only after local checks, applicable security checks and review are complete on that head. This holds for every later push too, including a CI fix: rerun any interrupted or killed check before pushing. A required local check blocks the push and pull request even if only the owner can supply the device ([`factory-review`, "Done when"](../../factory-review/SKILL.md#done-when) is the single home of this rule). Report the blocker; don't move the check to CI. What may wait, and how it is tracked, is defined there too: a forge-only check runs in CI, and where deployment is required the serving version is verified after the authorised deployment.
 
-Check for an existing branch and pull request first. Push with `git push --set-upstream <remote> HEAD` (usually `origin`) so the branch tracks its own remote branch, then open the pull request against the base branch using the project's template and conventions, with what changed, how it was verified and what was not, claiming only what was checked on that head. Check whether a closing keyword or tracker automation would mark the ticket done on merge; if so, refer to it without closing it.
+Check for an existing branch and pull request first. Push with `git push --set-upstream <remote> HEAD` (usually `origin`) so the branch tracks its own remote branch, then open the pull request against the base branch using the project's template and conventions, with what changed, how it was verified and what was not, and any known issues with their follow-ups, claiming only what was checked on that head. Check whether a closing keyword or tracker automation would mark the ticket done on merge; if so, refer to it without closing it.
 
 ## CI
 
@@ -88,10 +88,10 @@ Plain language, only what is true. The closing message itself carries these, not
 - what was done, and how: classification, plan and debate, how the plan was authorised, delivery mode;
 - project information that could not be found or was unavailable, and its effect on the run;
 - each requirement and acceptance criterion with its evidence;
-- checks, security, and review (reviewers, findings and outcomes), including what was not run;
+- checks, security, and review (reviewers, any adjudicator, findings and outcomes, rounds and any process root cause analysis), including what was not run;
 - review comments on the pull request: what was read, each disposition, and what could not be read;
 - which provider and model did what;
-- failures and recovery, deviations, fixes, new tickets;
+- failures and recovery, deviations, fixes, new tickets, known issues and proposed instruction changes;
 - pull request and CI; merged, deployed and ticket status as they really are;
 - parked decisions and what remains;
 - what was cleaned up or left;

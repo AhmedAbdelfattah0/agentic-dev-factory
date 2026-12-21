@@ -37,9 +37,11 @@ Not taken from it: the writable-review workaround (`dispatch-and-poll.md:122–1
 3. When `factory-review` needs two reviewers, use one from each provider where both are available and allowed. If only one provider is available and allowed, use separate fresh contexts. If one gives no usable review, keep the valid review and ask the provider that gave it for the missing review in one more fresh context. Record same-provider reviews as in step 2.
 4. If neither works, the task is not reviewed: keep the work, open no pull request, report it.
 
-Send a debate point or targeted re-review back to the session of the reviewer who raised the finding. For Codex, take `threadId` from that review's `result.json` and use the relay with `--session <threadId> --read-only`. For a Claude `Agent`, use `SendMessage` to that agent where available.
+Start an adjudicator (`factory-review`, "After the report") as in steps 1–2, in a fresh context that neither implemented nor reviewed the change.
 
-If you cannot reach that session, give a suitable independent reviewer in a fresh context the original finding, the review it came from, the fix (if any) and, for a debate point, the counter-evidence. Record the fallback and why.
+Send a debate point, an adjudicator's clarification question or a targeted re-review back to the session of the reviewer who raised the finding. For Codex, take `threadId` from that review's `result.json` and use the relay with `--session <threadId> --read-only`. For a Claude `Agent`, use `SendMessage` to that agent where available.
+
+If you cannot reach that session, give a suitable independent reviewer in a fresh context the original finding, the review it came from, the fix (if any) and, for a debate point or question, the counter-evidence or the question. Record the fallback and why.
 
 The reviewer may be unable to run tests; give it your check results.
 

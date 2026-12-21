@@ -54,9 +54,11 @@ A `codex-delegate` relay run (a reviewer, for instance) uses the codex-delegate 
 3. When `factory-review` needs two reviewers, use one from each provider where both are available and allowed. If only one provider is available and allowed, use separate fresh contexts. If one gives no usable review, keep the valid review and ask the provider that gave it for the missing review in one more fresh context. Record same-provider reviews as in step 2.
 4. If neither works, the task is not reviewed: keep the work, open no pull request, report it.
 
-Send a debate point or targeted re-review back to the session of the reviewer who raised the finding. Message the same native Codex subagent where the host allows it. For a relay reviewer, use that review's `result.json` and the same relay with `--read-only` and `--session <id>` (`sessionId` for `claude-delegate`, `threadId` for `codex-delegate`).
+Start an adjudicator (`factory-review`, "After the report") as in steps 1–2, in a fresh context that neither implemented nor reviewed the change.
 
-If you cannot reach that session, give a suitable independent reviewer in a fresh context the original finding, the review it came from, the fix (if any) and, for a debate point, the counter-evidence. Record the fallback and why.
+Send a debate point, an adjudicator's clarification question or a targeted re-review back to the session of the reviewer who raised the finding. Message the same native Codex subagent where the host allows it. For a relay reviewer, use that review's `result.json` and the same relay with `--read-only` and `--session <id>` (`sessionId` for `claude-delegate`, `threadId` for `codex-delegate`).
+
+If you cannot reach that session, give a suitable independent reviewer in a fresh context the original finding, the review it came from, the fix (if any) and, for a debate point or question, the counter-evidence or the question. Record the fallback and why.
 
 Isolate a relay reviewer only when `factory-review`, "Isolating a relay reviewer", names a trigger. The relay then runs with `--cd <copy>` instead of the run's worktree, on the first run and on each `--session` resume, once the copy holds the head being reviewed and has been stripped again. The Claude child still loads the copy's `CLAUDE.md` and reads the diff and check-result files you name by path. The result's `touchedFiles` lists the stripped paths as deleted: those deletions are yours. A native Codex subagent runs in this session, and telling it about the copy isolates nothing: if you observe interference with one, give that review to a relay reviewer started in the copy and record the fallback.
 
