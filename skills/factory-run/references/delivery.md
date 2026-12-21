@@ -8,6 +8,8 @@ Read the branch protections and project policy against the current pull request,
 
 A behaviour fix on `H2` after review of `H1` needs local verification and review of the affected work before pushing, then required CI on the new head. Check changed inputs too: a build image change can invalidate results without changing tests. Preserve unaffected evidence where [the rules](deliver.md#full-ship) allow, with the reason. Read the failing attempt's redacted log: a runner that never started a test proves neither a product failure nor a pass.
 
+After merge, decide per check. A changed SHA alone doesn't require a repeat; a matching SHA doesn't prove equivalence. Reuse a passing result only when policy permits and you can show and record equivalent inputs: the relevant tree or artifact, base, comparison range and affected scope, dependencies, configuration, toolchain, environment, required checks, freshness and anything else the check depends on. Rerun affected checks for changed or unproven inputs. Always verify mandatory hosted, branch and target runs in their own context. Reuse never replaces independent final-head review, security, deployment or acceptance obligations.
+
 Adapted from [GitHub CLI's checks reader](https://github.com/cli/cli/blob/e76c5f02e39f3936b0ac215b4f6594fea3b7ab6f/pkg/cmd/pr/checks/checks.go#L285-L309) (MIT). Use equivalent evidence on other forges.
 
 ## What reached the target?
