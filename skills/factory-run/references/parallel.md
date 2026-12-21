@@ -18,6 +18,8 @@ Follow an order the owner or backlog states unless a dependency or a parked task
 
 ## One owner per task
 
+Even for one task, follow [Other sessions](#other-sessions) and [Shared resources](#shared-resources) as applicable before heavy work, shared use, merges or conflicts.
+
 This applies to every run, including a single task. Read `notes.md` and the claims again immediately before claiming, before a push and before starting anything heavy (database stacks, full suites, deploys), and keep to what another session has reserved. Name a claim after the ticket or backlog id, the same in every session. Before starting a task, claim it: `mkdir -p <main-checkout>/.factory/claims`, then `mkdir <main-checkout>/.factory/claims/<task-id>` without `-p`, so it fails if taken. Write your session record path inside. Once claimed, follow `deliver.md`, "Ticket status", for the initial ticket update. Never take another session's claim; report one that looks abandoned. Remove your own as soon as you finish the task's work in the chosen mode or give up the task. Releasing a task claim does not change ownership or reservations for any resource.
 
 Each task has its own worktree. A subagent that implements is told which task, worktree and files are its own (`execute.md`).
