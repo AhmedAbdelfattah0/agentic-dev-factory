@@ -24,9 +24,10 @@ Keep `State:` the same as the run state line. Update this working note when a de
 - who did what (`routing.md`, "Record"), workers still running, where their results are and which you have yet to act on;
 - base, branch, worktree, commits;
 - proof for each criterion, checks and review results, the head and relevant environment they cover, and what remains unproven;
-- for each review debate, the trigger, parties, evidence and resolution;
+- for each review debate or adjudication, the trigger, parties, evidence and resolution;
 - for each underlying cause, a short id, the findings it covers, which are open, and each round's fix and re-review result;
-- for each root cause analysis, the evidence, why each fix failed, the root cause, the materially different approach and how to verify the cause is resolved;
+- the delivery unit's review round; for each root cause analysis, same-cause or at the round checkpoint (`factory-review`, "Round checkpoint"), the evidence, why each fix failed or each later finding got through, the root cause, the materially different approach and how to verify the cause is resolved;
+- known issues with their follow-up links, and proposed instruction changes from review misses;
 - resources created, used, removed or retained (and why), and external actions (push, pull request, merge, deploy, ticket), distinguishing pending or queued requests from confirmed effects;
 - unavailable models or providers and the work waiting on them;
 - parked decisions and owner-only requests: the question, the state you checked and the authorised tools you tried first, and the work waiting on it;

@@ -43,7 +43,7 @@ flowchart LR
 
 - **Reads your project.** Commands, rules, CI and release policy come from the repository, not from a Factory config file.
 - **Asks only what it must.** One approval of the final plan when needed. It looks for recorded decisions before asking, makes engineering decisions itself and parks unresolved owner decisions.
-- **Reviews independently.** Across providers when both are installed; two reviewers for sensitive or complex work; each finding is checked before anything is changed.
+- **Reviews independently.** Across providers when both are installed; two reviewers for sensitive or complex work, their findings settled by a separate adjudicator; each finding is checked before anything is changed. After a second review round, further repair needs a root cause analysis of the process and covers blockers only; valid non-blockers become linked follow-ups. These two review rules are candidates for the next release, not in v0.1.0-beta.6 and not yet shown on a real run.
 - **Checks security** when a change has security impact, including attacks on a disposable instance.
 - **Runs tasks in parallel** in separate worktrees, with sessions coordinating through plain files. In Full Ship, a merged task still occupies a slot until delivery, unless parked.
 - **Improves measured outcomes when useful.** The optional Hillclimb skill compares changes against a baseline, checks for regressions and keeps only verified gains.
