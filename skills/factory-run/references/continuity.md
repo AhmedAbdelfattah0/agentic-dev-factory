@@ -2,7 +2,7 @@
 
 ## Session record
 
-**Search before reading or updating a fact.** Use native text search in the record first: anchor the literal label, including its colon (`^- Task T-22:` excludes `T-223`). Read just that entry, then search for the exact pointed label (e.g. `^- Fact T-22 decision plan-r2:`) and read or edit only that range. Use the exact alias for a renamed key. Never load the whole record to find or edit one fact. If the editor requires a whole-file read, use a native targeted alternative or report the limitation. Skip unrelated reads; batch independent lookups when useful. If the earlier read is demonstrably retained, read only changes.
+**Search before reading or updating a fact.** First use native text search for the full task label anchored at line start, including its colon (`^- Task T-22:`); never search by key alone. Read just that entry, then search for the exact pointed label (e.g. `^- Fact T-22 decision plan-r2:`) and read or edit only that range. Use the exact alias for a renamed key. Never load the whole record to find or edit one fact. If the editor requires a whole-file read, use a native targeted alternative or report the limitation. Skip unrelated reads; batch independent lookups when useful. If the earlier read is demonstrably retained, read only changes.
 
 If entries or pointers are stale, missing, duplicated or conflicting, or the record is legacy, widen only as needed and reconcile original sources and any `Paused` checkpoint. Hold uncertain actions; the record grants no authority.
 
@@ -40,7 +40,7 @@ Keep `State:` the same as the run state line. Update this working note when a de
 - failures met and how they were recovered;
 - the next authorised action or what must happen first.
 
-At those update points only, the lead edits the entry in place and appends material facts, not progress or tool logs. Label each fact by exact key, kind (decision, criterion, result or update) and distinct name, not line number; keep its source, exact revision, relevant environment, and why and what's next if applicable. Correct by appending and repointing; preserve concurrent appends. Keep searchable aliases on rename and link splits to carry review rounds and both RCA counts forward.
+At those update points only, the lead appends material facts, not progress or tool logs. Label each fact by exact key, kind (decision, criterion, result or update) and distinct name, not line number; keep its source, exact revision, relevant environment, and why and what's next if applicable. Note when the source gives no verdict for this attempt; never infer one or carry forward an older result. Append the new or corrected fact before repointing the entry in place; reconcile a changed entry before editing and preserve concurrent appends. Keep searchable aliases on rename and link splits to carry review rounds and both RCA counts forward.
 
 Keep controls in place. Prefix all task and history lines, including excerpts and continuations; never copy control lines or lead/conversation IDs into them. Keep recovery IDs for workers and reviewers in prefixed entries. `session-log.md`, if present, is a recap, not a second record.
 
