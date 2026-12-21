@@ -11,7 +11,7 @@ Think about it while planning, building, testing and reviewing. The project's se
 - Errors give the user no internals.
 - A new dependency needs a real reason and a known source.
 
-Claim a protection only with evidence of the specified behaviour. Runtime security evidence requires a real, explicitly authorized, disposable local instance, including its backing services, with synthetic data and identities; local alone is not enough.
+Claim a protection only with evidence of the specified behaviour. Defensive runtime proof under `factory-vapt` requires a real, explicitly authorized, disposable local instance, including its backing services, with synthetic data and identities; local alone is not enough.
 
 For sensitive changes, say what was checked and what was not. A Factory run follows [Security](../../factory-run/references/execute.md#security) for pinned review and other applicable proof; one does not replace the other.
 
