@@ -17,7 +17,7 @@ For a late question, identify what changed. If the evidence was available earlie
 Save required plans in `<main-checkout>/.factory/plans/<id>.md`. Keep the human strategy distinct from evolving engineering detail. State shared facts once and group specifics by task:
 
 - Goal, scope and non-goals; current and intended behaviour, scenarios, decisions with sources and owner answers; material consequences for users, operators and platform or support teams as applicable; observable acceptance including failure cases.
-- Material risks and any risk acceptance, architecture decisions or commitments reserved to the owner; dependencies, initial delivery path and limits, and parked scope. Resolve feasibility and consequential tradeoffs now, not after approval.
+- Material risks and any risk acceptance, architecture decisions or commitments reserved to the owner; dependencies, initial delivery path and limits, and parked scope. For applicable security risks, use [Security](execute.md#security) to identify required proof, usable evidence and feasibility. Resolve feasibility and consequential tradeoffs now, not after approval.
 
 An increment is a safe, independently provable part of one task, not a wave of tasks or a new ticket. Before splitting, map **every** parent obligation to the increments that must satisfy or protect it, including integration, activation and delivery proof. State what each head must prove and what remains outstanding. Don't split if policy requires the whole or partial delivery is unsafe. Keep incomplete paths inactive. Use as many waves or pull requests as justified without automatically creating tickets. No increment completes the parent while obligations remain.
 

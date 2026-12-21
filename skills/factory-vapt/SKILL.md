@@ -1,17 +1,17 @@
 ---
 name: factory-vapt
-description: Prove a change's security behaviour by attacking a running local or disposable instance and keeping the abuse cases as committed tests. Use when factory-run handles a change with security impact, or when the user asks to attack-test or VAPT a change, endpoint or screen they are authorised to test.
+description: Runtime security evidence on a real, authorised, disposable instance with synthetic data and identities, local in Factory runs, with applicable cases kept as committed tests. Use when factory-run handles a change with security impact, or when the user asks to attack-test or VAPT a change, endpoint or screen they are authorised to test.
 ---
 
 # factory-vapt
 
-Reading code shows a protection exists. Sending the hostile request shows whether it works.
+Runtime evidence can show whether a specified protection works; it does not replace pinned source review. Classify work by actual purpose, not by the skill name: a defensive behaviour check is not a separately mandated specialised assessment. See the canonical [Security policy](../factory-run/references/execute.md#security) for applicability, evidence and restrictions.
 
 ## Target
 
 Attack only an instance that is both authorised and disposable, including the database, storage and services behind it, with made-up data and credentials. Local is not enough: a developer's own persistent database or a stack another session uses is not disposable. Create one for the run when the project allows it. Never production, shared staging or a third party's service. Do no more than is needed to show the defect, and nothing that floods or damages.
 
-With no such target, do not attack anything: report attack testing as not run and why, and say what is missing. In a Factory run that is a parked decision (`../factory-run/SKILL.md`, "Always").
+With no such target, do not attack anything: report attack testing as not run and why, and say what is missing. In a Factory run follow [Security](../factory-run/references/execute.md#security) for missing evidence and delivery readiness.
 
 ## What to attack
 
@@ -30,7 +30,9 @@ Use the identities the case needs: anonymous, two users in different tenants, a 
 
 ## Keep the attacks as tests
 
-Write each abuse case in the project's own test runner and commit it, so CI repeats it. Assert that the attack is refused and that the rightful user still succeeds. Do not mock the protection under test. See `../factory-quality/references/testing.md`.
+Keep each applicable case as a committed test in the project's own runner so CI repeats it. Retain matching committed coverage without duplicating it; add coverage only where it is missing. Assert that the attack is refused and that the rightful user still succeeds. Do not mock the protection under test. See `../factory-quality/references/testing.md`.
+
+A committed native test, existing or new, can meet only the matching individual defensive case after the existing independent review confirms full equivalence under the [canonical evidence rules](../factory-run/references/execute.md#security). Until then it is provisional; it does not replace other cases, proof or gates.
 
 ## Judge the result
 

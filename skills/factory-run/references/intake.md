@@ -42,6 +42,8 @@ A change to how money or permissions are computed or decided (a total or a sum i
 
 Record both with the reason. Very simple and low risk: implement directly. Complex or sensitive: plan. In between: plan for material product decisions or when a plan would change what you build. Reclassify as soon as the facts change, and adjust planning, model choice, checks and review depth before further work. Keep valid work and approvals within their authority; reclassification alone needs no approval.
 
+Use [Security](execute.md#security) within this classification to judge direct and indirect impacts and identify applicable proof and its feasibility.
+
 ## Delivery mode
 
 Manual Merge or Full Ship (`deliver.md`). If the request does not say, ask once for the whole session, in your first message to the owner, and keep working without Full Ship-only waits or authority (see [Delivery units](deliver.md#delivery-units)) until the owner chooses. Full Ship authorises merge and ticket update only within each ticket's narrower limits; deployment still follows project policy and those limits. Without an answer, never merge. A reply that does not say which option it accepts never authorises merging or deploying. An unclear reply also never lifts a restriction the owner set, such as which models or providers to use.
