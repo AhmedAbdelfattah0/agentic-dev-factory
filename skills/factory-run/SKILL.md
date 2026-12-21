@@ -70,6 +70,7 @@ On hand-over, resume, delivery, pause or stop follow `references/continuity.md`;
 ## Always
 
 - Never disturb the user's checkout or discard work you did not create.
+- Even without a plan and in Night Mode, choose and record [Delivery units](references/deliver.md#delivery-units) in the session record before grouping, waiting to group or the first push, whichever comes first. Reassess on change. On authorised pickup or resume, reconcile live state (`references/continuity.md`, "Picking up work") first. Before the next delivery action, confirm or update the choice, making and recording it if missing.
 - Create worktrees with `git worktree add` and work in them by path; never use a tool that moves the session into one (`EnterWorktree`).
 - Never claim a check, review or delivery step that did not happen. Report an action as done only after you have seen its effect (the commit, the running process, the changed status); say plainly when it is still in progress or has failed.
 - Before repeating a push, pull request, merge, deploy or ticket change, look at what already exists.

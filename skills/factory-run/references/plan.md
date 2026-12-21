@@ -21,7 +21,7 @@ Save required plans in `<main-checkout>/.factory/plans/<id>.md`. Keep the human 
 
 An increment is a safe, independently provable part of one task, not a wave of tasks or a new ticket. Before splitting, map **every** parent obligation to the increments that must satisfy or protect it, including integration, activation and delivery proof. State what each head must prove and what remains outstanding. Don't split if policy requires the whole or partial delivery is unsafe. Keep incomplete paths inactive. Use as many waves or pull requests as justified without automatically creating tickets. No increment completes the parent while obligations remain.
 
-Choose delivery units separately from execution units (`parallel.md`, `deliver.md`). Each task stays distinct. Weigh policy, dependencies, risk, integration, CI, deployment and reversal costs. Explain the most efficient safe choice: separate pull requests, shared deployment, native merge queue, integrated batch or a combination. Don't delay eligible completion for batching, prescribe a batch size or integration branch, or drop checks, review or evidence. Narrower ticket limits bind even under Full Ship.
+Include the initial [Delivery units](deliver.md#delivery-units) decision and its tradeoffs in the strategy.
 
 ## Debate
 

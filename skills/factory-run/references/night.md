@@ -17,7 +17,7 @@ Write in the session record: Night Mode, the owner's words, scope, priorities, s
 ## What it delegates
 
 - **Plan approval:** explicit delegation replaces only routine strategy approval within already approved requirements, ticket scope and architecture (`plan.md`, "Approval"). Record pre-authorisation, not personal approval. It grants no new business authority. Save required plans and independently debate each complex or sensitive task's strategy and relevant engineering before code.
-- **Next work:** this is the one exception to the fixed set (`intake.md`, `parallel.md`). When tasks finish, read the tracker afresh and take the next tickets or wave from the authorised scope, by the owner's priorities, then the project's. Each goes through the normal run, and its own acceptance criteria stay fixed once taken. Tickets this run creates, and anything outside the scope, are not authorised work.
+- **Next work:** this is the one exception to the fixed set (`intake.md`, `parallel.md`). When `parallel.md`, "Order", calls for more work, read the tracker afresh and take the next tickets or wave from the authorised scope, by the owner's priorities, then the project's. Each goes through the normal run, and its own acceptance criteria stay fixed once taken. Tickets this run creates, and anything outside the scope, are not authorised work.
 
 ## While it runs
 
