@@ -2,9 +2,9 @@
 
 ## Release vs. development
 
-The latest published release is `v0.1.0-beta.6`. `main` can contain unreleased changes. The managed one-line and npx installations use release tags; an existing pinned install does not follow `main`. A clone linked directly to your Skills folders uses its current checkout instead.
+The latest published release is `v0.1.0-beta.7`. `main` can contain unreleased changes. The managed one-line and npx installations use release tags; an existing pinned install does not follow `main`. A clone linked directly to your Skills folders uses its current checkout instead.
 
-Keep an active run on its existing version. Merge changes to the repository separately from releasing, updating or reinstalling Skills.
+Keep an active run on its existing version: update only when no run is active or draining, then start a new session. A run stopped under `v0.1.0-beta.6` may need a fresh, verified Stop before it can resume. Do not roll back to `v0.1.0-beta.6` while a run is paused. Merge changes to the repository separately from releasing, updating or reinstalling Skills.
 
 ## Install, update, uninstall
 
@@ -69,13 +69,13 @@ Do not use `danger-full-access`.
 
 A Codex-led run has no automatic hand-over.
 
-## Progress and unattended waits (next-release candidate, not `v0.1.0-beta.6`)
+## Progress and unattended waits
 
 When an owner-facing conversation is available, the lead posts short, grouped updates without being asked: at meaningful changes, before long waits and at intervals suited to extended work, even without a new result. Detached Codex hand-over writes to a log, not your conversation. The Factory records that gap and any unanswered decisions for the first available owner-facing route; it does not assume the log reached you.
 
 The Factory uses the host program's reliable completion features first. A specific operation may need a backstop in the same session, only with a host-enforced bound and permission. There is no recurring run-wide check. If the host requires you to ask for the backstop explicitly, the lead asks once (only at the opening in Night Mode). Without that coverage the lead uses bounded checks when useful and tells you what is uncovered. It accounts for outstanding waits at the final check or next authorised return if a check or notice was missed. Don't rely on a reminder to interrupt work, wake a frozen lead or resume stopped work.
 
-## What you approve (next-release candidate, not `v0.1.0-beta.6`)
+## What you approve
 
 On either host, the Factory checks prior decisions and, when it can reach you, asks unresolved business questions together, separately from status. If it cannot, it records them and parks dependent work; Night Mode parks rather than asking. When approval is needed, the Factory presents the whole saved strategy in chat before asking: goal, scope and exclusions, behaviour and answers, material consequences for users, operators and platform or support teams, acceptance, material risks, decisions and commitments reserved to you (including risk acceptance or architecture where applicable), dependencies, initial delivery path and parked work. Approve that strategy once, not each technical plan or pull request.
 
