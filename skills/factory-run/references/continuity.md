@@ -24,7 +24,7 @@ Require exactly one `Lead:` and one `State:` line anywhere in the record. Missin
 Keep `State:` the same as the run state line. Update this working note when a decision, dispatch, result, blocker or external action changes what comes next, and before yielding. Keep it short; point to the detail:
 
 - objective, references, acceptance criteria and which remain open;
-- classification, delivery limits, plan file, strategic revision pending or authorised and how, owner conditions in the owner's words with their source (mark your own inferences as yours), and affected criteria;
+- classification, delivery limits, plan file, strategic revision pending or authorised and how, every owner condition as given or already recorded, with its source or `source missing` (mark your own inferences as yours), and affected criteria;
 - per task, strategy or increment and revision debated, independent model and provider, rounds, findings, evidence, resolutions and any planning RCA and independent verification; note which conclusions still apply;
 - one current status per exact ticket key or unique stable local name: `rev` gives the new fact's kind and name, then record the stage and all open obligations, blockers, pending effects and parked decisions. Point to details and shared plans, delivery units and decisions instead of copying them;
 - who did what (`routing.md`, "Record"), workers still running, where their results are and which you have yet to act on;
