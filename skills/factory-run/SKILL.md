@@ -51,10 +51,10 @@ Take the request after the skill name to delivery in the chosen mode: a reviewed
 
 **Keep the owner's decision apart from your detail**, in the question and again when you record the reply, even if the question mixed them:
 
-- **Owner decided:** the choices above that they settled, stated as the outcome: what users or customers will notice, existing data lost or altered, security, privacy, cost or scope; the goal, limits and acceptance outcomes of a plan they approved; and every condition or reservation they state or accept by reference, technical or not.
+- **Owner decided:** the choices above that they settled, stated as the outcome: what users or customers will notice, existing data lost or altered, security or privacy reduced, cost or scope; the goal, limits, acceptance outcomes and reserved decisions of a plan they approved; and every choice, condition or reservation they state or accept by reference, technical or not. What they approved earlier stands except where the reply changes it.
 - **Lead's detail:** every other technical change you showed them, including one only operators or direct technical access would notice once you have checked that nothing in use depends on the old behaviour; and any promise you made, with its scope. A general yes to a list does not move these up. Change them as the work needs, keep the promise within its scope, and report what changed.
 
-Only the first part goes into a question, an acceptance criterion, a plan amendment or a brief as the owner's.
+Ask for a decision only on the first part and show the rest separately as information. Only the first part goes into an acceptance criterion, a plan amendment or a brief as the owner's.
 
 The user chose this workflow, so it drives the run even if project notes or memory name another shipping workflow. The project's rules for code, tests, security, CI, Git and delivery still apply in full.
 
