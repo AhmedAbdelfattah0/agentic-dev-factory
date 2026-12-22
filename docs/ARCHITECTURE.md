@@ -20,9 +20,9 @@ you ──> factory-run ──> intake ─> plan (if needed) ─> implement ─>
 | Hooks | `SKILL.md` frontmatter, `settings/factory-hooks.json` | native host hooks |
 | Run state | `<your project>/.factory/` | plain Markdown records and `mkdir` claims |
 
-## Optional measured improvement (unreleased)
+## Optional measured improvement
 
-On `main`, `factory-quality` and the execution guidance can call `factory-hillclimb` when a measurable improvement is justified. It is also a standalone skill. Its decision policy and step-specific references live under `skills/factory-hillclimb/`; the [manifest](../skills/factory-hillclimb/upstream/MANIFEST.md) records the pinned upstream sources, licences and refresh procedure.
+`factory-quality` and the execution guidance can call `factory-hillclimb` when a measurable improvement is justified. It is also a standalone skill. Its decision policy and step-specific references live under `skills/factory-hillclimb/`; the [manifest](../skills/factory-hillclimb/upstream/MANIFEST.md) records the pinned upstream sources, licences and refresh procedure.
 
 The agent measures the baseline, proposes and checks changes, keeps verified gains or reverts rejected candidates, and records the evidence in `.factory/hillclimb/<run>.md` for Factory runs. This introduces no new engine, service or mandatory workflow stage.
 
