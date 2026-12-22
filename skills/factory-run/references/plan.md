@@ -6,7 +6,7 @@ If planning is the deliverable, save and present the complete requested plan inl
 
 ## Owner choices
 
-Before proposing material product work, use `planning-methods.md`, “Find the decision”. Resolve known choices from the sources in `intake.md`; decide HOW yourself. Ask early only about what the opening of `SKILL.md` leaves to the owner. Decide technical risks, architecture and design yourself unless one of those limits applies.
+Before proposing material product work, use `planning-methods.md`, “Find the decision”. Resolve known choices from the sources in `intake.md`; decide HOW yourself. Ask early only about unresolved owner decisions: product behaviour, scope, acceptance, owner-reserved values, risk acceptance or architecture decisions, permissions, spending, obligations or a genuine blocker. Decide ordinary technical risks and design yourself.
 
 Group related choices in the host's native question UI when it fits; otherwise send a standalone question, not a status update, file or approval request. Give concrete business options, consequences, what depends on each and your recommendation with reasons. Apply answers before debating affected work. Silence, a recommendation or an unrelated reply settles nothing. Record unanswered choices and park only dependent scope outside the proposal; continue independent work. In Night Mode park instead of asking.
 
@@ -40,7 +40,7 @@ For material product strategy or commitments requiring owner approval, show the 
 
 Only explicit Night Mode delegation replaces routine strategy approval within already approved requirements, ticket scope and architecture (`night.md`). Don't ask; write `pre-authorised by owner delegation` in the plan, never `approved by the owner`. No new business authority follows; park reserved choices and keep required debate.
 
-A reply approves only what it names. Feedback alone isn't approval. Preserve the exact authorised revision and reply. Turn conditions, **including those given with approval**, into acceptance criteria and proof. Update affected strategy, engineering and dependencies and repeat affected independent critique before dispatch, not just the builder brief. Honour clear conditional approval within its terms. If revised authority is needed, save and present the whole revised strategy again. A later answer never adds explicitly excluded work; leave it for a separately authorised follow-up.
+A reply approves only what it names. Feedback alone isn't approval. Preserve the exact authorised revision and reply. Turn the owner's conditions, **including those given with approval**, into acceptance criteria and proof. Update affected strategy, engineering and dependencies and repeat affected independent critique before dispatch, not just the builder brief. Honour clear conditional approval within its terms. If revised authority is needed, save and present the whole revised strategy again. A later answer never adds explicitly excluded work; leave it for a separately authorised follow-up.
 
 ## Engineering for the current increment
 
