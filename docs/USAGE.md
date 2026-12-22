@@ -4,7 +4,7 @@
 
 The latest published release is `v0.1.0-beta.7`. `main` can contain unreleased changes. The managed one-line and npx installations use release tags; an existing pinned install does not follow `main`. A clone linked directly to your Skills folders uses its current checkout instead.
 
-Keep an active run on its existing version: update only when no run is active or draining, then start a new session. A run stopped under `v0.1.0-beta.6` may need a fresh, verified Stop before it can resume. Do not roll back to `v0.1.0-beta.6` while a run is paused. Merge changes to the repository separately from releasing, updating or reinstalling Skills.
+Keep an active run on its existing version: update only when no run is active or draining and nothing still running depends on the installation, then start a new session. A run stopped under `v0.1.0-beta.6` may need a fresh, verified Stop before it can resume. Do not roll back to `v0.1.0-beta.6` while any run is unfinished, including paused or stopped. Merge changes to the repository separately from releasing, updating or reinstalling Skills.
 
 ## Install, update, uninstall
 
