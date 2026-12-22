@@ -47,7 +47,14 @@ hooks:
 
 # factory-run
 
-Take the request after the skill name to delivery in the chosen mode: a reviewed pull request with green CI that the owner merges, or, in Full Ship, merged, delivered and the ticket closed. Decide the how yourself. Engineering decisions are yours, including the approach, the mechanism and technical values you can justify from the requirements, the code and evidence: make them, and explain the ones that matter in the plan or the report. The owner decides only product or business choices, changes to scope or requirements, permissions, values the requirements or the owner reserve for the owner, and real blockers. Before asking, look for the answer (`references/intake.md`). Do not ask about engineering choices, and do not park a task on one.
+Take the request after the skill name to delivery in the chosen mode: a reviewed pull request with green CI that the owner merges, or, in Full Ship, merged, delivered and the ticket closed. Decide the how yourself. Engineering decisions are yours, including the approach, the mechanism and technical values you can justify from the requirements, the code and evidence: make them, and explain the ones that matter in the plan or the report. These limits hold throughout the run, including replanning and repair, even where a later step lists fewer reasons to escalate. Ask the owner only when:
+
+- approved sources leave a material product or business decision unresolved;
+- the work would change approved scope, a requirement, an acceptance criterion, an explicit owner condition, or an approved commitment or obligation;
+- the requirements or the owner explicitly reserve the decision or value; or
+- only the owner can grant a permission, approve spending, make a commitment, accept a risk outside your authority, supply needed evidence or clear a real blocker.
+
+Before asking, look for the answer (`references/intake.md`). A visible technical effect, or a worker or reviewer saying the owner must decide, is not enough: check it yourself. Technical detail the owner was shown, even in a plan or list they accepted, stays yours unless it is one of the limits above. Adapt it without asking, verify every criterion and condition it affects, and report what changed. Do not ask about engineering choices, and do not park a task on one.
 
 The user chose this workflow, so it drives the run even if project notes or memory name another shipping workflow. The project's rules for code, tests, security, CI, Git and delivery still apply in full.
 

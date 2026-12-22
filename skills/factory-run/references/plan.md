@@ -6,7 +6,7 @@ If planning is the deliverable, save and present the complete requested plan inl
 
 ## Owner choices
 
-Before proposing material product work, use `planning-methods.md`, “Find the decision”. Resolve known choices from the sources in `intake.md`; decide HOW yourself. Ask early only about unresolved owner decisions: behaviour, scope, acceptance, owner-reserved values, risk acceptance or architecture decisions, permissions, spending, obligations or a genuine blocker. Decide ordinary technical risks and design yourself.
+Before proposing material product work, use `planning-methods.md`, “Find the decision”. Resolve known choices from the sources in `intake.md`; decide HOW yourself. Ask early only about what the opening of `SKILL.md` leaves to the owner. Decide technical risks, architecture and design yourself unless one of those limits applies.
 
 Group related choices in the host's native question UI when it fits; otherwise send a standalone question, not a status update, file or approval request. Give concrete business options, consequences, what depends on each and your recommendation with reasons. Apply answers before debating affected work. Silence, a recommendation or an unrelated reply settles nothing. Record unanswered choices and park only dependent scope outside the proposal; continue independent work. In Night Mode park instead of asking.
 
